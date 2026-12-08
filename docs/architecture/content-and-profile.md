@@ -1,6 +1,6 @@
 # Markdown 内容源与 Project Profile
 
-状态：R1 / T01 Source v1已实现，字段以[正式规范](../../spec/lesson-source-v1.md)和`schemas/`为准；通用校验器与Profile仍未实现。现状见[矩阵](../research/repository-audit.md)，选择理由见[ADR](../decisions/0001-markdown-first.md)。
+状态：R1 / T01 Source v1与T02 Profile v1已实现；Source字段以[正式规范](../../spec/lesson-source-v1.md)和`schemas/`为准，Profile公开入口为`src/profile.js`，双项目只读进度Adapter位于`src/progress.js`。通用校验器仍未实现。现状见[矩阵](../research/repository-audit.md)，选择理由见[ADR](../decisions/0001-markdown-first.md)。
 
 ## 文件组织：新增能力，不强迁旧契约
 

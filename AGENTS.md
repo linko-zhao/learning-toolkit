@@ -1,6 +1,6 @@
 # Learning Toolkit 协作规则
 
-当前阶段是 R1；T01已交付Source v1、Schema、最小fixtures与契约测试。通用校验CLI、Profile、Skills和Renderer仍未实现，其他Issues不代表实施授权。
+当前阶段是 R1；T01已交付Source v1，T02已交付Profile v1、双项目只读进度Adapter与契约测试。通用校验CLI、Skills和Renderer仍未实现，其他Issues不代表实施授权。
 
 - 开始开发某个 Issue：读取该 Issue、[路线](docs/roadmap.md)及它引用的设计文档；只实现获授权的任务和必要调用方。
 - 变更内容契约或 Profile：读取 [内容与 Profile](docs/architecture/content-and-profile.md)及 [ADR](docs/decisions/0001-markdown-first.md)，同步版本、兼容规则和对应测试。
@@ -9,4 +9,4 @@
 - 更新仓库事实：从依赖仓库当前 main 重新取快照，保留来源与审计日期；历史资料、计划和开放 Issue 不能写成现有实现。
 - 正式课程、课程索引、工程代码、设计系统、发布和自动化均由所属仓库及各自授权控制。本仓库的 Skill 不授予这些权限。
 
-T01使用Node.js 22+，通过`npm ci --ignore-scripts`安装锁定依赖、`npm test`运行契约测试；默认无网络，不执行课程内容。文档变更仍检查本地链接、文档覆盖和Issue对应关系；后续通用校验器在T03落地稳定诊断、路径安全与最小行为测试。
+T01/T02使用Node.js 22+，通过`npm ci --ignore-scripts`安装锁定依赖、`npm test`运行契约测试；默认无网络，不执行课程内容。Profile API为`loadProjectProfile(root)`与`readProjectProgress(profile, lessons)`；进度读取不修改index/STATUS或发布记录。文档变更仍检查本地链接、文档覆盖和Issue对应关系；后续通用校验器在T03落地CLI、非零退出与完整资源安全测试。

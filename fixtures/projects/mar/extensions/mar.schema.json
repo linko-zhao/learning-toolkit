@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["knowledge_nodes", "stage", "capability_status"],
+  "properties": {
+    "knowledge_nodes": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "stage": { "const": "R0" },
+    "capability_status": { "enum": ["tested", "simulation", "proposed"] }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://learning-toolkit.local/schemas/project-profile.schema.json",
+  "title": "Learning Toolkit Project Profile v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile_version", "project", "documents", "progress", "content", "resources", "generation", "validation", "publishing", "extensions"],
+  "properties": {
+    "profile_version": { "const": 1 },
+    "project": { "type": "string", "minLength": 1 },
+    "documents": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/path" },
+      "required": ["agent", "curriculum", "knowledge_map", "lesson_spec"],
+      "properties": {
+        "agent": { "$ref": "#/$defs/path" },
+        "curriculum": { "$ref": "#/$defs/path" },
+        "knowledge_map": { "$ref": "#/$defs/path" },
+        "lesson_spec": { "$ref": "#/$defs/path" },
+        "research": { "$ref": "#/$defs/path" }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority", "adapter"],
+      "properties": {
+        "authority": { "$ref": "#/$defs/path" },
+        "adapter": { "type": "string", "minLength": 1 },
+        "release_record": { "$ref": "#/$defs/path" }
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roots", "metadata", "lesson_types"],
+      "properties": {
+        "roots": { "$ref": "#/$defs/paths" },
+        "metadata": { "$ref": "#/$defs/path" },
+        "lesson_types": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1, "uniqueItems": true }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roots"],
+      "properties": { "roots": { "$ref": "#/$defs/paths" } }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "const": "markdown-only" },
+        "builder": { "$ref": "#/$defs/argv" }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command"],
+      "properties": { "command": { "$ref": "#/$defs/argv" } }
+    },
+    "publishing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": { "enabled": { "type": "boolean" } }
+    },
+    "extensions": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/path" }
+    }
+  },
+  "$defs": {
+    "path": { "type": "string", "minLength": 1, "not": { "pattern": "^(?:/|[A-Za-z]:)|(?:^|/)\\.\\.(?:/|$)|\\0" } },
+    "paths": { "type": "array", "items": { "$ref": "#/$defs/path" }, "minItems": 1, "uniqueItems": true },
+    "argv": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 }
+  }
+}

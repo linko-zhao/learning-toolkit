@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R1 / T01 已交付 Markdown Source v1、JSON Schema、真实输入最小 fixtures 与契约测试；尚未实现通用校验 CLI、Profile、Skills 或 Renderer。其他开发 Issues 仍需独立授权。**
+**当前阶段：R1 / T01 已交付 Markdown Source v1；T02 已交付 Project Profile v1、双项目权威进度只读 Adapter 与快照 fixtures。尚未实现通用校验 CLI、Skills 或 Renderer。其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -13,7 +13,18 @@ npm ci --ignore-scripts
 npm test
 ```
 
-测试只校验 T01 契约与 fixtures，不联网、不执行课程代码，也不替代 T03 通用校验器或课程教学验收。
+测试覆盖 T01/T02 契约与 fixtures，不联网、不执行课程代码，也不替代 T03 通用校验器或课程教学验收。
+
+## Profile 与只读进度 API
+
+```js
+import { loadProjectProfile, readProjectProgress } from './src/profile.js';
+
+const profile = await loadProjectProfile('/path/to/course-project');
+const progress = await readProjectProgress(profile, lessonMetadataList);
+```
+
+Profile 错误抛出 `ProfileError`，其 `diagnostics` 含稳定 `code/path/message`。`readProjectProgress` 返回 `{adapter, published, diagnostics}`；可选的 `lessonMetadataList` 用于检查前置、循环、课型、项目扩展和内容/发布冲突。`learning.yaml` 中的命令仅是 argv 数据，加载器不执行它们；两个 Adapter 都不写入课程文件或发布记录。双项目快照见 `fixtures/projects/`。
 
 ## 设计入口
 
@@ -34,4 +45,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前只有契约测试命令；尚无课程校验、构建或发布产品命令。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。
+当前产品能力只有上述 Node API 和契约测试命令；尚无课程校验 CLI、构建或发布产品命令。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。

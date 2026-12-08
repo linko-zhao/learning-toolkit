@@ -1,6 +1,6 @@
 # ADR 0001：Markdown-first、项目事实引用与独立发布状态
 
-状态：Accepted；R1 / T01已通过真实fixtures冻结Source v1字段与测试依赖。通用校验器、Profile与其他阶段仍未实现。
+状态：Accepted；R1 / T01已通过真实fixtures冻结Source v1字段与测试依赖，T02已交付受限Profile v1及MBI/MAR只读进度Adapter。通用校验器与其他阶段仍未实现。
 
 ## 问题
 

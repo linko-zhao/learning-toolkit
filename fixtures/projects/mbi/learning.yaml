@@ -1,0 +1,25 @@
+profile_version: 1
+project: modern-backend-infrastructure
+documents:
+  agent: AGENT.md
+  curriculum: curriculum-roadmap.md
+  knowledge_map: knowledge-map.md
+  lesson_spec: lesson-spec.md
+  research: research-sources.md
+progress:
+  authority: index.html
+  adapter: mbi-published-lessons
+content:
+  roots: [content]
+  metadata: lesson-source.json
+  lesson_types: [A, B, C]
+resources:
+  roots: [content, labs, samples]
+generation:
+  mode: markdown-only
+validation:
+  command: [node, scripts/validate.mjs]
+publishing:
+  enabled: false
+extensions:
+  mbi: extensions/mbi.schema.json
