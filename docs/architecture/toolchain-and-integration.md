@@ -1,6 +1,6 @@
 # 工具链、分发与设计系统集成
 
-状态：R0设计；没有已发布包或CLI。本文件中的命令是待实现Interface。依据见 [内容工具调研](../research/content-toolchain.md)、[Skills调研](../research/skill-ecosystem.md)、[现有构建链审计](../research/repository-audit.md)。
+状态：R1 / T03 最小只读校验 CLI 已实现；尚无已发布包、Skills 或 Renderer。安装、分发和构建接口仍是设计。依据见 [内容工具调研](../research/content-toolchain.md)、[Skills调研](../research/skill-ecosystem.md)、[现有构建链审计](../research/repository-audit.md)。
 
 ## R1最小工具：一个包，不建平台
 
@@ -10,7 +10,7 @@ Node.js 22+ ESM CLI；R1实现时用仍受支持的Node LTS跑Linux/macOS/Window
 
 审查/构建/证据摘要用原始输入字节的SHA-256，不对源码、证据或Unicode做隐藏归一化；Source候选的元数据摘要例外：移除`status`/`review`后按RFC 8785规范化，使内容不变的生命周期晋升保留审查绑定。新文本通过版本控制约束LF，非规范行尾诊断后显式修订，不能靠哈希归一化掩盖字节变化。路径规范化与文件内容摘要是不同操作。
 
-待实现入口：`learning-toolkit validate --profile <path> --lesson <path> [--format json]`。单节校验读取课程目录的编号/依赖索引以发现跨课冲突；不构建所有HTML。完整源目录检查用于CI。退出码：0无error（warning可存在）；1内容/配置校验失败；2调用/环境/工具故障。稳定诊断字段：code、severity、file、line/column（可获得时）、message、hint；机器JSON输出stdout，日志stderr，不依赖ANSI。排序按相对路径/位置/code，便于回归。失败不部分改文件。
+已实现入口：`learning-toolkit validate --profile <path> --lesson <path> [--format json]`；仓库内可直接运行 `node bin/learning-toolkit.mjs ...`。单节校验读取课程目录的编号/依赖索引以发现跨课冲突；`--lesson` 也可传目录供CI完整检查；不构建HTML。退出码：0无error（warning可存在）；1内容/配置校验失败；2调用/环境/工具故障。稳定诊断字段：code、severity、file、line/column（可获得时）、message、hint；机器JSON输出stdout，日志stderr，不依赖ANSI。排序按相对路径/位置/code，便于回归。失败不部分改文件。
 
 检查顺序：受限Profile解析与版本 → 权威引用存在 → 元数据Schema → ID/依赖/进度 → Markdown AST与章节映射 → 资源与语义 → 状态/报告摘要一致性。无法机械理解的项目规范冲突由Skill/人工判断，工具只报告明确可计算的矛盾，不声称读懂自然语言。
 

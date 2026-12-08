@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R1 / T01 已交付 Markdown Source v1；T02 已交付 Project Profile v1、双项目权威进度只读 Adapter 与快照 fixtures。尚未实现通用校验 CLI、Skills 或 Renderer。其他开发 Issues 仍需独立授权。**
+**当前阶段：R1 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI 已交付。Skills 和 Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -13,7 +13,20 @@ npm ci --ignore-scripts
 npm test
 ```
 
-测试覆盖 T01/T02 契约与 fixtures，不联网、不执行课程代码，也不替代 T03 通用校验器或课程教学验收。
+测试覆盖 T01/T02/T03 契约与 fixtures，不联网、不执行课程代码，也不替代课程教学验收。
+
+## 只读校验 CLI
+
+```sh
+node bin/learning-toolkit.mjs validate \
+  --profile /path/to/course-project \
+  --lesson /path/to/course-project/content/02B/lesson-source.json \
+  --format json
+```
+
+`--lesson` 也接受课程目录。单课模式仍读取 Profile 的全部内容根以发现跨课编号和依赖冲突。`--format json` 可省略；诊断始终写 stdout，退出码为 `0`（无 error）、`1`（内容/配置错误）、`2`（调用/环境错误）。诊断含稳定 `code/severity/file/message/hint`，可获得时含 `line/column`，按路径、位置和 code 排序。孤儿资源是 warning。
+
+校验不执行 Profile argv、Markdown/HTML、模型或实验，不联网、不写入输入树。元数据/来源各限 1 MiB，正文限 5 MiB，单资源限 20 MiB，一次最多 1000 课，AST 深度限 100。路径同时做词法与 realpath 检查；Windows drive/UNC、编码逃逸和符号链接逃逸会被拒绝。支持 Node.js 22+；路径实现使用 Node 跨平台 API，但当前实测平台与未验证项以[质量记录](docs/architecture/quality.md)为准。
 
 ## Profile 与只读进度 API
 
@@ -45,4 +58,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前产品能力只有上述 Node API 和契约测试命令；尚无课程校验 CLI、构建或发布产品命令。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。
+当前产品能力为上述 Node API、契约测试和只读课程校验 CLI；尚无构建、发布、Skills 产品命令。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。

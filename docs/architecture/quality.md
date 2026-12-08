@@ -49,7 +49,9 @@ T01已实际交付Source v1契约测试：有效/无效元数据与来源、未�
 
 R1的T02已实际交付Profile v1与只读进度契约测试：受限YAML、未知Profile版本、缺规范、Profile与课型规范冲突、路径及符号链接越界、Adapter白名单、MAR双权威冲突、无builder、前置未完成/循环、未知课型/扩展、跨项目内容、已发布内容状态冲突及双项目成功/失败路径零写入。公开测试边界为`loadProjectProfile(root)`和`readProjectProgress(profile, lessons)`；只验证只读诊断，不执行Profile argv，不提供CLI。2026-12-08在macOS arm64 / Node.js v24.13.0执行`npm test`，T01/T02合计36项全部通过；其他平台与课程仓库验收未执行。
 
-R1的T02/T03仍必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
+R1的T03已交付`node bin/learning-toolkit.mjs validate --profile <root> --lesson <path> --format json`。CLI接受单课元数据或目录；单课也扫描Profile内容根以发现跨课冲突。覆盖元数据/来源/审查摘要、重复课号/章节/资源/来源ID、前置与发布状态、AST章节映射、跨文件锚点、资源根与realpath、编码与符号链接逃逸、危险协议/HTML/SVG、孤儿资源、退出码、大小/数量/深度限制及零写入/不执行Profile argv。2026-12-08在macOS arm64 / Node.js v24.13.0执行`npm test`，T01–T03合计46项全部通过；全部`src/*.js`、`bin/*.mjs`及新增测试通过`node --check`。Linux/Windows和Node 22未实测；跨平台路径使用Node API与显式Windows词法拒绝，但不声称已在这些平台验收。校验不联网、不执行课程代码，未运行课程仓库工程、Go测试或浏览器。
+
+R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 
 R5 增加：不可信 SVG/HTML、渲染资源沙箱、禁止执行 Mermaid 点击/脚本、构建输入异常、构建重复摘要相同、断网与 file://、两项目领域回归、正文/图解/答案等价性、真实键盘与窄屏。UI 委托成熟审查能力，但仍必须实际打开构建页面；不重复实现现有视觉 Skills。
 

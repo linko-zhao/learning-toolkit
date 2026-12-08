@@ -1,6 +1,6 @@
 # Lesson Source Specification v1.0
 
-状态：R1 / T01 已落地。本文、`schemas/` 与最小 fixtures 是本次交付；通用校验 CLI、Profile、Renderer 和 Skills 不在本版本实现范围内。
+状态：R1 / T01 已落地；T02 Profile与T03只读校验CLI已交付。Renderer和Skills不在本版本实现范围内。
 
 ## 1. 课程源包与路径
 
@@ -106,4 +106,4 @@ fixtures 不改写旧 `lesson.json`、正式课程、目录、索引或发布状
 
 实际结果：2026-12-08，macOS arm64、Node.js v24.13.0，`npm test` 共 17 项，17 通过、0 失败。Node 22、Windows/Linux 尚未实测。
 
-它尚不是通用课程校验器，未覆盖跨课重复编号、依赖/进度、文件存在与符号链接安全、完整 AST allowlist、孤儿资源、通用诊断码和退出码；这些属于后续 T02/T03。教学深度、事实正确性和独立教学审查也不能由 Schema 通过代替。
+T03 CLI 已检查跨课重复编号、依赖/进度、文件存在与符号链接安全、AST allowlist、孤儿资源、通用诊断码和退出码；本节的17项记录仍是T01当时的契约测试基线，最新合计结果见[质量契约](../docs/architecture/quality.md)。教学深度、事实正确性和独立教学审查不能由 Schema 或 CLI 通过代替。
