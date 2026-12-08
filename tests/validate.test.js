@@ -4,6 +4,7 @@ import { cp, mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 
 const cli = 'bin/learning-toolkit.mjs';
 
@@ -46,7 +47,11 @@ export async function createProject(t) {
 
 export function runValidator(root, lesson, ...args) {
   const result = spawnSync(process.execPath, [cli, 'validate', '--profile', root, '--lesson', lesson, '--format', 'json', ...args], {
-    cwd: process.cwd(), encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' }
+    cwd: process.cwd(), encoding: 'utf8', env: {
+      ...process.env,
+      NO_COLOR: '1',
+      NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(path.resolve('tests/no-network.mjs')).href}`
+    }
   });
   return { ...result, json: JSON.parse(result.stdout) };
 }
@@ -68,11 +73,12 @@ test('reports metadata errors as sorted JSON and exits one without writes', asyn
   await writeFile(metadataPath, JSON.stringify(metadata, null, 2));
   const result = runValidator(root, metadataPath);
   assert.equal(result.status, 1);
-  assert.equal(result.json.diagnostics[0].code, 'SOURCE_VERSION_UNSUPPORTED');
-  assert.equal(result.json.diagnostics[0].severity, 'error');
-  assert.equal(result.json.diagnostics[0].file, 'content/02B/lesson-source.json');
-  assert.equal(result.json.diagnostics[0].line, 2);
-  assert.equal(result.json.diagnostics[0].column, 21);
+  assert.deepEqual(result.json, {
+    diagnostics: [{
+      code: 'SOURCE_VERSION_UNSUPPORTED', severity: 'error', file: 'content/02B/lesson-source.json', line: 2, column: 21,
+      message: 'Unsupported Source version: 2.0', hint: 'Correct the reported input and validate again.'
+    }]
+  });
   assert.equal(await readFile(metadataPath, 'utf8'), JSON.stringify(metadata, null, 2));
   assert.equal(before.includes('2.0'), false);
 });
@@ -120,6 +126,14 @@ test('rejects encoded and symlink resource escapes and unsafe SVG', async (t) =>
   await writeFile(path.join(root, 'samples', 'diagram.svg'), '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><text>unsafe</text></svg>');
   let result = runValidator(root, metadataPath);
   assert.deepEqual(result.json.diagnostics.map(({ code }) => code), ['RESOURCE_ORPHAN', 'SVG_UNSAFE']);
+  await writeFile(path.join(root, 'samples', 'diagram.svg'), '<svg xmlns="http://www.w3.org/2000/svg"><style>url(&#x6a;avascript:alert(1))</style></svg>');
+  result = runValidator(root, metadataPath);
+  assert.ok(result.json.diagnostics.some(({ code }) => code === 'SVG_UNSAFE'));
+  metadata.resources[0].kind = 'asset';
+  delete metadata.resources[0].format;
+  await writeFile(metadataPath, JSON.stringify(metadata));
+  result = runValidator(root, metadataPath);
+  assert.ok(result.json.diagnostics.some(({ code }) => code === 'SVG_UNSAFE'));
 
   metadata.resources[0].path = 'samples/%2e%2e/outside.svg';
   await writeFile(metadataPath, JSON.stringify(metadata));
@@ -149,6 +163,39 @@ test('validates a content directory and diagnoses duplicate IDs and missing prer
   assert.deepEqual(single.json.diagnostics.map(({ code }) => code), ['PREREQUISITE_MISSING', 'LESSON_ID_DUPLICATE']);
 });
 
+test('uses sibling metadata only as an index during single-lesson validation', async (t) => {
+  const { root, lesson } = await createProject(t);
+  const sibling = path.join(root, 'content', '02C');
+  await cp(lesson, sibling, { recursive: true });
+  const siblingMetadata = path.join(sibling, 'lesson-source.json');
+  const metadata = JSON.parse(await readFile(siblingMetadata, 'utf8'));
+  metadata.id = '02C';
+  await writeFile(siblingMetadata, JSON.stringify(metadata));
+  await writeFile(path.join(sibling, 'content.md'), '<script>not the selected lesson</script>');
+  const result = runValidator(root, path.join(lesson, 'lesson-source.json'));
+  assert.equal(result.status, 0, JSON.stringify(result.json));
+});
+
+test('keeps null metadata and malformed sources as located content errors', async (t) => {
+  const { root, lesson } = await createProject(t);
+  const metadataPath = path.join(lesson, 'lesson-source.json');
+  await writeFile(metadataPath, 'null\n');
+  let result = runValidator(root, metadataPath);
+  assert.equal(result.status, 1);
+  assert.equal(result.json.diagnostics[0].code, 'SOURCE_SCHEMA_INVALID');
+  await writeFile(metadataPath, JSON.stringify({
+    schema_version: '1.0', project: 'modern-backend-infrastructure', id: '02B', type: 'A', title: 'Test',
+    objectives: ['Explain'], prerequisites: ['02A'], body: 'content.md',
+    sections: [{ id: 'mechanism', heading: 'Mechanism' }, { id: 'understanding', heading: 'Understanding', kind: 'acceptance' }],
+    resources: [], sources: 'sources.json', acceptance: ['understanding'], status: 'draft', extensions: {}
+  }));
+  await writeFile(path.join(lesson, 'sources.json'), '{\n  "schema_version": "1.0",\n  "sources": [\n}');
+  result = runValidator(root, metadataPath);
+  assert.equal(result.status, 1);
+  assert.equal(result.json.diagnostics[0].code, 'JSON_INVALID');
+  assert.equal(result.json.diagnostics[0].line, 4);
+});
+
 test('confines lessons to content roots and never writes or executes declared commands', async (t) => {
   const { root, lesson } = await createProject(t);
   const configPath = path.join(root, 'learning.yaml');
@@ -171,6 +218,15 @@ test('confines lessons to content roots and never writes or executes declared co
   const escaped = runValidator(root, path.join(outside, 'lesson-source.json'));
   assert.equal(escaped.status, 1);
   assert.equal(escaped.json.diagnostics[0].code, 'CONTENT_ROOT_FORBIDDEN');
+  const projectDirectory = runValidator(root, root);
+  assert.equal(projectDirectory.json.diagnostics[0].code, 'CONTENT_ROOT_FORBIDDEN');
+
+  await writeFile(configPath, config.replace('roots: [content]', 'roots: [content, linked-content]'));
+  await mkdir(path.join(root, '..', 'external-content'));
+  await symlink(path.join(root, '..', 'external-content'), path.join(root, 'linked-content'));
+  const linked = runValidator(root, path.join(lesson, 'lesson-source.json'));
+  assert.equal(linked.status, 1);
+  assert.equal(linked.json.diagnostics[0].code, 'CONTENT_ROOT_FORBIDDEN');
 });
 
 test('rejects a reviewed lesson whose candidate digests do not match', async (t) => {
@@ -215,6 +271,9 @@ test('uses exit two for invocation errors and enforces the body size limit', asy
   const result = runValidator(root, path.join(lesson, 'lesson-source.json'));
   assert.equal(result.status, 1);
   assert.ok(result.json.diagnostics.some(({ code }) => code === 'BODY_TOO_LARGE'));
+  await writeFile(path.join(lesson, 'content.md'), `${'> '.repeat(101)}deep\n`);
+  const deep = runValidator(root, path.join(lesson, 'lesson-source.json'));
+  assert.ok(deep.json.diagnostics.some(({ code }) => code === 'MARKDOWN_DEPTH_EXCEEDED'));
 });
 
 test('rejects executable HTML and dangerous Markdown protocols with source positions', async (t) => {

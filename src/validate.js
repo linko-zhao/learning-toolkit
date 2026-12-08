@@ -3,7 +3,7 @@ import { readFile, realpath, readdir, stat } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { loadProjectProfile, ProfileError, readProjectProgress } from './profile.js';
-import { parseJson, schemaPosition, JsonInputError } from './json.js';
+import { parseJson, schemaPosition, JsonInputError, decodeUtf8 } from './json.js';
 import { diagnostic, fromExisting, sortDiagnostics } from './diagnostics.js';
 import { realpathInside } from './paths.js';
 import { validateMarkdown } from './markdown.js';
@@ -29,7 +29,7 @@ export async function validateLesson(profile, inputPath) {
       diagnostics.push(diagnostic('SOURCE_TOO_LARGE', relativeFile, 'Lesson metadata exceeds 1 MiB.'));
       return { diagnostics, lessons: [] };
     }
-    metadataText = await readFile(metadataPath, 'utf8');
+    metadataText = decodeUtf8(await readFile(metadataPath));
     ({ value: metadata, tree: metadataTree } = parseJson(metadataText, relativeFile));
   } catch (error) {
     if (error instanceof JsonInputError) {
@@ -37,6 +37,10 @@ export async function validateLesson(profile, inputPath) {
     } else {
       diagnostics.push(diagnostic('SOURCE_NOT_FOUND', relativeFile, 'Lesson metadata cannot be read.'));
     }
+    return { diagnostics, lessons: [] };
+  }
+  if (!metadata || Array.isArray(metadata) || typeof metadata !== 'object') {
+    diagnostics.push(diagnostic('SOURCE_SCHEMA_INVALID', relativeFile, '/ must be an object', { line: 1, column: 1 }));
     return { diagnostics, lessons: [] };
   }
   if (metadata.schema_version !== '1.0') {
@@ -67,29 +71,40 @@ export async function validateLesson(profile, inputPath) {
     diagnostics.push(diagnostic('BODY_TOO_LARGE', bodyFile, 'Markdown body exceeds 5 MiB.'));
     return { diagnostics, lessons: [] };
   }
-  const bodyText = await readFile(bodyPath, 'utf8');
+  const bodyBuffer = await readFile(bodyPath);
+  let bodyText;
+  try {
+    bodyText = decodeUtf8(bodyBuffer);
+  } catch {
+    diagnostics.push(diagnostic('BODY_ENCODING_INVALID', bodyFile, 'Markdown body must be valid UTF-8.'));
+    return { diagnostics, lessons: [] };
+  }
   const markdown = await validateMarkdown({ root, metadata, metadataPath, bodyPath, bodyText, file: bodyFile });
   diagnostics.push(...markdown.diagnostics);
   const sourcesReference = path.relative(root, path.resolve(path.dirname(metadataPath), metadata.sources));
   let sourcesPath;
   let sources;
   let sourcesText;
+  let sourcesBuffer;
   try {
     sourcesPath = await realpathInside(root, sourcesReference);
     if (!sourcesPath) throw new Error('outside');
     if ((await stat(sourcesPath)).size > 1024 * 1024) {
       diagnostics.push(diagnostic('SOURCES_TOO_LARGE', sourcesReference, 'Source list exceeds 1 MiB.'));
     } else {
-      sourcesText = await readFile(sourcesPath, 'utf8');
+      sourcesBuffer = await readFile(sourcesPath);
+      sourcesText = decodeUtf8(sourcesBuffer);
       sources = parseJson(sourcesText, sourcesReference).value;
     }
     if (sources && sources.schema_version !== '1.0') {
       diagnostics.push(diagnostic('SOURCES_VERSION_UNSUPPORTED', sourcesReference, `Unsupported sources version: ${sources.schema_version}`));
     } else if (sources && !validateSources(sources)) {
       diagnostics.push(diagnostic('SOURCES_SCHEMA_INVALID', sourcesReference, 'Source list does not match Sources v1.'));
+    } else if (sources !== undefined && (!sources || Array.isArray(sources) || typeof sources !== 'object')) {
+      diagnostics.push(diagnostic('SOURCES_SCHEMA_INVALID', sourcesReference, 'Source list must be an object.'));
     }
   } catch (error) {
-    diagnostics.push(diagnostic(error instanceof JsonInputError ? error.code : 'SOURCES_MISSING', sourcesReference, `Lesson sources are unavailable: ${metadata.sources}`));
+    diagnostics.push(diagnostic(error instanceof JsonInputError ? error.code : 'SOURCES_MISSING', sourcesReference, `Lesson sources are unavailable: ${metadata.sources}`, error instanceof JsonInputError ? error : {}));
   }
   let buffers = {};
   if (sources && validateSources(sources)) {
@@ -102,41 +117,76 @@ export async function validateLesson(profile, inputPath) {
     diagnostics.push(...resources.diagnostics);
     buffers = resources.buffers;
   }
-  const lesson = { metadata, metadataPath, metadataText, metadataTree, bodyPath, bodyText, sourcesText, buffers, markdown };
+  const lesson = { metadata, metadataPath, metadataText, metadataTree, bodyPath, bodyText, bodyBuffer, sourcesText, sourcesBuffer, buffers, markdown };
   diagnostics.push(...await validateReview({ root, lesson, validate: validateReviewRecord }));
   return { diagnostics, lessons: [lesson] };
 }
 
 async function scanDirectory(directory, metadataName) {
-  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
-  return entries
-    .filter((entry) => entry.isFile() && entry.name === metadataName)
-    .map((entry) => path.join(entry.parentPath, entry.name));
+  const paths = [];
+  const pending = [directory];
+  let entriesSeen = 0;
+  while (pending.length) {
+    const entries = await readdir(pending.pop(), { withFileTypes: true });
+    for (const entry of entries) {
+      entriesSeen++;
+      if (entriesSeen > 10000) return { paths, tooMany: true };
+      const target = path.join(directory, entry.parentPath ? path.relative(directory, entry.parentPath) : '', entry.name);
+      if (entry.isDirectory()) pending.push(target);
+      if (entry.isFile() && entry.name === metadataName) {
+        paths.push(target);
+        if (paths.length > 1000) return { paths, tooMany: true };
+      }
+    }
+  }
+  return { paths, tooMany: false };
+}
+
+function isInside(root, candidate) {
+  const relative = path.relative(root, candidate);
+  return relative === '' || (!relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative));
 }
 
 async function lessonPaths(profile, input) {
   const resolved = await realpath(path.resolve(input));
-  const relative = path.relative(profile.root, resolved);
-  if (relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return { outside: true, paths: [] };
+  if (!isInside(profile.root, resolved)) return { outside: true, paths: [] };
+  const contentRoots = [];
+  for (const reference of profile.content.roots) {
+    try {
+      const root = await realpath(path.join(profile.root, reference));
+      if (!isInside(profile.root, root)) return { outside: true, paths: [] };
+      contentRoots.push(root);
+    } catch (error) {
+      if (error.code !== 'ENOENT') throw error;
+    }
+  }
   const info = await stat(resolved);
   if (info.isFile()) {
-    const contentRoots = await Promise.all(profile.content.roots.map(async (root) => {
-      try { return await realpath(path.join(profile.root, root)); } catch { return null; }
-    }));
-    const inside = contentRoots.some((root) => {
-      if (!root) return false;
-      const fromRoot = path.relative(root, resolved);
-      return fromRoot === '' || (!fromRoot.startsWith(`..${path.sep}`) && fromRoot !== '..' && !path.isAbsolute(fromRoot));
-    });
-    if (!inside) return { outside: true, paths: [] };
-    const paths = new Set();
-    for (const root of contentRoots.filter(Boolean)) {
-      for (const file of await scanDirectory(root, profile.content.metadata)) paths.add(file);
+    if (path.basename(resolved) !== profile.content.metadata || !contentRoots.some((root) => isInside(root, resolved))) {
+      return { outside: true, paths: [] };
     }
-    return { tooMany: paths.size > 1000, paths: [...paths].sort().slice(0, 1000) };
+    const paths = new Set();
+    let tooMany = false;
+    for (const root of contentRoots) {
+      const result = await scanDirectory(root, profile.content.metadata);
+      for (const file of result.paths) paths.add(file);
+      tooMany ||= result.tooMany || paths.size > 1000;
+    }
+    return { selected: resolved, tooMany, paths: [...paths].sort().slice(0, 1000) };
   }
-  const paths = (await scanDirectory(resolved, profile.content.metadata)).sort();
-  return { tooMany: paths.length > 1000, paths: paths.slice(0, 1000) };
+  if (!contentRoots.some((root) => isInside(root, resolved))) return { outside: true, paths: [] };
+  const result = await scanDirectory(resolved, profile.content.metadata);
+  return { tooMany: result.tooMany, paths: result.paths.sort().slice(0, 1000) };
+}
+
+async function readLessonIndex(metadataPath) {
+  try {
+    if ((await stat(metadataPath)).size > 1024 * 1024) return null;
+    const { value } = parseJson(decodeUtf8(await readFile(metadataPath)));
+    return value && !Array.isArray(value) && typeof value === 'object' && validateSource(value) ? { metadata: value, metadataPath } : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function validate({ profile: profileInput, lesson }) {
@@ -154,6 +204,11 @@ export async function validate({ profile: profileInput, lesson }) {
   const diagnostics = discovered.tooMany ? [diagnostic('TOO_MANY_LESSONS', lesson, 'Validation is limited to 1000 lessons.')] : [];
   const lessons = [];
   for (const metadataPath of discovered.paths) {
+    if (discovered.selected && metadataPath !== discovered.selected) {
+      const indexEntry = await readLessonIndex(metadataPath);
+      if (indexEntry) lessons.push(indexEntry);
+      continue;
+    }
     const result = await validateLesson(profile, metadataPath);
     diagnostics.push(...result.diagnostics);
     lessons.push(...result.lessons);

@@ -24,7 +24,7 @@ node bin/learning-toolkit.mjs validate \
   --format json
 ```
 
-`--lesson` 也接受课程目录。单课模式仍读取 Profile 的全部内容根以发现跨课编号和依赖冲突。`--format json` 可省略；诊断始终写 stdout，退出码为 `0`（无 error）、`1`（内容/配置错误）、`2`（调用/环境错误）。诊断含稳定 `code/severity/file/message/hint`，可获得时含 `line/column`，按路径、位置和 code 排序。孤儿资源是 warning。
+`--lesson` 也接受课程目录。单课模式读取 Profile 全部内容根的 sibling 元数据作为编号/依赖索引，但不校验无关 sibling 的正文或资源。`--format json` 可省略；诊断始终写 stdout，退出码为 `0`（无 error）、`1`（内容/配置错误）、`2`（调用/环境错误）。诊断含稳定 `code/severity/file/message/hint`，可获得时含 `line/column`，按路径、位置和 code 排序。孤儿资源是 warning。
 
 校验不执行 Profile argv、Markdown/HTML、模型或实验，不联网、不写入输入树。元数据/来源各限 1 MiB，正文限 5 MiB，单资源限 20 MiB，一次最多 1000 课，AST 深度限 100。路径同时做词法与 realpath 检查；Windows drive/UNC、编码逃逸和符号链接逃逸会被拒绝。支持 Node.js 22+；路径实现使用 Node 跨平台 API，但当前实测平台与未验证项以[质量记录](docs/architecture/quality.md)为准。
 

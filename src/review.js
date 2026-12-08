@@ -1,16 +1,16 @@
 import path from 'node:path';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { canonicalize } from 'json-canonicalize';
 import { diagnostic } from './diagnostics.js';
 import { realpathInside } from './paths.js';
-import { parseJson } from './json.js';
+import { parseJson, JsonInputError } from './json.js';
 
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
 export async function validateReview({ root, lesson, validate }) {
-  const { metadata, metadataPath, bodyText, sourcesText, buffers } = lesson;
-  if (!metadata.review || sourcesText === undefined) return [];
+  const { metadata, metadataPath, bodyBuffer, sourcesBuffer, buffers } = lesson;
+  if (!metadata.review || sourcesBuffer === undefined) return [];
   const location = path.relative(root, metadataPath).split(path.sep).join('/');
   const reference = path.relative(root, path.resolve(path.dirname(metadataPath), metadata.review));
   let reviewPath;
@@ -18,9 +18,12 @@ export async function validateReview({ root, lesson, validate }) {
   try {
     reviewPath = await realpathInside(root, reference);
     if (!reviewPath) throw new Error('outside');
+    if ((await stat(reviewPath)).size > 1024 * 1024) {
+      return [diagnostic('REVIEW_TOO_LARGE', reference, 'Review record exceeds 1 MiB.')];
+    }
     review = parseJson(await readFile(reviewPath, 'utf8'), reference).value;
-  } catch {
-    return [diagnostic('REVIEW_MISSING', location, `Review record is unavailable: ${metadata.review}`)];
+  } catch (error) {
+    return [diagnostic(error instanceof JsonInputError ? error.code : 'REVIEW_MISSING', error instanceof JsonInputError ? reference : location, error instanceof JsonInputError ? error.message : `Review record is unavailable: ${metadata.review}`, error instanceof JsonInputError ? error : {})];
   }
   if (!validate(review)) return [diagnostic('REVIEW_SCHEMA_INVALID', reference, 'Review record does not match Review v1.')];
   if (review.outcome !== 'pass') return [diagnostic('REVIEW_NOT_PASSED', reference, 'Reviewed content requires a passing independent review.')];
@@ -31,8 +34,8 @@ export async function validateReview({ root, lesson, validate }) {
   const { status, review: _review, ...contentMetadata } = metadata;
   const expected = {
     metadata_sha256: sha256(canonicalize(contentMetadata)),
-    body_sha256: sha256(bodyText),
-    sources_sha256: sha256(sourcesText),
+    body_sha256: sha256(bodyBuffer),
+    sources_sha256: sha256(sourcesBuffer),
     resources: Object.fromEntries(Object.entries(buffers).map(([id, value]) => [id, sha256(value)]))
   };
   if (canonicalize(review.candidate) !== canonicalize(expected)) {

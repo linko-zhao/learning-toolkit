@@ -1,9 +1,10 @@
 import path from 'node:path';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
 import { realpathInside } from './paths.js';
+import { isSafeSvg } from './resources.js';
 import { diagnostic } from './diagnostics.js';
 
 const parser = unified().use(remarkParse).use(remarkGfm, { singleTilde: false });
@@ -19,6 +20,11 @@ function position(node) {
 
 function relative(root, target) {
   return path.relative(root, target).split(path.sep).join('/');
+}
+
+function anchorFromParagraph(node) {
+  if (node?.type !== 'paragraph' || node.children.some(({ type }) => type !== 'html')) return null;
+  return anchorPattern.exec(node.children.map(({ value }) => value).join(''));
 }
 
 export async function validateMarkdown({ root, metadata, metadataPath, bodyPath, bodyText, file }) {
@@ -55,7 +61,7 @@ export async function validateMarkdown({ root, metadata, metadataPath, bodyPath,
     const isAnchorParagraph = node.type === 'paragraph' && node.children.every(({ type }) => type === 'html');
     if (node.type !== 'html' && !isAnchorParagraph) continue;
     const value = isAnchorParagraph ? node.children.map(({ value }) => value).join('') : node.value;
-    const match = anchorPattern.exec(value);
+    const match = isAnchorParagraph ? anchorFromParagraph(node) : anchorPattern.exec(value);
     if (match) {
       anchors.push({ id: match[1], node, heading: tree.children[index + 1] });
       for (const html of isAnchorParagraph ? node.children : [node]) allowedHtml.add(html);
@@ -72,9 +78,9 @@ export async function validateMarkdown({ root, metadata, metadataPath, bodyPath,
     heading: heading?.type === 'heading' && heading.depth === 2 ? text(heading) : undefined,
     node: heading
   }));
-  if (anchors.some(({ node, heading }) => heading?.position.start.line !== node.position.end.line + 1 || heading.depth !== 2)) {
-    const invalid = anchors.find(({ node, heading }) => heading?.position.start.line !== node.position.end.line + 1 || heading.depth !== 2);
-    diagnostics.push(diagnostic('SECTION_ANCHOR_INVALID', file, 'A section anchor must immediately precede a level-two heading.', position(invalid.node)));
+  const invalidAnchor = anchors.find(({ node, heading }) => heading?.position.start.line !== node.position.end.line + 1 || heading.depth !== 2);
+  if (invalidAnchor) {
+    diagnostics.push(diagnostic('SECTION_ANCHOR_INVALID', file, 'A section anchor must immediately precede a level-two heading.', position(invalidAnchor.node)));
   }
   const length = Math.max(expected.length, mapped.length);
   for (let index = 0; index < length; index++) {
@@ -139,20 +145,27 @@ export async function validateMarkdown({ root, metadata, metadataPath, bodyPath,
       diagnostics.push(diagnostic('RESOURCE_MISSING', file, `Local Markdown target does not exist: ${pathname}`, position(target.node)));
       continue;
     }
+    if (path.extname(resolved).toLowerCase() === '.svg') {
+      if ((await stat(resolved)).size > 20 * 1024 * 1024) {
+        diagnostics.push(diagnostic('RESOURCE_TOO_LARGE', relative(root, resolved), 'Referenced SVG exceeds 20 MiB.', position(target.node)));
+      } else if (!isSafeSvg(await readFile(resolved, 'utf8'))) {
+        diagnostics.push(diagnostic('SVG_UNSAFE', relative(root, resolved), 'Referenced SVG fails the parsed security policy.', position(target.node)));
+      }
+    }
     if (anchor && relative(root, resolved) === file && !sectionIds.has(anchor)) {
       diagnostics.push(diagnostic('REFERENCE_ANCHOR_MISSING', file, `Unknown section anchor: ${anchor}`, position(target.node)));
-    } else if (anchor && resolved.endsWith('.md')) {
-      const linkedText = await readFile(resolved, 'utf8');
-      if (Buffer.byteLength(linkedText) > 5 * 1024 * 1024) {
+    } else if (anchor && path.extname(resolved).toLowerCase() === '.md') {
+      if ((await stat(resolved)).size > 5 * 1024 * 1024) {
         diagnostics.push(diagnostic('BODY_TOO_LARGE', relative(root, resolved), 'Referenced Markdown exceeds 5 MiB.', position(target.node)));
         continue;
       }
+      const linkedText = await readFile(resolved, 'utf8');
       const linkedTree = parser.parse(linkedText);
       const linkedIds = new Set();
-      linkedTree.children.forEach((node) => {
-        if (node.type !== 'paragraph' || node.children.some(({ type }) => type !== 'html')) return;
-        const match = anchorPattern.exec(node.children.map(({ value }) => value).join(''));
-        if (match) linkedIds.add(match[1]);
+      linkedTree.children.forEach((node, index) => {
+        const match = anchorFromParagraph(node);
+        const heading = linkedTree.children[index + 1];
+        if (match && heading?.type === 'heading' && heading.depth === 2 && heading.position.start.line === node.position.end.line + 1) linkedIds.add(match[1]);
       });
       if (!linkedIds.has(anchor)) diagnostics.push(diagnostic('REFERENCE_ANCHOR_MISSING', file, `Unknown section anchor: ${anchor}`, position(target.node)));
     }

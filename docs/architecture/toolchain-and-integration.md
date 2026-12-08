@@ -4,7 +4,7 @@
 
 ## R1最小工具：一个包，不建平台
 
-Node.js 22+ ESM CLI；R1实现时用仍受支持的Node LTS跑Linux/macOS/Windows相关行为并确定实测下限，不因R5可能引入Mermaid而提前抬高R1要求。依赖选型为unified + remark-parse + remark-gfm（成熟AST）、yaml、Ajv Draft 2020-12；临时探测版本与结果见外部调研，产品版本须实施PR锁定并提交lockfile。默认不为拒绝可读普通文本而额外安装frontmatter/directive插件；只有真实歧义用例证明必要时再采用。无React/MDX、通用工作流引擎或多包框架。
+Node.js 22+ ESM CLI；R1实现时用仍受支持的Node LTS跑Linux/macOS/Windows相关行为并确定实测下限，不因R5可能引入Mermaid而提前抬高R1要求。依赖选型为unified + remark-parse + remark-gfm（成熟AST）、yaml、Ajv Draft 2020-12、@xmldom/xmldom（只解析并拒绝危险SVG，不渲染净化结果）；所有运行依赖均锁定在`package-lock.json`。默认不为拒绝可读普通文本而额外安装frontmatter/directive插件；只有真实歧义用例证明必要时再采用。无React/MDX、通用工作流引擎或多包框架。
 
 第一版已经需要Markdown AST做标题/链接/图片/围栏/HTML节点判别；“后期AST”仅指后期扩展教学IR与渲染，不用正则临时实现Markdown解析器。R1可保留内部AST，不承诺公共IR稳定接口。
 

@@ -35,6 +35,10 @@ export function parseJson(text, file = 'JSON input') {
   return { value: JSON.parse(text), tree };
 }
 
+export function decodeUtf8(buffer) {
+  return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+}
+
 export function positionAt(text, offset) {
   const before = text.slice(0, offset);
   const lines = before.split('\n');
