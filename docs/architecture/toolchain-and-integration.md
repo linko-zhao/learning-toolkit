@@ -1,6 +1,6 @@
 # 工具链、分发与设计系统集成
 
-状态：R1 / T03 最小只读校验 CLI 已实现；尚无已发布包、Skills 或 Renderer。安装、分发和构建接口仍是设计。依据见 [内容工具调研](../research/content-toolchain.md)、[Skills调研](../research/skill-ecosystem.md)、[现有构建链审计](../research/repository-audit.md)。
+状态：R2 / T04 固定安装器已实现；仅支持本地验证包，尚无正式 Release、正式 Skills 或 Renderer。安装契约见 [固定安装包与锁](../../spec/installation-v1.md)，依据见 [内容工具调研](../research/content-toolchain.md)、[Skills调研](../research/skill-ecosystem.md)、[现有构建链审计](../research/repository-audit.md)。
 
 ## R1最小工具：一个包，不建平台
 
@@ -32,7 +32,7 @@ Toolkit是Skill源码唯一维护源。推荐固定Release完整安装到课程 
 
 安装锁记录release/tag、commit、来源URL、包SHA-256、文件摘要、Skill/工具/Source/Profile兼容范围、安装目标、上一个锁；两个课程仓库提交锁和允许的vendor产物。离线执行所需工具依赖必须完整存在（发布包含必要运行依赖与许可证；或安装时依据锁完成依赖vendor），不能到执行时才 `npx latest`。Node本体是明确环境前置，不承诺把所有平台Node二进制捆绑。
 
-安装器未来需：先校验包摘要/完整文件/兼容版本，拒绝越界与symlink逃逸，比较已安装摘要发现本地手改，暂存完整包后原子切换。更新只在显式PR中改锁及完整安装产物，双项目评估通过再接入；回滚恢复旧锁和整套产物，不只回滚SKILL.md。工具拒绝不匹配的Skill/Schema版本。安装不恢复自动化、不改课程规范。R0不发布正式版本。
+T04安装器已实现：先校验包摘要/完整文件/兼容版本，拒绝越界与symlink，比较已安装摘要发现本地手改，暂存完整包并复验后切换。事务日志保留工具目录、发现目录和锁备份；普通失败立即恢复，进程中断后的下一次install/verify先恢复旧完整状态。更新只在显式PR中改锁及完整安装产物，双项目评估通过再接入；安装旧验证包即恢复旧锁和整套产物。工具拒绝不匹配的Skill包/Source/Profile/Node版本。安装不恢复自动化、不改课程规范；当前只接受0.0.0-test.N，不发布正式版本。
 
 Codex项目级发现路径以官方当前支持为准；其他Agent若需不同路径，只由安装目标Adapter显式支持并测试，不声称所有宿主会自动识别 `.agents/skills/`。多版本重名Skill不得同时安装，避免发现优先级不确定。
 

@@ -51,6 +51,8 @@ R1的T02已实际交付Profile v1与只读进度契约测试：受限YAML、未�
 
 R1的T03已交付`node bin/learning-toolkit.mjs validate --profile <root> --lesson <path> --format json`。CLI接受单课元数据或目录；单课扫描Profile内容根但只将sibling元数据用作编号/依赖索引。覆盖元数据/来源/审查摘要、重复课号/章节/资源/来源ID、前置与发布状态、AST章节映射、跨文件锚点、资源根与realpath、编码与符号链接逃逸、危险协议/HTML/SVG、孤儿资源、退出码、大小/数量/深度限制及零写入/不执行Profile argv。2026-12-08在macOS arm64 / Node.js v24.13.0执行`npm test`，T01–T03合计48项全部通过；全部`src/*.js`、`bin/*.mjs`及新增测试通过`node --check`。Linux/Windows和Node 22未实测；跨平台路径使用Node API与显式Windows词法拒绝，但不声称已在这些平台验收。校验不联网、不执行课程代码，未运行课程仓库工程、Go测试或浏览器。
 
+R2的T04已交付`install --package <root> --project <root>`与`verify --project <root>`公共CLI及验证包/锁v1。测试通过本地完整目录覆盖全新/重复安装、references/scripts/assets复制与执行、vendor依赖断网运行、本地及release.json/锁身份手改、缺文件/摘要/版本/路径穿越/symlink拒绝、未受管Skill保留、升级、旧包完整回滚和持久化事务中断恢复；失败保持旧锁及目录。另以当前真实`bin/src/schemas/package*.json/node_modules`生成验证包，断网执行安装后的真实Toolkit CLI。测试接缝仅为这两个CLI，未测试内部摘要函数。Codex `.agents/skills`路径按官方文档生成并验证文件可达；本机无`codex`可执行文件，未做宿主选择器/UI验收。未发布Release、未验证tag签名/来源可信性，未在Linux/Windows或Node 22实测，未实现T05/T06正式Skills。
+
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 
 R5 增加：不可信 SVG/HTML、渲染资源沙箱、禁止执行 Mermaid 点击/脚本、构建输入异常、构建重复摘要相同、断网与 file://、两项目领域回归、正文/图解/答案等价性、真实键盘与窄屏。UI 委托成熟审查能力，但仍必须实际打开构建页面；不重复实现现有视觉 Skills。

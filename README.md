@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R1 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI 已交付。Skills 和 Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
+**当前阶段：R2 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI、T04 固定安装器已交付。正式 Skills 和 Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -27,6 +27,15 @@ node bin/learning-toolkit.mjs validate \
 `--lesson` 也接受课程目录。单课模式读取 Profile 全部内容根的 sibling 元数据作为编号/依赖索引，但不校验无关 sibling 的正文或资源。`--format json` 可省略；诊断始终写 stdout，退出码为 `0`（无 error）、`1`（内容/配置错误）、`2`（调用/环境错误）。诊断含稳定 `code/severity/file/message/hint`，可获得时含 `line/column`，按路径、位置和 code 排序。孤儿资源是 warning。
 
 校验不执行 Profile argv、Markdown/HTML、模型或实验，不联网、不写入输入树。元数据/来源各限 1 MiB，正文限 5 MiB，单资源限 20 MiB，一次最多 1000 课，AST 深度限 100。路径同时做词法与 realpath 检查；Windows drive/UNC、编码逃逸和符号链接逃逸会被拒绝。支持 Node.js 22+；路径实现使用 Node 跨平台 API，但当前实测平台与未验证项以[质量记录](docs/architecture/quality.md)为准。
+
+## 固定验证包安装
+
+```sh
+node bin/learning-toolkit.mjs install --package /path/to/validation-package --project /path/to/course-project --format json
+node bin/learning-toolkit.mjs verify --project /path/to/course-project --format json
+```
+
+仅接受 `0.0.0-test.N` 本地完整目录，不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 完整复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。缺文件、摘要/版本错误、路径穿越、符号链接和本地手改均失败；重复安装不漂移。升级使用事务备份，中断由下一次命令恢复；安装旧验证包即完整回滚。格式、摘要算法和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。正式 Skills 尚未由 T05/T06 交付。
 
 ## Profile 与只读进度 API
 
@@ -58,4 +67,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前产品能力为上述 Node API、契约测试和只读课程校验 CLI；尚无构建、发布、Skills 产品命令。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。
+当前产品能力为上述 Node API、契约测试、只读课程校验 CLI 与本地验证包安装/检查 CLI；尚无构建、发布或正式 Skills 产品命令。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。

@@ -1,6 +1,6 @@
 # 实施路线与开发任务
 
-R0已完成；R1的T01已交付Source v1，T02已交付Profile v1、双项目快照fixtures与只读进度Adapter，T03已交付只读校验CLI。其余每个任务仍需后续独立授权。Issue真实编号见 [任务索引](issues.md)。当前不创建Skills、Renderer或正式课件。
+R0已完成；R1的T01–T03已交付，R2的T04已交付本地验证包固定安装、校验、升级与事务恢复。其余每个任务仍需后续独立授权。Issue真实编号见 [任务索引](issues.md)。当前不创建正式Skills、Renderer或正式课件。
 
 ## 阶段门禁
 
