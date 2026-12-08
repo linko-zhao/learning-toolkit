@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "mar-l01-playback",
+      "title": "L01 deterministic browser playback",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l01/lesson.js",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l01/lesson.js",
+      "retrieved_at": "2026-12-08",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mar-r0-sources",
+      "title": "L01 pinned R0 source excerpts",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l01/r0-source-excerpts.txt",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l01/r0-source-excerpts.txt",
+      "retrieved_at": "2026-12-08",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mar-r0-tests",
+      "title": "R0 integration scenarios at Gate A",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/integration/runtime_test.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "integration/runtime_test.go",
+      "retrieved_at": "2026-12-08",
+      "verification": "test-read"
+    }
+  ]
+}

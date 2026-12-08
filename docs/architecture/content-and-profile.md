@@ -1,10 +1,10 @@
 # Markdown 内容源与 Project Profile
 
-状态：R0 初步契约；示例是设计片段，不是已落地 Schema。R1 用两项目真实资源建立 fixtures 后冻结 v1。现状见 [矩阵](../research/repository-audit.md)，选择理由见 [ADR](../decisions/0001-markdown-first.md)。
+状态：R1 / T01 Source v1已实现，字段以[正式规范](../../spec/lesson-source-v1.md)和`schemas/`为准；通用校验器与Profile仍未实现。现状见[矩阵](../research/repository-audit.md)，选择理由见[ADR](../decisions/0001-markdown-first.md)。
 
 ## 文件组织：新增能力，不强迁旧契约
 
-新 Markdown 课程包默认 `content/<原课程ID>/lesson.json` + `content.md` + `sources.md`，按需放 diagrams/、experiments/、evidence/、assets/、review.md。没有内容的目录不创建；不默认 handout.md。课程ID沿用项目（例如02A、L01），不造全局统一编号。跨项目键是 `(project,id)`。
+新 Markdown 课程包默认 `content/<原课程ID>/lesson-source.json` + `content.md` + `sources.json`，按需放 diagrams/、experiments/、evidence/、assets/、review.md。没有内容的目录不创建；不默认 handout.md。课程ID沿用项目（例如02A、L01），不造全局统一编号。跨项目键是 `(project,id)`。
 
 MBI 既有 lesson.json、HTML片段、model.js 与正式构建器不覆盖；MAR 已有 Markdown 附件、Go fixture、replay 与发布清单不重命名。Profile 可将新元数据命名为独立 `lesson-source.json`，避免与旧 builder 的 lesson.json 冲突；旧 manifest 仍服务旧 renderer，新源元数据服务 Markdown。由 Adapter 明确转换而非让同一文件假装满足两种Schema；最终切换必须单独授权，清理失效副本。
 
@@ -23,7 +23,7 @@ MBI 既有 lesson.json、HTML片段、model.js 与正式构建器不覆盖；MAR
 | `body` | 单一核心Markdown入口，相对课程包路径 |
 | `sections` | `{id, heading, kind?}`；稳定ID与正文标题一一映射；kind只用声明的语义 |
 | `resources` | 有ID、kind、path、说明、来源引用；按类型补字段 |
-| `sources` | 来源清单入口；引用到具体条目，记录URL/仓库/版本/路径/获取日期和验证状态 |
+| `sources` | 结构化`sources.json`入口；具体条目记录URL/仓库/固定版本/路径/获取日期和验证状态 |
 | `acceptance` | 理解验收所在章节ID列表，不重复存答案正文 |
 | `status` | planned / draft / reviewed / content-ready；有明确验收记录，不靠字符串自证 |
 | `review` | 按需引用报告、候选摘要及检查记录；非作者自评 |
@@ -35,7 +35,7 @@ MBI 既有 lesson.json、HTML片段、model.js 与正式构建器不覆盖；MAR
 
 基线为CommonMark 0.31.2 + 明确GFM子集：表格、任务列表、双波浪删除线（remark-gfm `singleTilde:false`）、autolink literals；不含footnotes。正式GFM规范与remark实现并非同一版本，R1需锁定解析器/插件/选项及节点fixtures。普通inline与reference-style链接/图片均支持，引用定义由成熟AST解析并检查目标；不人为禁止标准语法。禁用可执行MDX、任意HTML片段和正文脚本；围栏中的HTML只是示例文本，不执行。Front Matter/Directives不是本源格式，不把普通冒号文本或分隔线猜成执行指令。
 
-R1不引入Directives：普通图片/链接/围栏足够表达已知资源。`sections`保留稳定ID，正文中在目标标题前使用唯一受限标记 `<!-- section: mechanism -->`；这是唯一允许的结构注释形式，不接受任意HTML作为渲染内容。GitHub阅读保持自然标题，构建时按标记生成稳定锚点。内部稳定引用写作 `content.md#mechanism`；GitHub不保证解析该标记生成锚点，正文可读但此类锚点跳转是构建器能力，不宣称GitHub完全等价。跨课引用优先完整正文链接+清晰标题；R1 fixtures验证这个降级限制是否可接受，否则在冻结规范前改用单一受限安全锚点，不能同时维护两种写法。
+R1不引入Directives：普通图片/链接/围栏足够表达已知资源。`sections`保留稳定ID，正文中在目标二级标题上一行使用唯一受限标记 `<a id="mechanism"></a>`；这是唯一允许的结构HTML形式，不接受其他任意HTML作为渲染内容。GitHub阅读保持自然标题，实际GitHub Markdown API会把ID重写为`user-content-mechanism`并保留锚点。内部稳定引用写作 `content.md#mechanism`；后续构建器必须生成同样目标。原章节注释方案经真实渲染验证会完全消失，已废弃；v1不并存两种写法。
 
 `resources`记录某路径的教学身份，正文用普通相对链接/图片引用该路径；无需另造 `resource://` 协议。例如图解旁明确“教学模拟”，实验写假设/参数/预测/步骤/观察/解释。每个资源需被正文或其他已声明资源引用，孤儿资源警告；缺资源阻塞。review/answer/callout 先用标题、引用块及正常段落，不因展示折叠需求引入新语法。项目新语义先声明Schema及可读降级，确实无法表达时才评估remark-directive。
 

@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "project": "mini-agent-runtime",
+  "id": "L01",
+  "type": "运行机制型",
+  "title": "L01：一次 Agent Run 的控制权（最小契约 fixture）",
+  "objectives": [
+    "根据固定 R0 场景推导第二轮模型请求的历史与工具结果关联"
+  ],
+  "prerequisites": [],
+  "body": "content.md",
+  "sections": [
+    { "id": "mechanism", "heading": "Driver 如何推进 Run", "kind": "mechanism" },
+    { "id": "playback", "heading": "固定场景回放", "kind": "experiment" },
+    { "id": "evidence", "heading": "Go 证据与源码附件", "kind": "evidence" },
+    { "id": "understanding", "heading": "理解验收", "kind": "acceptance" }
+  ],
+  "resources": [
+    {
+      "id": "r0-playback",
+      "kind": "experiment",
+      "path": "docs/course-v2/l01/lesson.js",
+      "description": "L01 原有确定性浏览器轨迹计算，不连接真实模型或工具。",
+      "source_ids": ["mar-l01-playback"],
+      "parameters": { "model_budget": [1, 2, 3, 4] },
+      "scenarios": ["R0-X01A", "R0-X01B", "R0-X02", "R0-X03"],
+      "expected_observations": ["R0-X01A 产生 2 次模型调用、1 次工具调用和 4 条已接纳历史。"],
+      "run_level": "deterministic-browser-replay",
+      "version": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2"
+    },
+    {
+      "id": "r0-source-excerpts",
+      "kind": "asset",
+      "path": "docs/course-v2/l01/r0-source-excerpts.txt",
+      "description": "保留原课固定 Gate A 源码摘录附件。",
+      "source_ids": ["mar-r0-sources"]
+    },
+    {
+      "id": "r0-go-tests",
+      "kind": "evidence",
+      "path": "integration/runtime_test.go",
+      "description": "只读核对固定测试与 Scenario ID；本 fixture 未重跑 Go 测试。",
+      "source_ids": ["mar-r0-tests"],
+      "classification": "test-read",
+      "version": "78be98ad43752c007767bf1e66d4d8bd3e09ab59"
+    }
+  ],
+  "sources": "sources.json",
+  "acceptance": ["understanding"],
+  "status": "draft",
+  "extensions": {
+    "mar": {
+      "knowledge_nodes": ["K0", "K1", "K3"],
+      "stage": "R0",
+      "capability_status": "tested"
+    }
+  }
+}

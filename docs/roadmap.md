@@ -1,6 +1,6 @@
 # 实施路线与开发任务
 
-本次只交付R0；以下每个任务需后续独立授权。Issue真实编号见 [任务索引](issues.md)。不在本次创建Skills、Schema、工具或正式课件。
+R0已完成；R1的T01已获授权并交付Source v1、Schema与最小fixtures。其余每个任务仍需后续独立授权。Issue真实编号见 [任务索引](issues.md)。当前不创建Skills、通用校验CLI、Renderer或正式课件。
 
 ## 阶段门禁
 

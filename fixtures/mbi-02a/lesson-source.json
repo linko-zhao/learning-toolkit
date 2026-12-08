@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "project": "modern-backend-infrastructure",
+  "id": "02A",
+  "type": "A",
+  "title": "02A：排队与尾延迟（最小契约 fixture）",
+  "objectives": [
+    "区分教学队列模型与真实 Redis 探针能够支持的结论"
+  ],
+  "prerequisites": ["01C"],
+  "body": "content.md",
+  "sections": [
+    { "id": "mechanism", "heading": "三处等待", "kind": "mechanism" },
+    { "id": "experiment", "heading": "144 组教学模拟", "kind": "experiment" },
+    { "id": "evidence", "heading": "证据边界", "kind": "evidence" },
+    { "id": "understanding", "heading": "理解验收", "kind": "acceptance" }
+  ],
+  "resources": [
+    {
+      "id": "queue-model",
+      "kind": "experiment",
+      "path": "samples/v2/week-02/02a-source/model.js",
+      "description": "原课程的确定性队列教学模型；不是生产性能阈值。",
+      "source_ids": ["mbi-queue-model", "mbi-02a-manifest"],
+      "parameters": {
+        "rate": [100, 200, 250, 500],
+        "slots": [1, 2, 8, 32],
+        "io": [1, 2, 4],
+        "longcmd": [0, 1, 2]
+      },
+      "scenarios": ["baseline", "baseline-200", "pool", "io", "io-four", "slow", "slow-off", "slow-io-two", "pool-slow"],
+      "expected_observations": ["比较等待时间与尾延迟，同时保留模型假设。"],
+      "run_level": "L1",
+      "version": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43"
+    },
+    {
+      "id": "redis-probe-record",
+      "kind": "evidence",
+      "path": "docs/v2/02a/evidence/run-record.md",
+      "description": "已归档的局部 Redis CI 探针；不是完整订单读链路。",
+      "source_ids": ["mbi-run-record"],
+      "classification": "source-confirmed",
+      "result": "docs/v2/02a/evidence/run-record.md",
+      "version": "47611386275"
+    },
+    {
+      "id": "full-read-path",
+      "kind": "evidence",
+      "path": "docs/v2/02a/experiment-plan.md",
+      "description": "完整 POOL/IO/SLOW/MySQL 对账仍待复现。",
+      "source_ids": ["mbi-experiment-plan"],
+      "classification": "pending",
+      "version": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43"
+    }
+  ],
+  "sources": "sources.json",
+  "acceptance": ["understanding"],
+  "status": "draft",
+  "extensions": {
+    "mbi": {
+      "knowledge_nodes": ["K02"],
+      "evidence_levels": ["L1", "L2", "L3"]
+    }
+  }
+}

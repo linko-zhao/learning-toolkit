@@ -1,6 +1,6 @@
 # ADR 0001：Markdown-first、项目事实引用与独立发布状态
 
-状态：Accepted for R0 planning；v1字段和依赖版本待R1真实fixtures验证冻结，不表示实现已交付。
+状态：Accepted；R1 / T01已通过真实fixtures冻结Source v1字段与测试依赖。通用校验器、Profile与其他阶段仍未实现。
 
 ## 问题
 
@@ -24,7 +24,7 @@ MBI已有JSON/HTML片段/模型的离线builder，MAR已有Greenfield工程、�
 - 新课可先产生Markdown并接受独立审查，R3门禁不依赖UI。旧HTML不自动迁移。
 - 课程目录、课号、课型、知识地图、业务/Runtime模型、工程代码/测试/证据和发布规则留在课程仓库。Toolkit不是新的课程数据库。
 - JSON manifest多一个文件，但换来可校验、可版本化的资源/章节契约；不要求重命名成熟旧lesson.json，冲突时新增source元数据并显式Adapter。
-- 章节标记在GitHub可读但自定义稳定锚点跳转不保证等价，需R1实际验证并在冻结前收敛唯一安全写法；不暗引入任意HTML。
+- 章节锚点在R1经GitHub Markdown API实测后收敛为唯一受限`<a id="…"></a>`；原注释写法会被删除，不再作为契约。GitHub会添加`user-content-`前缀，正文可读与锚点保留不等于独立Renderer契约。
 - 完整vendor增加有意副本，摘要防分叉；课程项目只更新安装产物，不手改共享源码。Node运行环境仍是前置，不等于捆绑所有平台二进制。
 - 课程实验代码、Profile命令及外部资料均不因被引用就获执行/发布授权。安全规则与错误处理不能为了最小实现省略。
 

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "mbi-queue-model",
+      "title": "02A V2 deterministic queue model",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/samples/v2/week-02/02a-source/model.js",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "samples/v2/week-02/02a-source/model.js",
+      "retrieved_at": "2026-12-08",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-02a-manifest",
+      "title": "02A V2 pinned model scenarios and parameters",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/samples/v2/week-02/02a-source/lesson.json",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "samples/v2/week-02/02a-source/lesson.json",
+      "retrieved_at": "2026-12-08",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-run-record",
+      "title": "02A Redis CI probe run record",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/run-record.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/run-record.md",
+      "retrieved_at": "2026-12-08",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-experiment-plan",
+      "title": "02A experiment plan and unreproduced read path",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/experiment-plan.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/experiment-plan.md",
+      "retrieved_at": "2026-12-08",
+      "verification": "source-confirmed"
+    }
+  ]
+}
