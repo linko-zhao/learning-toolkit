@@ -29,6 +29,7 @@
 - [第二次独立审查](review-2/review.md)确认上述修正，但发现 C/D 预设及假设泄露停止原因，仍为 `changes-required`。预设改为只列输入，先请读者提出假设，不在预测前给结论；验证其余建议后重新独立审查。
 - 校正后在固定安装调用 `validate --profile <根> --lesson <根>/t09-content/L01/lesson-source.json --format json`，加测试用 Node 网络阻断 loader，退出 0，[零诊断](source-checks/validate.json)。章节与资源对照见 [语义映射](semantic-mapping.md)。
 - [最终独立审查](review/review.md)（`ReviewL01PassGate`，`deepseek/deepseek-flash:high`）于 `2026-12-09T09:29:10Z` 给出 `pass`：同一安装校验零诊断，报告绑定完整候选与四份原字节资源。没有阻塞或必修项；只批准本摘要的 Markdown 教学审查，候选仍是 `draft`。
+- [审查执行补证](source-checks/review-execution.md)记录工具轨迹中的原始命令和时间，补足报告中的缩略写法，不改写任何已交付报告。
 
 ## 正式基线
 

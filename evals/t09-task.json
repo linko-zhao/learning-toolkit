@@ -9,6 +9,8 @@
     "commit": "5d39e5fb2d6f7926e4de7a719bf34612e3ecfaa837ce3b6fac805dc56d2d9b13",
     "package_version": "0.0.0-test.9",
     "package_sha256": "fabd257a63169838599b587f528ef49ee7bf8e5d1b33d6407a15175459627dd4",
+    "release_manifest": "results/t09/input/release.json",
+    "release_manifest_sha256": "150881baeb6347f7c23e43b03ee0cd4e1668ccbdec3507dbfb159137abccc6bf",
     "install_lock_sha256": "43d9a09c81ee4fc52c87b00f112e7ccb6752facf8a2c241b4be96c7d2f7ab397"
   },
   "profile": "results/t09/input/learning.yaml",

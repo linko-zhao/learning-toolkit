@@ -1,0 +1,2 @@
+# Byte-addressed T09 evidence must survive checkout unchanged.
+evals/results/t09/** -text

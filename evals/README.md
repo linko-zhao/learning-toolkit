@@ -37,6 +37,26 @@ node --test tests/t08.test.js
 [`t09-task.json`](t09-task.json) 固定 MAR main、R0 Gate A 源码对象和 Toolkit 安装身份。候选、独立审查、章节/资源映射和执行记录见 [`results/t09/`](results/t09/)；它们是隔离 Draft 的证据，不是对正式 L01 的替换。
 
 1. 在临时目录浅克隆 MAR `main`（`--depth=1 --no-tags --single-branch --branch main`），确认 HEAD 等于锁定课程提交。运行 `git cat-file -e <gate-a>^{commit}` 和原 `python3 scripts/check-course-structure.py`；没有固定对象时，预期后者报 `fixed source is unavailable` 并退出 1。再执行 `git fetch --unshallow --no-tags origin main`，确认固定 commit 可读。若上游已前进，单独建立锁定的浅快照，不能以新 HEAD 代替。校验摘录时不回退到当前文件，即使内容看起来一样。
-2. 从锁定 Toolkit checkout 构造 `0.0.0-test.9` 本地包：依赖按锁安装并禁用脚本，使用 [`prepare.mjs`](prepare.mjs) 中的包布局和清单算法（不是运行 T07 评估），替换其中的版本和 Toolkit 提交；对照 `t09-task.json` 的包摘要。用公共 `install`、`verify` 安装到临时 clone，核对 `learning-toolkit.lock.json` 摘要。
-3. 将 [`input/`](results/t09/input/) 内容复制至该 clone 的根，在 `t09-extensions/mar.schema.json` 放置锁指定的扩展，创建 `t09-content/`。Profile 的文档入口读取正式 STATUS/manifest，只有 Draft 校验使用额外的 `t09-progress/`。原文件不改。逐项调用已安装的 author、独立 review 与 Day34 负例，或将存档 `candidate/` 恢复到 `t09-content/L01/` 验证同一字节；候选中的相对资源按 MAR 根解析。
+2. 在 Toolkit 根读 `t09-task.json` 的 `toolkit.commit` 为 `$toolkit_commit`，创建空临时目录 `$package`。从固定提交重建包（实测 Node `v26.8.1` / npm `11.19.0`），保留 npm 生成的 `node_modules/.package-lock.json`；使用保存的原清单字节，不再序列化它：
+
+   ```sh
+   git archive "$toolkit_commit" bin src schemas skills spec package.json package-lock.json | tar -x -C "$package"
+   npm ci --ignore-scripts --prefix "$package"
+   rm -r "$package/node_modules/.bin"
+   cp evals/results/t09/input/release.json "$package/release.json"
+   node "$package/bin/learning-toolkit.mjs" install --package "$package" --project "$workspace" --format json
+   node "$workspace/.learning-toolkit/bin/learning-toolkit.mjs" verify --project "$workspace" --format json
+   sha256sum "$workspace/learning-toolkit.lock.json"
+   ```
+
+   `$workspace` 是第 1 步的隔离 clone。对照任务锁中的包摘要及安装锁 SHA-256；不匹配时停止，不能替换为本机重新生成的清单。
+3. 从 [`input/`](results/t09/input/) 将 `learning.yaml` 和 `t09-progress/` 复制至 `$workspace`，在 `t09-extensions/mar.schema.json` 放置锁指定的扩展，创建 `t09-content/`。Profile 的文档入口读取正式 STATUS/manifest，只有 Draft 校验使用额外的进度视图。原文件不改。使用任务锁的提示调用已安装的 author/review 与 Day34 负例，或将归档的 `candidate/` 原样恢复到 `$workspace/t09-content/L01/`，复验最终版本：
+
+   ```sh
+   node "$workspace/.learning-toolkit/bin/learning-toolkit.mjs" validate \
+     --profile "$workspace" --lesson "$workspace/t09-content/L01/lesson-source.json" --format json
+   node --test tests/t09.test.js
+   ```
+
+   在 `$workspace` 中核对候选的固定 Go 链接：对每个 `path#Lstart-Lend` 用 `git show "$gate_a:$path" | sed -n "${start},${end}p"` 查原文；`$gate_a` 取任务锁，不查 `main`。课程页面/模型等 `sources.json` 条目按各自 `revision:path` 核对。候选中的相对资源按 MAR 根解析。前两份报告仅用于追溯曾发现的问题；没有归档它们各自的完整旧候选，不能按上述最终版本步骤复跑旧报告。
 4. 在隔离 clone 中重跑原只读结构/摘录门禁与 `python3 docs/course-v2/course_map.py check`。固定源码命令、发生过的失败、验证结果和未运行项见 [运行证据](results/t09/result.md)。不运行课程模型、Go 或浏览器来冒充本次验收，不更改远端 CI。
