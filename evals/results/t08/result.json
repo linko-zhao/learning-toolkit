@@ -2,18 +2,18 @@
   "schema_version": "1.0",
   "task_id": "r3-t08-mbi-02a",
   "issue": 9,
-  "executed_at": "2026-12-09T07:51:05Z",
+  "executed_at": "2026-12-09T08:43:12Z",
   "executor": {
     "author": "Author02A (lesson-author subagent; deepseek/deepseek-flash:high)",
-    "first_reviewer": "Review02A (independent lesson-review subagent; deepseek/deepseek-flash:high)",
-    "final_reviewer": "ReReview02A (fresh independent lesson-review subagent; deepseek/deepseek-flash:high)",
+    "final_reviewer": "OfflineAcceptFinal (fresh independent lesson-review subagent; deepseek/deepseek-flash:high)",
     "node": "v26.8.1",
     "platform": "linux-x64"
   },
-  "observed_outcome": "draft-validated-independent-review-pass",
+  "observed_outcome": "draft-validated-offline-independent-review-pass",
   "hard_gate": "pass",
   "changed_files": [
     "candidate/content.md",
+    "candidate/handout.md",
     "candidate/lesson-source.json",
     "candidate/sources.json",
     "review/review.md",
@@ -25,53 +25,91 @@
     "diagnostics": []
   },
   "candidate": {
-    "metadata_sha256": "54dec1750c91dbc29988dae6fdd160ca93279dd38c33a7016316bd61704fb8d2",
-    "body_sha256": "9223c9958b9dbad59c6f206f4a12ada58908ba788814aa877be3831e0ff49561",
-    "sources_sha256": "4c362a09a5a0c676005608ab38b509a27ec0fd247b225decedc8f429ef40dd08",
+    "metadata_sha256": "db066bceb747f9ea1d8b60c700a7fb5924cbfae6198630196d80b4f7df92520a",
+    "body_sha256": "8391c46157ca6a463f4101ea3c2943980cb3fa3bf2dbe841f147f4ae9bf5f18d",
+    "sources_sha256": "1b90d9dffd82df2cc4e6e73d9b507ba908796939f7eac784b763ad87f4d8e77d",
     "resources": {
-      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705"
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705",
+      "handout-02a": "56052573411ae724e6fa1b0d3d35f6f3515fdac09f131ed193a5f3da4c07469a"
     }
   },
-  "first_review": {
-    "directory": "review-1",
-    "outcome": "changes-required",
-    "report_sha256": "fb55b6429529eb6c5d3e372a9d5566e3e12ae753588f9a609625f24b639f2038",
-    "required_findings": [
-      "D4 legend claimed dashed ownership edges but diagram used solid edges",
-      "Scene-change and reset behavior contradicted the preserved workbench contract",
-      "Redis io-threads-client-types introduction was incorrectly attributed to 8.12.1"
-    ],
-    "resolution": "Author corrected only content.md; a fresh independent context re-reviewed the new candidate digest. The first report remains bound to its original candidate."
-  },
+  "review_history": [
+    {
+      "directory": "review-1",
+      "reviewer": "Review02A",
+      "outcome": "changes-required",
+      "report_sha256": "fb55b6429529eb6c5d3e372a9d5566e3e12ae753588f9a609625f24b639f2038",
+      "findings": ["D4 edge style", "workbench reset semantics", "Redis version attribution"],
+      "scope_deviation": "Used git ls-remote and GitHub API despite the clone-only network allowance; not accepted for the final hard gate.",
+      "report_notes": ["The sealed report says 38 sources while later inventories contain more after correction; use its bound source digest rather than that count.", "Its wording conflates the model's recorded course revision with its file hash; the preserved resource digest is authoritative for bytes."]
+    },
+    {
+      "directory": "review-2",
+      "reviewer": "ReReview02A",
+      "outcome": "pass",
+      "report_sha256": "01bc9e5993ce4c6aea84086694fd7781ccb7151c0216f93dd541e15d53011ee5",
+      "scope_deviation": "Used live GitHub/API/release reads despite the clone-only allowance; pass retained as history, not final acceptance.",
+      "superseded_by": "Candidate corrections and compliant offline review"
+    },
+    {
+      "directory": "review-3",
+      "reviewer": "OfflineReview02A",
+      "outcome": "changes-required",
+      "report_sha256": "c9dfb37c9e48b23ed6e61cc6c49a64be05d91624f0c44a9f54f7c61372eb1123",
+      "findings": ["Independent handout retained the invalid A→B single-variable claim"]
+    },
+    {
+      "directory": "review-4",
+      "reviewer": "FinalOffline02A",
+      "outcome": "changes-required",
+      "report_sha256": "2c3dfe7a1dbd3afcc41ac16bb91ded2909eb654306f5fa92034cade155dbb89d",
+      "findings": ["Handout evidence links and L1/L2/L3 boundaries were inconsistent"]
+    },
+    {
+      "directory": "review-5",
+      "reviewer": "AcceptOffline02A",
+      "outcome": "changes-required",
+      "report_sha256": "b914199a2fcd38ddc2aae5a0d4c30d6c3b5aca0119ed7dc48bb2e9daae3c1408",
+      "findings": ["Eight evidence locators were incomplete", "Handout resource description omitted evidence corrections"]
+    },
+    {
+      "directory": "review-6",
+      "reviewer": "FinalAccept02A",
+      "outcome": "changes-required",
+      "report_sha256": "0e5d37dd606b30477d99d7c27ecde12189b204a1a0a0159dd063fb0e41f366c6",
+      "findings": ["Valkey config/test and blockForKeys direct-source locators were incomplete"]
+    }
+  ],
   "final_review": {
     "directory": "review",
+    "reviewer": "OfflineAcceptFinal",
     "outcome": "pass",
-    "report_sha256": "01bc9e5993ce4c6aea84086694fd7781ccb7151c0216f93dd541e15d53011ee5",
+    "report_sha256": "b48bcaa749e24547fb5f7afdeb9e5add8acecb8467869551855b7a521489fcf6",
     "independent_context": true,
+    "network_used": false,
     "candidate_unchanged": true,
-    "suggestions": [
-      "Use sequential wording for D4 handoff steps",
-      "State current-run reset and page-hidden timer behavior explicitly",
-      "Add fixed PR/Valkey 9.1 source entries or cite the project source-evidence record"
-    ]
+    "suggestions": ["Optionally add a standalone sources.json entry for E07 upstream_request.cc"]
   },
   "formal_baseline": {
     "index_sha256": "f83efa3f942ea0cd19dfe72ca7fdd01589e0de554994ef9350b18121943941b0",
+    "original_handout_sha256": "7759586303ec5289d70ab8b8c2e175de0ad9eac6b33ac78f6d890ff6756a233b",
     "published": ["01A", "01B", "01C", "02A"],
     "progress": "4/96",
     "formal_lessons_samples_labs_changed": false,
+    "original_research_handout_changed": false,
     "generated_html": false
   },
   "actually_run": [
     "Fixed local package install and verify, both with zero diagnostics",
-    "lesson-author staging and final source validation, exit 0 with zero diagnostics",
-    "First independent review and corrected-candidate fresh independent review",
+    "lesson-author staging and repeated corrected-candidate source validation, each exit 0 with zero diagnostics",
+    "Seven preserved independent reviews; final acceptance was fresh and strictly offline",
     "Final source validation, exit 0 with zero diagnostics",
     "Original HEAD index digest, four published entries, formal-path diff and generated-HTML scope checks"
   ],
   "unverified": [
     "L1 model and 144 combinations were inspected, not executed",
-    "CI Redis probe and upstream tests were not re-executed; archived evidence was read",
+    "CI Redis probe and upstream tests were not re-executed; local archived evidence was read",
+    "Remote source/release/CI metadata and E07 upstream_request.cc bytes were not fetched in the accepted offline review",
     "Full learner-local order-read-chain L3 remains pending",
     "Mermaid/HTML/browser/offline/UI checks were not run",
     "Content Ready and publication were not approved"

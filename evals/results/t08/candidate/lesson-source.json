@@ -64,6 +64,8 @@
         "arrival_rates_per_second": [100, 200, 250, 500],
         "pool_slots": [1, 2, 8, 32],
         "io_lanes": [1, 2, 4],
+        "io_ms": 4,
+        "exec_lanes": 1,
         "command_cost_patterns_ms": {
           "all_2": 2,
           "request_12_40": 40,
@@ -100,6 +102,13 @@
       ],
       "run_level": "L1",
       "version": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43"
+    },
+    {
+      "id": "handout-02a",
+      "kind": "asset",
+      "path": "content/02A/handout.md",
+      "description": "02A 独立讲义候选副本；保留独立连续阅读路径，复制自项目固定文档 docs/v2/02a/handout.md，并修正 A@200→B 单变量表述、Redis 8.12.1 行为措辞、正文证据链接与 L1/L2/L3 边界，以及“Draft 未重新执行模型”的执行措辞。",
+      "source_ids": ["mbi-handout-02a"]
     }
   ],
   "sources": "sources.json",

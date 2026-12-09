@@ -4,14 +4,19 @@
   "course_commit": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
   "candidate": "candidate",
   "sections": [
-    { "source": "docs/v2/02a/content.md#导读", "candidate": "candidate/content.md#orientation", "preserved": "A-lesson engineering question, objectives, K01/K02 and order context" },
-    { "source": "docs/v2/02a/content.md#系统定位", "candidate": "candidate/content.md#system", "preserved": "Unified order read path and cross-layer waiting chain" },
-    { "source": "docs/v2/02a/content.md#三个机制", "candidate": "candidate/content.md#mechanism", "preserved": "Envoy pools, Redis/Valkey I/O and main-thread execution, queueing and tail latency" },
+    { "source": "docs/v2/02a/content.md#1-导读从一个反常的订单查询开始", "candidate": "candidate/content.md#orientation", "preserved": "A-lesson engineering question, objectives, K01/K02 and order context" },
+    { "source": "docs/v2/02a/content.md#2-系统定位等待属于哪个节点", "candidate": "candidate/content.md#system", "preserved": "Unified order read path and cross-layer waiting chain" },
+    { "source": "docs/v2/02a/content.md#3-核心机制与实现解剖", "candidate": "candidate/content.md#mechanism", "preserved": "Envoy pools, Redis/Valkey I/O and main-thread execution, queueing and tail latency" },
     { "source": "samples/v2/week-02/02a-source/lesson.json#experiment", "candidate": "candidate/content.md#workbench", "preserved": "Four parameters, 144 combinations, four presets, predictions, comparisons and counterexamples" },
     { "source": "docs/v2/02a/source-evidence.md", "candidate": "candidate/content.md#implementation", "preserved": "Fixed versions, source objects, calls, branches, normal/abnormal paths and tradeoffs" },
     { "source": "docs/v2/02a/evidence/run-record.md", "candidate": "candidate/content.md#evidence", "preserved": "L1 simulation, scoped L2 records, partial CI execution and pending full L3 read chain" },
     { "source": "samples/v2/week-02/02a-source/lesson.json#review", "candidate": "candidate/content.md#acceptance", "preserved": "Mechanism, abnormal-case and transfer questions with answers after prompts" }
   ],
+  "handout": {
+    "source": "docs/v2/02a/handout.md",
+    "candidate": "candidate/handout.md",
+    "preserved": "Complete independent reading path; A@200 to B single-variable comparison and Redis version attribution corrected without modifying the original"
+  },
   "model": {
     "source": "samples/v2/week-02/02a-source/model.js",
     "resource_id": "l1-model-02a",

@@ -26,7 +26,7 @@ node --test tests/evals.test.js
 
 `t08-task.json` 固定 MBI `bc403147…`、Toolkit `c6f11eb…`、`0.0.0-test.8` 包与安装锁。实际任务在 `/tmp` 的课程克隆中增加 Profile，并仅在隔离进度视图移除已发布 02A，以满足新课 Draft 契约；原 `HEAD:index.html` 未改，仍含 4/96。它不是可指向正式课程仓库的自动准备器。
 
-`results/t08/` 保存完整候选、原模型副本、七段/144组合/L1–L3映射、实际结果和两轮独立审查。首轮报告为 `changes-required`，三项修正后以全新上下文复审为 `pass`；两份报告分别绑定各自候选摘要。最终 validate 为 0 且无诊断。模型、CI 探针、完整订单读链路、Mermaid/HTML/浏览器均未执行；不表示 Content Ready、MAR/T10 或发布通过。
+`results/t08/` 保存完整候选、原模型副本、七段/144组合/L1–L3映射、实际结果和全部独立审查。首轮报告为 `changes-required`，后续报告及联网范围偏差均保留，不覆盖历史。候选内项目相对链接以原课程根为基准；阅读时把 `candidate/` 原样恢复为固定课程克隆的 `content/02A/`，并以 `resources/model.js` 对照原 `samples/v2/week-02/02a-source/model.js`，不要直接移动单文件或改写已审字节。模型、CI 探针、完整订单读链路、Mermaid/HTML/浏览器均未执行；不表示 Content Ready、MAR/T10 或发布通过。
 
 ```sh
 node --test tests/t08.test.js

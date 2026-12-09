@@ -302,6 +302,16 @@
       "verification": "test-read"
     },
     {
+      "id": "valkey-921-config",
+      "title": "Valkey 9.2.1 config.c",
+      "url": "https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/config.c",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/config.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
       "id": "valkey-810-config",
       "title": "Valkey 8.1.0 config.c",
       "url": "https://github.com/valkey-io/valkey/blob/67c8683792fc9ab7e295f833478eca180c5e4691/src/config.c",
@@ -394,6 +404,16 @@
       "path": "docs/v2/02a/validation.md",
       "retrieved_at": "2026-12-09",
       "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-handout-02a",
+      "title": "02A independent handout (fixed project source)",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/handout.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/handout.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
     }
   ]
 }

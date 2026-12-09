@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "b914199a2fcd38ddc2aae5a0d4c30d6c3b5aca0119ed7dc48bb2e9daae3c1408",
+  "reviewer": "Independent reviewer AcceptOffline02A (deepseek/deepseek-flash); caller-confirmed fresh context separate from author",
+  "reviewed_at": "2026-12-09T08:23:09Z",
+  "outcome": "changes-required",
+  "candidate": {
+    "metadata_sha256": "7c4a8c6ccfa0ffc38e5a221b3d61aefe353cdf93b3b0c48b0cca4e5fb5febf2c",
+    "body_sha256": "4f0a70be519107411d486031e6debc017cc0cf096fe42ecab0daf0793faf78ca",
+    "sources_sha256": "988df7ba589069d0c64694b352e069ec5347dd84e1d8b9c97be102252f96cd2d",
+    "resources": {
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705",
+      "handout-02a": "56052573411ae724e6fa1b0d3d35f6f3515fdac09f131ed193a5f3da4c07469a"
+    }
+  }
+}

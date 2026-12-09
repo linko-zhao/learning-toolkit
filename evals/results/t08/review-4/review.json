@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "2c3dfe7a1dbd3afcc41ac16bb91ded2909eb654306f5fa92034cade155dbb89d",
+  "reviewer": "omp worker agent FinalOffline02A (deepseek/deepseek-flash), fresh independent reviewer context delegated by Main, not the author or prior reviewer",
+  "reviewed_at": "2026-12-09T08:16:30Z",
+  "outcome": "changes-required",
+  "candidate": {
+    "metadata_sha256": "7c4a8c6ccfa0ffc38e5a221b3d61aefe353cdf93b3b0c48b0cca4e5fb5febf2c",
+    "body_sha256": "0ebd673094dd205cb85b3b9f50aefbc57e9582a5a12b029cf511d2bf38a0d90a",
+    "sources_sha256": "988df7ba589069d0c64694b352e069ec5347dd84e1d8b9c97be102252f96cd2d",
+    "resources": {
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705",
+      "handout-02a": "2ec370657f211fc515e94d72d2584fe45f96c0e04a81925dba4b832d476ccd6b"
+    }
+  }
+}

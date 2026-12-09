@@ -48,6 +48,8 @@
 3. 读固定版本证据与 L1/L2/L3 边界，选一条真实观测和一条反证；
 4. 完成理解验收，留下可复查的笔记。
 
+完整连续阅读路径见 [本课独立讲义](handout.md)；讲义与正文使用同一模型、版本，并保持事实与 L1/L2/L3 证据边界一致。具体证据 ID 与固定版本锚点保留在正文的[实现解剖与固定版本证据](#implementation)与[工程验证、真实证据与设计取舍](#evidence)。
+
 产出是一份三段因果链口述或笔记、三组模型对照、一个生产指标选择及其反证说明。模型数字只证明模型内部一致，不证明真实吞吐或生产 p99。
 
 <a id="system"></a>
@@ -210,7 +212,7 @@ flowchart TD
   M -->|"错误或必须留 main"| F["主线程处理或清理"]
 ```
 
-图 D4 中，虚线表示运行所有权与处理线程的交接（含 `running_tid` 变化和响应返回）；实线表示同一执行线程内的调用。交接时同时发生“禁用读写”和当前 owner 变化。client 的解析队列不是整个数据库的统一命令队列；残缺命令继续接收，错误与关闭走清理路径。两者不能同时在两个线程读写同一个 client。
+图 D4 中，虚线表示运行所有权与处理线程的交接（含 `running_tid` 变化和响应返回）；实线表示同一执行线程内的调用。交接按发送方/接收方顺序发生：I/O 线程先禁用该 client 的读写并把它移出本地列表，主线程随后在 `processClientsFromIOThread` 中设置 `running_tid = main`。client 的解析队列不是整个数据库的统一命令队列；残缺命令继续接收，错误与关闭走清理路径。两者不能同时在两个线程读写同一个 client。
 
 异常路径包括：协议不完整时需要等待输入；读取/解析错误或关闭走清理；阻塞、pubsub 等客户端类型按实际筛选逻辑保留在主线程；已有 I/O 在途时不能重复读取。
 
@@ -335,7 +337,7 @@ flowchart LR
 
 ### 假设
 
-在本模型中，首个等待由当前场景中服务率最小的必经阶段决定；只改变该阶段的服务率，才会移动首个等待并改善尾延迟。若慢命令占住执行道，增加上游 I/O 道不应改变结果。
+在本模型中，池槽从请求获得到回复结束都被占用，因此下游占用时间会反过来决定上游池是否排队。100/s、1 槽、全 6 ms 命令时，单请求约占用 11 ms（4 ms I/O + 6 ms 命令 + 1 ms 返回），超过 10 ms 到达间隔，所以第 2 条请求先等在池；同一配置改成全 2 ms 命令时占用约 7 ms（4+2+1），第 2 条到达时槽已释放，不出现池等待。首个等待位置由下游占用与到达间隔共同决定，不能笼统断言“首个等待不是池”。只改变真正限制该场景服务率的阶段，才移动首个等待并改善尾延迟；若慢命令占住执行道，增加上游 I/O 道不应改变结果。
 
 ### 预测
 
@@ -379,7 +381,7 @@ flowchart LR
 
 ### 自由探索与复位
 
-完整工作台应保留四个预设、全部 144 组参数、逐步/播放/停止/复位、暂存与多变量比较、全请求表和 request-13 账簿。场景或参数变更清除预测并保留已暂存的对照；普通复位保留参数、预测与暂存状态。比较多个同时变化的参数时，不能单独归因。本 Draft 不提供可运行工作台，以上是正式渲染必须保持的行为契约。
+完整工作台应保留四个预设、全部 144 组参数、逐步/播放/停止/复位、暂存与多变量比较、全请求表和 request-13 账簿。场景或参数变更复位当前运行并清除预测，但保留已暂存的对照；普通复位保留参数、预测与暂存状态。页面隐藏时停止计时器。比较多个同时变化的参数时，不能单独归因。本 Draft 不提供可运行工作台，以上是正式渲染必须保持的行为契约。
 
 模型不能证明真实 CPU、网络抖动、TLS、建连、线程调度、磁盘、脚本中断或生产 p99；它只证明在定义的离散模型里，单变量变化与排队结果的关系。
 
@@ -405,13 +407,13 @@ flowchart LR
 
 | ID | 主张与适用条件 | 固定锚点 | 状态与边界 |
 |---|---|---|---|
-| E01 | 下游连接绑定 worker；worker 各有池；H1/H2 复用差异 | [线程模型 L36–47](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/intro/threading_model.rst#L36-L47)；[连接池 L14–35](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/connection_pooling.rst#L14-L35) | 文档确认；每 worker 容量，非全局均分 |
+| E01 | 下游连接绑定 worker；worker 各有池；H1/H2 复用差异 | [线程模型 L36–47](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/intro/threading_model.rst#L36-L47)；[连接池 L14–35](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/connection_pooling.rst#L14-L35)；[worker 本地池 L142–143](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/connection_pooling.rst#L142-L143) | 文档确认；每 worker 容量，非全局均分 |
 | E02 | `ThreadLocalClusterManagerImpl` 持有 `host_http_conn_pool_map_`；池按 host、priority、协议、socket options 等键分组 | [池容器 L795–817](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/upstream/cluster_manager_impl.h#L795-L817)；[键与创建 L2146–2218](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/upstream/cluster_manager_impl.cc#L2146-L2218) | 源码确认；图 D2 不画借槽 |
 | E03 | `ActiveClient` 可用容量；池的 ready/busy/connecting 与 pending 所有权、非 owning policy queue | [可用容量 L35–73](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.h#L35-L73)；[列表与策略 L341–414](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c5a2/source/common/conn_pool/conn_pool_base.h#L341-L414) | 源码确认；活动 stream 与 TCP 数分开 |
-| E04 | `newStreamImpl`：ready 直接 attach；无 ready 检查 pending、尝试建连；失败或 load shed 取消；connection breaker 有例外 | [HTTP 入口 L50–105](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/conn_pool_base.cc#L50-L105)；[建连 L253–297](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L253-L297) | 源码确认；连接限制不必然拒绝请求 |
-| E05 | `attachStreamToClient` 检查 active breaker 并扣容量；`onStreamClosed` 释放；`onUpstreamReady` 消费队首策略 | [attach L300–348](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L300-L348)；[关闭/恢复 L350–397](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L350-L397) | 源码确认；已 ready 不等于已准入 |
-| E06 | H1 一槽且延迟复用；H2 初始并发与最大请求数；SETTINGS 更新容量与债务 | [H1 L40–45](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http1/conn_pool.cc#L40-L45)；[H2 容量 L17–51](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http2/conn_pool.cc#L17-L51)；[SETTINGS L130–155](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/conn_pool_base.cc#L130-L155) | 源码确认；H2 stream 余量不能由 cx_active 推出 |
-| E07 | breaker 按 cluster/priority 跨线程最终一致；overflow 转 reset；router Overflow 设置 UO | [共享限额 L60–79](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/circuit_breaking.rst#L60-L79)；[UO L1815–1820](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/router/router.cc#L1815-L1820) | 文档/源码确认；gauge 是瞬时值，counter 看增量 |
+| E04 | `newStreamImpl`：ready 直接 attach；无 ready 检查 pending、尝试建连；失败或 load shed 取消；connection breaker 有例外 | [HTTP 入口 L50–105](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/conn_pool_base.cc#L50-L105)；[建连 L253–297](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L253-L297)；[newStreamImpl L399–462](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L399-L462) | 源码确认；连接限制不必然拒绝请求 |
+| E05 | `attachStreamToClient` 检查 active breaker 并扣容量；`onStreamClosed` 释放；`onUpstreamReady` 消费队首策略 | [attach L300–348](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L300-L348)；[关闭/恢复 L350–397](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L350-L397)；[onUpstreamReady L474–495](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L474-L495) | 源码确认；已 ready 不等于已准入 |
+| E06 | H1 一槽且延迟复用；H2 初始并发与最大请求数；SETTINGS 更新容量与债务 | [H1 L40–45](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http1/conn_pool.cc#L40-L45)；[H1 limit 1 L82–86](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http1/conn_pool.cc#L82-L86)；[H2 容量 L17–51](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http2/conn_pool.cc#L17-L51)；[SETTINGS L130–155](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/conn_pool_base.cc#L130-L155) | 源码确认；H2 stream 余量不能由 cx_active 推出 |
+| E07 | breaker 按 cluster/priority 跨线程最终一致；overflow 转 reset；router Overflow 设置 UO | [共享限额 L60–79](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/circuit_breaking.rst#L60-L79)；[overflow 转 reset L626–649](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/router/upstream_request.cc#L626-L649)；[UO L1815–1820](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/router/router.cc#L1815-L1820) | 文档/源码确认；gauge 是瞬时值，counter 看增量 |
 | E08 | active overflow 默认不再混记到 pending overflow；legacy 与 default 断言并存 | [测试 L918–959](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/test/common/conn_pool/conn_pool_base_test.cc#L918-L959) | 读测试；未运行上游测试，部署 flag 需现场核实 |
 | E09 | v1.39.6 也缓存同名 runtime flag；1.40.2 依 flag 分流 | [旧 flag L54–70](https://github.com/envoyproxy/envoy/blob/aacd0340210b536e99ec44ebe59ab9d16b259552/source/common/conn_pool/conn_pool_base.cc#L54-L70)；[新 flag L72–84](https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc#L72-L84) | 源码确认；不以版本号推断运行配置 |
 
@@ -424,8 +426,8 @@ flowchart LR
 | RE03 | 主线程接收、校验、`running_tid` 更新、错误/关闭；响应返回 I/O 线程 | [接收/返回 L628–745](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/iothread.c#L628-L745) | 源码确认；观察 RTT/线程活动，不是直接队列 gauge |
 | RE04 | `processPendingCommandAndInputBuffer` → `processCommandAndResetClient` → `processCommand`；`call` 执行 `proc` | [处理入口 L3687–3742](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/networking.c#L3687-L3742)；[call L4222–4393](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.c#L4222-L4393) | 源码确认；执行时长不等于整体 RTT |
 | RE05 | 客户端类型及 blocked/pubsub 等资格限制，部分客户端保留主线程 | [资格 L285–313](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/iothread.c#L285-L313)；[返回控制 L700–737](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/iothread.c#L700-L737) | 源码确认；不可假定所有连接都 offload |
-| RE06 | `BLPOP` 无元素时 `blockForKeys` 注册等待，`blockClient` / `unblockClient`；不是一直占用执行 | [BLPOP L1306–1381](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/t_list.c#L1306-L1381)；[block L74–108](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/blocked.c#L74-L108) | 源码确认；`blocked_clients` 不是普通命令积压 |
-| RE07 | SLOWLOG 阈值、长度与执行计时；存在 off-CPU 与 CPU 估计测试 | [call 计时 L4321–4393](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.c#L4321-L4393)；[阈值/长度 L9–35](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/tests/unit/slowlog.tcl#L9-L35) | 源码/读测试；未运行测试；不含执行前等待与客户端 I/O |
+| RE06 | `BLPOP` 无元素时 `blockForKeys` 注册等待，`blockClient` / `unblockClient`；不是一直占用执行 | [BLPOP L1306–1381](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/t_list.c#L1306-L1381)；[block L74–108](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/blocked.c#L74-L108)；[blockForKeys L400–450](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/blocked.c#L400-L450)；[unblockClient L185–218](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/blocked.c#L185-L218) | 源码确认；`blocked_clients` 不是普通命令积压 |
+| RE07 | SLOWLOG 阈值、长度与执行计时；存在 off-CPU 与 CPU 估计测试 | [call 计时 L4321–4393](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.c#L4321-L4393)；[阈值/长度 L9–35](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/tests/unit/slowlog.tcl#L9-L35)；[off-CPU/CPU 估计 L67–108](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/tests/unit/slowlog.tcl#L67-L108) | 源码/读测试；未运行测试；不含执行前等待与客户端 I/O |
 | RE08 | 普通命令模型边界：命令主体、blocked 特殊计时与阻塞状态；不概括后台工作与全部脚本路径 | [call L4222–4393](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.c#L4222-L4393)；[block L74–108](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/blocked.c#L74-L108) | 源码确认；L1 不模拟完整脚本/后台任务 |
 | RE09 | 两版 `io-threads` 默认 1、启动固定；8.12.1 `io-threads-client-types` 默认 all；TLS 修复有特定条件 | [旧默认 L3393–3399](https://github.com/redis/redis/blob/5279a8d44818a5ca51e9abb91a9b8ce481d3c88b/src/config.c#L3393-L3399)；[新配置 L4302–4315](https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/config.c#L4302-L4315) | 源码/发布确认；不声称 TLS 修复适用于无 TLS |
 
@@ -439,8 +441,8 @@ flowchart LR
 | V04 | 主线程收回并批量处理；`processClientIOReadsDone` 转回 IDLE、错误/未完整/batch | [batch L1219–1250](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c#L1219-L1250)；[交接/错误 L7119–7189](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/networking.c#L7119-L7189) | 源码确认；多个客户端就绪仍进入主线程 |
 | V05 | `processPendingCommandAndInputBuffer` 与 `call` 的普通命令入口 | [处理输入 L4456–4478](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/networking.c#L4456-L4478)；[call L4179–4265](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/server.c#L4179-L4265) | 源码确认；普通命令执行不是 worker 数 |
 | V06 | 已在途、replica/primary link、blocked/protected/close、解析错误等限制；读写状态独立 | [资格/入队 L692–735](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c#L692-L735)；[校验 L7120–7189](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/networking.c#L7120-L7189) | 源码确认；避免并发访问与重复读 |
-| V07 | 8.1.0 immutable → 9.2.1 modifiable，默认 1；`updateIOThreads` 可拒绝更新，先 drain 再停线程 | [旧配置 L3255–3259](https://github.com/valkey-io/valkey/blob/67c8683792fc9ab7e295f833478eca180c5e4691/src/config.c#L3255-L3259)；[更新 L547–595](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c#L547-L595) | 源码/发布确认；静态 A/B，不是动态缩线程性能承诺 |
-| V08 | active time 累计与 INFO 输出；测试检查活跃、缩减与空闲不归因 | [累计 L385–405](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c#L385-L405)；[INFO L7115–7130](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/server.c#L7115-L7130) | 源码/读测试；未运行测试；不等于 CPU busy-wait 或队列长度 |
+| V07 | 8.1.0 immutable → 9.2.1 modifiable，默认 1；`updateIOThreads` 可拒绝更新，先 drain 再停线程 | [旧配置 L3255–3259](https://github.com/valkey-io/valkey/blob/67c8683792fc9ab7e295f833478eca180c5e4691/src/config.c#L3255-L3259)；[9.2.1 MODIFIABLE_CONFIG/default 1 L3578–3582](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/config.c#L3578-L3582)；[shutdownIOThread unlock L488–507](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c#L488-L507)；[更新 L547–595](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c#L547-L595) | 源码/发布确认；静态 A/B，不是动态缩线程性能承诺 |
+| V08 | active time 累计与 INFO 输出；测试检查活跃、缩减与空闲不归因 | [累计 L385–405](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c#L385-L405)；[INFO L7115–7130](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/server.c#L7115-L7130)；[active/shrink/idle L64–137](https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/tests/unit/io-threads.tcl#L64-L137) | 源码/读测试；未运行测试；不等于 CPU busy-wait 或队列长度 |
 
 ### 这些证据能证明什么
 

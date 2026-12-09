@@ -29,7 +29,7 @@ node --test tests/evals.test.js
 
 ## R3 / T08 Infrastructure 02A 真实隔离样板
 
-[`evals/t08-task.json`](evals/t08-task.json) 固定课程提交、Toolkit 包/安装锁、隔离进度调整、author/review 提示与允许范围。完整候选、原模型只读副本、源语义映射、首轮 `changes-required` 报告和修正后独立 `pass` 报告保存在 [`evals/results/t08/`](evals/results/t08/)，实际结果见 `result.json`。最终 validate 退出 0、零诊断；原正式 `index.html` 哈希及 4/96 发布记录不变。未重跑模型、CI 探针、完整 L3、浏览器或构建，不表示 Content Ready、MAR/T10 或发布通过。
+[`evals/t08-task.json`](evals/t08-task.json) 固定课程提交、Toolkit 包/安装锁、隔离进度调整、author/review 提示与允许范围。完整候选、原模型只读副本、源语义映射、六轮历史报告和最终严格离线独立 `pass` 报告保存在 [`evals/results/t08/`](evals/results/t08/)，实际结果见 `result.json`。最终 validate 退出 0、零诊断；原正式 `index.html` 哈希及 4/96 发布记录不变。未重跑模型、CI 探针、完整 L3、浏览器或构建，不表示 Content Ready、MAR/T10 或发布通过。
 
 ```sh
 node --test tests/t08.test.js

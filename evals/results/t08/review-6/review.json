@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "0e5d37dd606b30477d99d7c27ecde12189b204a1a0a0159dd063fb0e41f366c6",
+  "reviewer": "FinalAccept02A (omp worker agent; model deepseek/deepseek-flash; independent context)",
+  "reviewed_at": "2026-12-09T08:34:50Z",
+  "outcome": "changes-required",
+  "candidate": {
+    "metadata_sha256": "db066bceb747f9ea1d8b60c700a7fb5924cbfae6198630196d80b4f7df92520a",
+    "body_sha256": "efc4910ab3e5b1ecc12d26b4c77023b9290d7a16d5fa65e69270e57cb889534a",
+    "sources_sha256": "988df7ba589069d0c64694b352e069ec5347dd84e1d8b9c97be102252f96cd2d",
+    "resources": {
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705",
+      "handout-02a": "56052573411ae724e6fa1b0d3d35f6f3515fdac09f131ed193a5f3da4c07469a"
+    }
+  }
+}

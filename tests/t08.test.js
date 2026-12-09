@@ -13,9 +13,14 @@ async function candidateInput() {
     metadata,
     body: await readFile(`${root}/candidate/content.md`),
     sources: await readFile(`${root}/candidate/sources.json`),
-    resources: Object.fromEntries(await Promise.all(metadata.resources.map(async ({ id, path }) => [
-      id, await readFile(`${root}/resources/model.js`)
-    ])))
+    resources: Object.fromEntries(await Promise.all(metadata.resources.map(async ({ id, path }) => {
+      const archived = {
+        'samples/v2/week-02/02a-source/model.js': `${root}/resources/model.js`,
+        'content/02A/handout.md': `${root}/candidate/handout.md`
+      }[path];
+      assert(archived, `unmapped resource: ${path}`);
+      return [id, await readFile(archived)];
+    })))
   };
 }
 

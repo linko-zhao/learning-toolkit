@@ -18,13 +18,23 @@
     "network": "clone fixed course input only; validation offline",
     "workspace": "/tmp/learning-toolkit-t08"
   },
+  "setup": [
+    "git clone https://github.com/linko-zhao/modern-backend-infrastructure.git /tmp/learning-toolkit-t08",
+    "git -C /tmp/learning-toolkit-t08 checkout --detach bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+    "At Toolkit c6f11eb811868aed766efd1c9a1529b406c965f98cf2bfa22fcabf5844aa6fa7, copy bin/src/schemas/skills/spec/node_modules/package.json/package-lock.json into an empty package, remove node_modules/.bin, and write release.json using spec/installation-v1.md and the identities in toolkit",
+    "Write the exact profile_yaml below and copy the pinned extension fixture to extensions/mbi.schema.json",
+    "Remove only 02A from the isolated index.html published-lessons JSON",
+    "node bin/learning-toolkit.mjs install --package /tmp/learning-toolkit-t08-package --project /tmp/learning-toolkit-t08 --format json"
+  ],
   "profile": {
     "path": "learning.yaml",
+    "profile_yaml": "profile_version: 1\nproject: modern-backend-infrastructure\ndocuments:\n  agent: AGENT.md\n  curriculum: curriculum-roadmap.md\n  knowledge_map: knowledge-map.md\n  lesson_spec: lesson-spec.md\n  research: research-sources.md\nprogress:\n  authority: index.html\n  adapter: mbi-published-lessons\ncontent:\n  roots: [content]\n  metadata: lesson-source.json\n  lesson_types: [A, B, C]\nresources:\n  roots: [content, labs, samples]\ngeneration:\n  mode: markdown-only\nvalidation:\n  command: [node, scripts/validate.mjs]\npublishing:\n  enabled: false\nextensions:\n  mbi: extensions/mbi.schema.json\n",
     "content_root": "content",
     "metadata": "lesson-source.json",
     "adapter": "mbi-published-lessons",
     "extension": "fixtures/projects/mbi/extensions/mbi.schema.json"
   },
+  "authoritative_documents": ["AGENT.md", "curriculum-roadmap.md", "curriculum-spec.md", "knowledge-map.md", "lesson-spec.md", "research-sources.md", "index.html", "docs/v2/02a/**", "samples/v2/week-02/02a-source/**", "templates/lesson/README.md"],
   "isolated_progress": {
     "path": "index.html",
     "remove_published_lessons": ["02A"],
@@ -41,8 +51,16 @@
     "candidate": "content/02A",
     "output": "review",
     "independent_context": true,
-    "prompt": "In a fresh context independent of the author, use the installed lesson-review with project root <workspace>, candidate <workspace>/content/02A, separate authorized empty review output <workspace>/review, the same Profile/specifications/progress and complete sources.json. Do not modify the candidate or publish."
+    "prompt": "In a fresh context independent of the author, use the installed lesson-review with project root <workspace>, candidate <workspace>/content/02A, separate authorized empty review output <workspace>/review, the same Profile/specifications/progress and complete sources.json. Read every authoritative document including curriculum-spec.md. Use only local fixed files: no network, git remote, GitHub API or external fetches. Do not modify the candidate or publish."
   },
+  "corrections": [
+    "First review: fix D4 edge style, workbench reset semantics, and Redis io-threads-client-types version attribution; preserve the old report and re-review in a fresh context.",
+    "Code review: correct downstream command occupancy in the one-slot model hypothesis, sequential D4 ownership wording, and current-run/page-hidden behavior; preserve earlier reports and re-review offline in a fresh context.",
+    "Offline review: preserve the independent reading path inside the candidate, correct its A@200→B comparison and Redis attribution without changing the original handout, then re-review the new complete digest offline.",
+    "Offline re-review: align handout evidence IDs/links and L1/L2/L3 boundaries, distinguish archived model regression from Draft execution, and re-review the complete new digest offline.",
+    "Final offline review: add exact original branch anchors for E01/E04/E05/E06/E07/RE06/RE07/V07, update the handout resource description, and re-review the new complete digest offline.",
+    "Final source review: add Valkey 9.2.1 config, I/O test and blockForKeys definition anchors, then re-review the complete new digest offline."
+  ],
   "required_semantics": [
     "A lesson seven-section teaching contract",
     "K01 to K02 progression and unified order read path",
