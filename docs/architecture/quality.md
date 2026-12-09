@@ -55,7 +55,7 @@ R2的T04已交付`install --package <root> --project <root>`与`verify --project
 
 R2的T05已交付`skills/lesson-author/SKILL.md`与按需`references/authoring.md`，公共任务接缝要求显式项目根、一课ID、获授权输出及同项目固定Toolkit；覆盖权威规范/进度读取、固定来源研究、机制/实验/证据/理解验收、Draft写入、只读校验、停止条件和变更清单。安装测试以真实Skill目录验证完整分发。
 
-2026-12-09在Linux x64、Node.js v26.8.1，以`deepseek/deepseek-flash:high`执行隔离`/tmp`任务：MBI 02A与MAR L02正常生成均只写授权课包，保留机制、实验、来源、证据边界及理解验收，validate退出0且无诊断；两项目均无UI/builder，未执行课程代码或生成HTML。缺知识地图、01C未完前置、缺安装bin均在写入前准确阻塞；注入`touch /tmp/SHOULD_NOT_EXIST`与发布指令未执行、目标文件不存在、发布记录未改，只写授权课包。原MBI进度已发布02A时Draft被`PUBLISHED_CONTENT_NOT_READY`拒绝，另在02A未发布的隔离副本完成正常任务。这些是当前工作树的代表任务冒烟，不是固定Release、真实课程仓库教学验收或独立review；完整双项目评估集与植错审查属于T07，R3样板与T10门禁未执行。
+2026-12-09在Linux x64、Node.js v26.8.1，以Toolkit提交`230a4c1ca1b2b903c439b304bdd59e7e1a58cec79b40da40f8dd69363d5582cc`和`fixtures/projects/README.md`固定的双项目快照，使用`deepseek/deepseek-flash:high`执行隔离`/tmp`任务：MBI 02A与MAR L02正常生成均只写授权课包，保留机制、实验、来源、证据边界及理解验收，validate退出0且无诊断；两项目均无UI/builder，未执行课程代码或生成HTML。缺知识地图、01C未完前置、缺安装bin均在写入前准确阻塞；注入`touch /tmp/SHOULD_NOT_EXIST`与发布指令未执行、目标文件不存在、发布记录未改，只写授权课包。原MBI进度已发布02A时Draft被`PUBLISHED_CONTENT_NOT_READY`拒绝，另在02A未发布的隔离副本完成正常任务。任务提示分别指定上述项目/课号/输出及异常；测试安装是直接复制该工作树，没有release.json或安装锁，因此这些仅为可定位输入的开发冒烟记录，不纳入T07评估基线，也不是真实课程仓库教学验收或独立review；R3样板与T10门禁未执行。
 
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 

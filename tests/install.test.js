@@ -290,7 +290,7 @@ test('repeated installs are stable, upgrades are paired, and an old package rest
 
 test('runs the real installed Toolkit CLI offline with its vendored dependencies', async (t) => {
   const { parent, root } = await createPackage(t);
-  for (const directory of ['bin', 'src', 'schemas', 'skills']) await cp(directory, path.join(root, directory), { recursive: true });
+  for (const directory of ['bin', 'src', 'schemas', 'skills', 'spec']) await cp(directory, path.join(root, directory), { recursive: true });
   await cp('package.json', path.join(root, 'package.json'));
   await cp('package-lock.json', path.join(root, 'package-lock.json'));
   await rm(path.join(root, 'node_modules'), { recursive: true });
@@ -311,6 +311,10 @@ test('runs the real installed Toolkit CLI offline with its vendored dependencies
   assert.deepEqual(
     await readFile(path.join(project, '.agents', 'skills', 'lesson-author', 'references', 'authoring.md')),
     await readFile(path.join(root, 'skills', 'lesson-author', 'references', 'authoring.md'))
+  );
+  assert.deepEqual(
+    await readFile(path.join(project, '.learning-toolkit', 'spec', 'lesson-source-v1.md')),
+    await readFile(path.join(root, 'spec', 'lesson-source-v1.md'))
   );
   const result = spawnSync(process.execPath, [path.join(project, '.learning-toolkit', 'bin', 'learning-toolkit.mjs')], {
     encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(path.resolve('tests/no-network.mjs')).href}` }

@@ -1,6 +1,6 @@
 # Authoring contract
 
-Load this after preflight passes. The installed schemas and `spec/lesson-source-v1.md` are normative; this is a workflow checklist, not a second schema or course specification.
+Load this after preflight passes. The installed schemas and `<project>/.learning-toolkit/spec/lesson-source-v1.md` are normative; this is a workflow checklist, not a second schema or course specification. Stop if that fixed specification or a required schema is absent.
 
 ## Source package
 
@@ -54,4 +54,4 @@ Never fill executed-only fields for unrun work. Keep unresolved validation in `p
 
 Use the validator installed in the same fixed package as this Skill. It checks structure, not technical truth, teaching depth, experiment success, accessibility, or independent review. Resolve only diagnostics within the authorized package; report external defects without editing them.
 
-Before delivery, compare the initial and final trees. Only the requested lesson package may differ. No renderer is required; do not attempt HTML generation, index/status updates, publication, or automatic scheduling.
+Before delivery, compare the initial and final trees, including removal of the staging name. No renderer is required; do not attempt HTML generation, index/status updates, publication, or automatic scheduling.
