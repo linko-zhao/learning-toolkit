@@ -1,6 +1,6 @@
 # GitHub开发任务索引
 
-总跟踪：[#1 · Learning Toolkit建设](https://github.com/linko-zhao/learning-toolkit/issues/1)。T01–T05已交付；其余任务不因列出而获得实施授权。完整背景、范围、验收、测试和文档同步要求以各Issue正文为准。
+总跟踪：[#1 · Learning Toolkit建设](https://github.com/linko-zhao/learning-toolkit/issues/1)。T01–T06已交付；其余任务不因列出而获得实施授权。完整背景、范围、验收、测试和文档同步要求以各Issue正文为准。
 
 所有16项已作为总跟踪的GitHub原生sub-issues关联；下表前置同时使用原生blocked-by关系记录。
 

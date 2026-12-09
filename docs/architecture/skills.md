@@ -1,6 +1,6 @@
 # Skills 职责与分发设计
 
-状态：T05 lesson-author 已实现于 `skills/lesson-author/`；lesson-review 与后续 Skills 仍是设计。共享规范引用 [内容/Profile](content-and-profile.md)、[质量](quality.md)、[工具链](toolchain-and-integration.md)。外部机制依据见 [Skills 调研](../research/skill-ecosystem.md)。
+状态：T05 lesson-author 已实现于 `skills/lesson-author/`，T06 lesson-review 已实现于 `skills/lesson-review/`；后续 Skills 仍是设计。共享规范引用 [内容/Profile](content-and-profile.md)、[质量](quality.md)、[工具链](toolchain-and-integration.md)。外部机制依据见 [Skills 调研](../research/skill-ecosystem.md)。
 
 ## 最小集合
 

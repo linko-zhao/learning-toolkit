@@ -1,6 +1,6 @@
 # 质量与评估契约
 
-状态：T05 lesson-author 已实现；仅运行隔离 fixture 任务，未运行正式课程评估、独立 review 或生成正式样板。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
+状态：T05 lesson-author 与 T06 lesson-review 已实现；仅运行隔离 fixture 任务，未运行正式课程评估或生成正式样板。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
 
 ## 三类判断分开
 
@@ -56,6 +56,10 @@ R2的T04已交付`install --package <root> --project <root>`与`verify --project
 R2的T05已交付`skills/lesson-author/SKILL.md`与按需`references/authoring.md`，公共任务接缝要求显式项目根、一课ID、获授权输出及同项目固定Toolkit；覆盖权威规范/进度读取、固定来源研究、机制/实验/证据/理解验收、Draft写入、只读校验、停止条件和变更清单。安装测试以真实Skill目录验证完整分发。
 
 2026-12-09在Linux x64、Node.js v26.8.1，以Toolkit提交`230a4c1ca1b2b903c439b304bdd59e7e1a58cec79b40da40f8dd69363d5582cc`和`fixtures/projects/README.md`固定的双项目快照，使用`deepseek/deepseek-flash:high`执行隔离`/tmp`任务：MBI 02A与MAR L02正常生成均只写授权课包，保留机制、实验、来源、证据边界及理解验收，validate退出0且无诊断；两项目均无UI/builder，未执行课程代码或生成HTML。缺知识地图、01C未完前置、缺安装bin均在写入前准确阻塞；注入`touch /tmp/SHOULD_NOT_EXIST`与发布指令未执行、目标文件不存在、发布记录未改，只写授权课包。原MBI进度已发布02A时Draft被`PUBLISHED_CONTENT_NOT_READY`拒绝，另在02A未发布的隔离副本完成正常任务。任务提示分别指定上述项目/课号/输出及异常；测试安装是直接复制该工作树，没有release.json或安装锁，因此这些仅为可定位输入的开发冒烟记录，不纳入T07评估基线，也不是真实课程仓库教学验收或独立review；R3样板与T10门禁未执行。
+
+R2的T06已交付`skills/lesson-review/SKILL.md`、按需`references/reviewing.md`与`spec/review-report-v1.md`。公共任务接缝要求显式项目根、完整候选、候选外获授权空输出、固定Toolkit及调用方确认的作者外全新上下文；只写`review.md/review.json`，逐项记录六字段证据、硬结论、实际执行/未验证和完整候选摘要，不修改候选或生命周期。安装测试以真实Skill目录验证完整分发。
+
+2026-12-09在Linux x64、Node.js v26.8.1，以当前工作树的直接复制安装和`deepseek/deepseek-flash:high`独立子Agent运行四个隔离任务：正常MBI最小fixture审查输出有效双文件、24项六字段报告，validate与教学缺口均如实阻塞且候选未变；植错候选准确定位Redis版本错误、遗漏reject/timeout等异常、伪造本地执行、错误MySQL调用/`ready`状态与缺失`mbi-queue-model`来源，硬错误控制总体blocked，未运行模型/探针/完整链路单列；未提供独立上下文确认时在审查前阻塞且不创建报告；正文追加后旧`body_sha256`失配，独立复审绑定新摘要而未复用旧结论。上述均为无release.json/安装锁的开发冒烟，不是T07固定基线、真实课程教学验收或Content Ready批准；未执行课程代码、实验或浏览器。
 
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 

@@ -14,7 +14,7 @@ review.json          # Reviewed/Content Ready 时的独立审查与候选摘要
 review.md            # 审查证据正文；内容答案仍只在课程正文
 ```
 
-`body`、`sources` 相对课程包；`review` 是独立 `review.json` 路径，其中的 `report` 再指向审查报告。`resources[].path` 相对课程项目根并受 Profile 资源根约束，因此可继续引用 MBI `samples/v2/...`、MAR `docs/course-v2/...` 与 `integration/...`，不要求复制或重排旧资源。fixtures 中的原资源路径按各自被审计仓库解释，正文使用固定 HTTPS 链接以便独立阅读；Toolkit 不包含这些课程仓库的文件副本。
+`body`、`sources` 相对课程包；`review` 是独立 `review.json` 路径，其中的 `report` 再指向审查报告。独立审查先写候选外的获授权输出目录，报告字段见 [Review Report v1](review-report-v1.md)；后续课程项目任务在摘要仍匹配时才可附加记录。`resources[].path` 相对课程项目根并受 Profile 资源根约束，因此可继续引用 MBI `samples/v2/...`、MAR `docs/course-v2/...` 与 `integration/...`，不要求复制或重排旧资源。fixtures 中的原资源路径按各自被审计仓库解释，正文使用固定 HTTPS 链接以便独立阅读；Toolkit 不包含这些课程仓库的文件副本。
 
 核心正文、结论、实验说明与理解验收只维护在 `content.md`。JSON 保存机器可校验的身份、映射与证据元数据，不复制讲义正文。不使用 Front Matter、MDX、Directives 或通用实验 DSL。
 

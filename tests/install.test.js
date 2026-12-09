@@ -298,19 +298,23 @@ test('runs the real installed Toolkit CLI offline with its vendored dependencies
   await rm(path.join(root, 'node_modules', '.bin'), { recursive: true });
   const files = await filesUnder(root);
   const licenses = Object.keys(files).filter((name) => /(?:^|\/)(?:LICENSE|LICENCE|COPYING)(?:\.|$)/i.test(name));
-  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author']);
+  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author', 'lesson-review']);
   const project = path.join(parent, 'project');
   await mkdir(project);
   await rename(path.join(root, 'node_modules', 'ajv'), path.join(parent, 'ajv'));
-  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author']);
+  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author', 'lesson-review']);
   assert.equal(runInstall(root, project).status, 1);
   await rename(path.join(parent, 'ajv'), path.join(root, 'node_modules', 'ajv'));
-  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author']);
+  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author', 'lesson-review']);
   const installed = runInstall(root, project);
   assert.equal(installed.status, 0, installed.stderr || JSON.stringify(installed.json));
   assert.deepEqual(
     await readFile(path.join(project, '.agents', 'skills', 'lesson-author', 'references', 'authoring.md')),
     await readFile(path.join(root, 'skills', 'lesson-author', 'references', 'authoring.md'))
+  );
+  assert.deepEqual(
+    await readFile(path.join(project, '.agents', 'skills', 'lesson-review', 'references', 'reviewing.md')),
+    await readFile(path.join(root, 'skills', 'lesson-review', 'references', 'reviewing.md'))
   );
   assert.deepEqual(
     await readFile(path.join(project, '.learning-toolkit', 'spec', 'lesson-source-v1.md')),

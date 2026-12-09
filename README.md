@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R2 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI、T04 固定安装器、T05 lesson-author 已交付。lesson-review 和 Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
+**当前阶段：R2 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI、T04 固定安装器、T05 lesson-author、T06 lesson-review 已交付。Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -13,7 +13,7 @@ npm ci --ignore-scripts
 npm test
 ```
 
-测试覆盖 T01/T02/T03 契约与 fixtures、T04 安装/恢复、T05 Skill 完整分发，不联网、不执行课程代码，也不替代课程教学验收。
+测试覆盖 T01/T02/T03 契约与 fixtures、T04 安装/恢复、T05/T06 Skill 完整分发，不联网、不执行课程代码，也不替代课程教学验收。T06 独立 Agent 植错与摘要复审冒烟记录见[质量契约](docs/architecture/quality.md)。
 
 ## 只读校验 CLI
 
@@ -35,7 +35,7 @@ node bin/learning-toolkit.mjs install --package /path/to/validation-package --pr
 node bin/learning-toolkit.mjs verify --project /path/to/course-project --format json
 ```
 
-仅接受 `0.0.0-test.N` 本地完整目录，不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 完整复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。缺文件、摘要/版本错误、路径穿越、符号链接和本地手改均失败；重复安装不漂移。升级使用事务备份，中断由下一次命令恢复；安装旧验证包即完整回滚。格式、摘要算法和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。当前包含 lesson-author 源码，尚无正式 Release 或 lesson-review。
+仅接受 `0.0.0-test.N` 本地完整目录，不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 完整复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。缺文件、摘要/版本错误、路径穿越、符号链接和本地手改均失败；重复安装不漂移。升级使用事务备份，中断由下一次命令恢复；安装旧验证包即完整回滚。格式、摘要算法和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。当前包含 lesson-author 与 lesson-review 源码，尚无正式 Release。
 
 ## Profile 与只读进度 API
 
@@ -54,12 +54,18 @@ Profile 错误抛出 `ProfileError`，其 `diagnostics` 含稳定 `code/path/mes
 
 缺少规范/固定源码、配置冲突、前置未完成或工具缺失会阻塞。没有 UI/builder 不妨碍 Markdown-only 生产；不会执行课程代码、生成 HTML、更新进度或发布。交付仍需独立 lesson-review，不以作者自评代替。
 
+## lesson-review
+
+入口为 `skills/lesson-review/SKILL.md`；固定安装后由课程项目的 `.agents/skills/lesson-review/` 发现。必须由作者之外的全新独立上下文或人工 reviewer 调用，并提供显式项目根、一个完整候选包和候选外获授权的空审查输出目录。
+
+Skill 读取原规范、正文、完整来源和声明资源，运行同一安装根的只读 validate，输出 `review.md` 与绑定完整候选摘要的 `review.json`。逐项结论含证据、位置、严重性和修复动作；硬错误不被平均分抵消，未运行检查单列。候选任何内容变化都会使旧报告失效。无独立上下文时阻塞，不修改候选、不提升状态、不批准发布。格式见 [Review Report v1](spec/review-report-v1.md)。
+
 ## 设计入口
 
 - [双项目审计与18项差异矩阵](docs/research/repository-audit.md)：[Infrastructure](docs/research/infrastructure-audit.md)、[Agent Runtime](docs/research/runtime-audit.md)、[Design System](docs/research/design-system-audit.md)。
 - 外部研究：[Agent Skills](docs/research/skill-ecosystem.md)、[Markdown与内容工具链](docs/research/content-toolchain.md)。
 - 架构：[总体](docs/architecture/overview.md)、[Skills](docs/architecture/skills.md)、[内容源与Profile](docs/architecture/content-and-profile.md)、[工具链/分发/UI集成](docs/architecture/toolchain-and-integration.md)、[质量与评估](docs/architecture/quality.md)。
-- [Lesson Source v1规范](spec/lesson-source-v1.md)与[GitHub锚点实测](spec/github-render-verification.md)。
+- [Lesson Source v1规范](spec/lesson-source-v1.md)、[Review Report v1](spec/review-report-v1.md)与[GitHub锚点实测](spec/github-render-verification.md)。
 - [核心ADR](docs/decisions/0001-markdown-first.md)、[领域术语](GLOSSARY.md)、[R0–R6路线](docs/roadmap.md)、[GitHub开发Issues与依赖](docs/issues.md)。
 - [协作规则](AGENTS.md)。
 
@@ -73,4 +79,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前产品能力为上述 Node API、契约测试、只读课程校验 CLI、本地验证包安装/检查 CLI 与 lesson-author Skill 源码；尚无构建、发布、正式 Release 或 lesson-review。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。
+当前产品能力为上述 Node API、契约测试、只读课程校验 CLI、本地验证包安装/检查 CLI 与 lesson-author/lesson-review Skill 源码；尚无构建、发布或正式 Release。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。

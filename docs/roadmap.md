@@ -1,6 +1,6 @@
 # 实施路线与开发任务
 
-R0已完成；R1的T01–T03已交付，R2的T04已交付本地验证包固定安装、校验、升级与事务恢复，T05已交付lesson-author单课研究与Markdown生产Skill。其余每个任务仍需后续独立授权。Issue真实编号见 [任务索引](issues.md)。当前不创建lesson-review、Renderer或正式课件。
+R0已完成；R1的T01–T03已交付，R2的T04已交付本地验证包固定安装、校验、升级与事务恢复，T05已交付lesson-author单课研究与Markdown生产Skill，T06已交付lesson-review独立教学质量审查Skill与报告契约。其余每个任务仍需后续独立授权。Issue真实编号见 [任务索引](issues.md)。当前不创建Renderer或正式课件。
 
 ## 阶段门禁
 
