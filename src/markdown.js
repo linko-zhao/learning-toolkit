@@ -10,6 +10,10 @@ import { diagnostic } from './diagnostics.js';
 const parser = unified().use(remarkParse).use(remarkGfm, { singleTilde: false });
 const anchorPattern = /^<a id="([a-z0-9]+(?:-[a-z0-9]+)*)"><\/a>$/;
 
+export function parseMarkdown(value) {
+  return parser.parse(value);
+}
+
 function text(node) {
   return node.value ?? node.children?.map(text).join('') ?? '';
 }
@@ -29,7 +33,7 @@ function anchorFromParagraph(node) {
 
 export async function validateMarkdown({ root, metadata, metadataPath, bodyPath, bodyText, file }) {
   const diagnostics = [];
-  const tree = parser.parse(bodyText);
+  const tree = parseMarkdown(bodyText);
   const definitions = new Map();
   const targets = [];
   const htmlNodes = [];

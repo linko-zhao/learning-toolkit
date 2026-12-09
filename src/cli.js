@@ -1,8 +1,9 @@
 import { validate } from './validate.js';
 import { install, verifyInstalled } from './install.js';
+import { migrateHtml } from './migrate-html.js';
 
 function usage(message) {
-  return { diagnostics: [{ code: 'CLI_USAGE', severity: 'error', file: '<cli>', message, hint: 'Use validate --profile <project-root> --lesson <path> [--format json] or install --package <package-root> --project <project-root> [--format json].' }] };
+  return { diagnostics: [{ code: 'CLI_USAGE', severity: 'error', file: '<cli>', message, hint: 'Use validate --profile <project-root> --lesson <path>, install --package <package-root> --project <project-root>, verify --project <project-root> or migrate-html --root <input-root> --input <relative-file>.' }] };
 }
 
 class CliUsage extends Error {}
@@ -35,8 +36,12 @@ export async function runCli(args) {
       if (!options.profile || !options.lesson) throw new CliUsage('Required: --profile and --lesson.');
       const result = await validate({ profile: options.profile, lesson: options.lesson });
       output = result;
+    } else if (args[0] === 'migrate-html') {
+      const options = parseOptions(args.slice(1), ['--root', '--input', '--format']);
+      if (!options.root || !options.input) throw new CliUsage('Required: --root and --input.');
+      output = await migrateHtml(options.root, options.input);
     } else {
-      output = usage('Expected the validate, install or verify command.');
+      output = usage('Expected the validate, install, verify or migrate-html command.');
       status = 2;
     }
     if (!status) status = output.diagnostics.some(({ severity }) => severity === 'error') ? 1 : 0;
@@ -44,7 +49,8 @@ export async function runCli(args) {
     if (error instanceof CliUsage) {
       output = usage(error.message);
     } else {
-      output = { diagnostics: [{ code: args[0] === 'validate' ? 'VALIDATOR_ENVIRONMENT' : 'INSTALLER_ENVIRONMENT', severity: 'error', file: '<environment>', message: error.message, hint: 'Check the Node.js version, paths and file permissions.' }] };
+      const code = { validate: 'VALIDATOR_ENVIRONMENT', 'migrate-html': 'MIGRATION_ENVIRONMENT' }[args[0]] ?? 'INSTALLER_ENVIRONMENT';
+      output = { diagnostics: [{ code, severity: 'error', file: '<environment>', message: error.message, hint: 'Check the Node.js version, paths and file permissions.' }] };
     }
     status = 2;
   }

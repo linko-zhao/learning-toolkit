@@ -1,5 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { parse } from 'parse5';
+import { parseJson } from './json.js';
 import { realpathInside } from './paths.js';
 
 const ajv = new Ajv2020({ allErrors: true, strict: true });
@@ -11,15 +13,25 @@ function diagnostic(code, location, message) {
 async function readMbiProgress(profile) {
   const location = profile.progress.authority;
   const html = await readFile(await realpathInside(profile.root, location), 'utf8');
-  const match = html.match(/<script\b(?=[^>]*\sid\s*=\s*["']published-lessons["'])(?=[^>]*\stype\s*=\s*["']application\/json["'])[^>]*>([\s\S]*?)<\/script>/i);
-  if (!match) {
-    return { published: [], diagnostics: [diagnostic('PROGRESS_AUTHORITY_INVALID', location, 'Missing published-lessons JSON script')] };
+  const matches = [];
+  const pending = [parse(html, { sourceCodeLocationInfo: true })];
+  while (pending.length) {
+    const node = pending.pop();
+    if (node.attrs?.some(({ name, value }) => name === 'id' && value === 'published-lessons')) matches.push(node);
+    for (const child of node.childNodes ?? []) pending.push(child);
+  }
+  if (matches.length !== 1 || matches[0].tagName !== 'script' || !matches[0].sourceCodeLocation?.endTag ||
+      matches[0].namespaceURI !== 'http://www.w3.org/1999/xhtml' ||
+      !matches[0].attrs.some(({ name, value }) => name === 'type' && value.toLowerCase() === 'application/json')) {
+    return { published: [], diagnostics: [diagnostic('PROGRESS_AUTHORITY_INVALID', location, 'Expected exactly one published-lessons JSON script')] };
   }
   try {
-    const manifest = JSON.parse(match[1]);
+    const { value: manifest } = parseJson(matches[0].childNodes[0]?.value ?? '', location);
     if (!manifest || Array.isArray(manifest) || typeof manifest !== 'object') throw new Error('Invalid manifest');
-    const published = Object.entries(manifest).map(([id, lesson]) => ({ id, ...lesson }));
-    if (published.some((lesson) => typeof lesson.path !== 'string')) throw new Error('Invalid entries');
+    const published = Object.entries(manifest).map(([id, lesson]) => {
+      if (typeof lesson?.path !== 'string' || (Object.hasOwn(lesson, 'id') && lesson.id !== id)) throw new Error('Invalid entry');
+      return { ...lesson, id };
+    });
     return { published, diagnostics: [] };
   } catch {
     return { published: [], diagnostics: [diagnostic('PROGRESS_AUTHORITY_INVALID', location, 'Invalid published-lessons JSON')] };
@@ -101,7 +113,7 @@ async function readMarProgress(profile) {
   const diagnostics = [];
   let manifest;
   try {
-    manifest = JSON.parse(manifestText);
+    manifest = parseJson(manifestText, manifestPath).value;
     if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.units) || manifest.units.some((unit) =>
       !unit || typeof unit.id !== 'string' || typeof unit.version !== 'string' || typeof unit.status !== 'string')) {
       throw new Error('Invalid units');
@@ -112,6 +124,10 @@ async function readMarProgress(profile) {
   const published = manifest.units.filter((unit) => unit.status === 'published');
   const manifestIds = published.map(({ id, version }) => `${id}@${version}`).sort();
   const statusIds = [...status.matchAll(/\*\*(L\d+)\s+v([^\s*]+)\s+Published\*\*/g)].map((match) => `${match[1]}@${match[2]}`).sort();
+  if (new Set(manifest.units.map(({ id }) => id)).size !== manifest.units.length ||
+      new Set(statusIds.map((record) => record.split('@', 1)[0])).size !== statusIds.length) {
+    return { published: [], diagnostics: [diagnostic('PROGRESS_AUTHORITY_CONFLICT', `${statusPath} + ${manifestPath}`, 'Duplicate course IDs in MAR progress authorities')] };
+  }
   if (JSON.stringify(manifestIds) !== JSON.stringify(statusIds)) {
     diagnostics.push(diagnostic(
       'PROGRESS_AUTHORITY_CONFLICT',

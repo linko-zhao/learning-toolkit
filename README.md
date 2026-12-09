@@ -96,6 +96,16 @@ Profile 错误抛出 `ProfileError`，其 `diagnostics` 含稳定 `code/path/mes
 
 Skill 读取原规范、正文、完整来源和声明资源，运行同一安装根的只读 validate，经暂存目录同时交付 `review.md` 与绑定报告字节及完整候选摘要的 `review.json`。逐项结论含证据、位置、严重性和修复动作；硬错误不被平均分抵消，未运行检查单列。候选任何内容变化都会使旧报告失效。无独立上下文时阻塞，不修改候选、不提升状态、不批准发布。格式见 [Review Report v1](spec/review-report-v1.md)。
 
+## lesson-migrate
+
+[入口与迁移报告约定](skills/lesson-migrate/SKILL.md)：提供一课的显式历史输入授权、固定版本、项目根和隔离输出。生成 Draft 前逐项核对图、实验、附件、证据、来源和理解验收；不能保留的能力阻塞。交付需只读校验、独立审查和人工语义对照，旧证据与发布记录不变。
+
+```sh
+node bin/learning-toolkit.mjs migrate-html --root /path/to/authorized-input --input fragment.html --format json
+```
+
+只读格式步骤使用锁定的 `parse5`，输出原字节摘要、带行列的片段与诊断；仅转换无属性的显式段落、标题及简单强调。链接、附件、交互和其他结构需逐项审查；退出 1 表示有阻塞，部分片段不是课程。退出 2 表示调用或环境故障。历史课程的端到端验收须按课授权，当前未完成。
+
 ## 设计入口
 
 - [双项目审计与18项差异矩阵](docs/research/repository-audit.md)：[Infrastructure](docs/research/infrastructure-audit.md)、[Agent Runtime](docs/research/runtime-audit.md)、[Design System](docs/research/design-system-audit.md)。
@@ -115,4 +125,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前产品能力为上述 Node API、契约测试、只读课程校验 CLI、本地验证包安装/检查 CLI 与 lesson-author/lesson-review Skill 源码；尚无构建、发布或正式 Release。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。
+当前产品能力为上述 Node API、契约测试、只读课程校验与 HTML 片段转换、本地验证包安装/检查及三项 Skill 源码；尚无构建、发布或正式 Release。

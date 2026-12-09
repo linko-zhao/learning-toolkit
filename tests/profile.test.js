@@ -140,6 +140,42 @@ test('requires the MAR release record and reports STATUS/manifest disagreement',
   assert.deepEqual(progress.diagnostics.map(({ code }) => code), ['PROGRESS_AUTHORITY_CONFLICT']);
 });
 
+test('blocks duplicate MBI publication records without changing the index', async (t) => {
+  const root = await copyProfile(t);
+  const profile = await loadProjectProfile(root);
+  const index = path.join(root, 'index.html');
+  const script = (body) => `<script type=Application/JSON id=published-lessons>${body}</script>`;
+  const valid = script('{"01A":{"path":"01a.html"}}');
+  await writeFile(index, `<!-- ${script('{}')} -->${valid}`);
+  assert.deepEqual((await readProjectProgress(profile)).published, [{ id: '01A', path: '01a.html' }]);
+  for (const html of [valid + script('{}'), valid.replace('</script>', ''), script('{"01A":{"path":"01a.html"},"01A":{"path":"wrong.html"}}')]) {
+    await writeFile(index, html);
+    const { published, diagnostics } = await readProjectProgress(profile);
+    assert.deepEqual(published, []);
+    assert.deepEqual(diagnostics.map(({ code }) => code), ['PROGRESS_AUTHORITY_INVALID']);
+    assert.equal(await readFile(index, 'utf8'), html);
+  }
+});
+
+test('blocks matching MAR authorities that repeat the same published course', async (t) => {
+  const root = await copyProfile(t, 'mar');
+  const profile = await loadProjectProfile(root);
+  const statusPath = path.join(root, profile.progress.authority);
+  const manifestPath = path.join(root, profile.progress.release_record);
+  const status = '**L01 v1 Published**\n**L01 v2 Published**\n';
+  const manifest = JSON.stringify({ schemaVersion: 1, units: [
+    { id: 'L01', version: '1', status: 'published' },
+    { id: 'L01', version: '2', status: 'published' }
+  ] });
+  await writeFile(statusPath, status);
+  await writeFile(manifestPath, manifest);
+  const { published, diagnostics } = await readProjectProgress(profile);
+  assert.deepEqual(published, []);
+  assert.deepEqual(diagnostics.map(({ code }) => code), ['PROGRESS_AUTHORITY_CONFLICT']);
+  assert.equal(await readFile(statusPath, 'utf8'), status);
+  assert.equal(await readFile(manifestPath, 'utf8'), manifest);
+});
+
 test('blocks lesson types declared only in Profile but absent from the project specification', async (t) => {
   const root = await copyProfile(t);
   const config = path.join(root, 'learning.yaml');

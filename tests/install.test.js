@@ -298,14 +298,15 @@ test('runs the real installed Toolkit CLI offline with its vendored dependencies
   await rm(path.join(root, 'node_modules', '.bin'), { recursive: true });
   const files = await filesUnder(root);
   const licenses = Object.keys(files).filter((name) => /(?:^|\/)(?:LICENSE|LICENCE|COPYING)(?:\.|$)/i.test(name));
-  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author', 'lesson-review']);
+  const skills = ['lesson-author', 'lesson-review', 'lesson-migrate'];
+  await writeRelease(root, '0.0.0-test.1', licenses, skills);
   const project = path.join(parent, 'project');
   await mkdir(project);
   await rename(path.join(root, 'node_modules', 'ajv'), path.join(parent, 'ajv'));
-  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author', 'lesson-review']);
+  await writeRelease(root, '0.0.0-test.1', licenses, skills);
   assert.equal(runInstall(root, project).status, 1);
   await rename(path.join(parent, 'ajv'), path.join(root, 'node_modules', 'ajv'));
-  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author', 'lesson-review']);
+  await writeRelease(root, '0.0.0-test.1', licenses, skills);
   const installed = runInstall(root, project);
   assert.equal(installed.status, 0, installed.stderr || JSON.stringify(installed.json));
   assert.deepEqual(
@@ -320,11 +321,13 @@ test('runs the real installed Toolkit CLI offline with its vendored dependencies
     await readFile(path.join(project, '.learning-toolkit', 'spec', 'lesson-source-v1.md')),
     await readFile(path.join(root, 'spec', 'lesson-source-v1.md'))
   );
-  const result = spawnSync(process.execPath, [path.join(project, '.learning-toolkit', 'bin', 'learning-toolkit.mjs')], {
+  const input = path.join(parent, 'fragment.html');
+  await writeFile(input, '<h2>Fixed lesson</h2>');
+  const result = spawnSync(process.execPath, [path.join(project, '.learning-toolkit', 'bin', 'learning-toolkit.mjs'), 'migrate-html', '--root', parent, '--input', 'fragment.html'], {
     encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(path.resolve('tests/no-network.mjs')).href}` }
   });
-  assert.equal(result.status, 2, result.stderr);
-  assert.equal(JSON.parse(result.stdout).diagnostics[0].code, 'CLI_USAGE');
+  assert.equal(result.status, 0, result.stderr || result.stdout);
+  assert.deepEqual(JSON.parse(result.stdout).fragments, [{ line: 1, column: 1, markdown: '## Fixed lesson' }]);
 });
 
 test('installs a complete pinned package into both toolkit and Codex discovery roots', async (t) => {
