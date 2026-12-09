@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R2 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI、T04 固定安装器、T05 lesson-author、T06 lesson-review、T07 双项目评估基线已交付。Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
+**当前阶段：R3 / T01–T07 已交付 Source/Profile、校验、固定安装、author/review 与评估基线；T08 已交付 Infrastructure 02A 隔离 Markdown 样板及独立审查。T09/T10 与 Renderer 尚未完成，其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -26,6 +26,14 @@ node --test tests/evals.test.js
 ```
 
 准备器只使用隔离输出根，经固定 `0.0.0-test.7` 包和公共安装器生成输入；测试不代替真实 Agent 执行。基线不代表正式课程、Content Ready 或发布通过。
+
+## R3 / T08 Infrastructure 02A 真实隔离样板
+
+[`evals/t08-task.json`](evals/t08-task.json) 固定课程提交、Toolkit 包/安装锁、隔离进度调整、author/review 提示与允许范围。完整候选、原模型只读副本、源语义映射、首轮 `changes-required` 报告和修正后独立 `pass` 报告保存在 [`evals/results/t08/`](evals/results/t08/)，实际结果见 `result.json`。最终 validate 退出 0、零诊断；原正式 `index.html` 哈希及 4/96 发布记录不变。未重跑模型、CI 探针、完整 L3、浏览器或构建，不表示 Content Ready、MAR/T10 或发布通过。
+
+```sh
+node --test tests/t08.test.js
+```
 
 ## 只读校验 CLI
 

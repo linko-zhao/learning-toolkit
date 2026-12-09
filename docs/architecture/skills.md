@@ -1,6 +1,6 @@
 # Skills 职责与分发设计
 
-状态：T05 lesson-author 已实现于 `skills/lesson-author/`，T06 lesson-review 已实现于 `skills/lesson-review/`，T07双项目评估基线位于`evals/`；后续 Skills 仍是设计。共享规范引用 [内容/Profile](content-and-profile.md)、[质量](quality.md)、[工具链](toolchain-and-integration.md)。外部机制依据见 [Skills 调研](../research/skill-ecosystem.md)。
+状态：T05 lesson-author 已实现于 `skills/lesson-author/`，T06 lesson-review 已实现于 `skills/lesson-review/`，T07双项目评估基线位于`evals/`；T08已用真实02A输入完成隔离Markdown生产与独立审查，证据位于`evals/results/t08/`。T09/T10和后续 Skills 仍未完成。共享规范引用 [内容/Profile](content-and-profile.md)、[质量](quality.md)、[工具链](toolchain-and-integration.md)。外部机制依据见 [Skills 调研](../research/skill-ecosystem.md)。
 
 ## 最小集合
 

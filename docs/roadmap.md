@@ -1,6 +1,6 @@
 # 实施路线与开发任务
 
-R0已完成；R1的T01–T03已交付，R2的T04–T07已交付固定安装、校验、升级与事务恢复、lesson-author、独立lesson-review及双项目评估基线。其余每个任务仍需后续独立授权。Issue真实编号见 [任务索引](issues.md)。当前不创建Renderer或正式课件。
+R0已完成；R1的T01–T03、R2的T04–T07已交付；R3的T08已交付Infrastructure 02A隔离Markdown样板、144组合/L1–L3语义映射及独立审查通过，正式4/96不变。T09/T10及其余每个任务仍需后续独立授权。Issue真实编号见 [任务索引](issues.md)。当前不创建Renderer或正式课件。
 
 ## 阶段门禁
 

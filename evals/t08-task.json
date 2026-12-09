@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "task_id": "r3-t08-mbi-02a",
+  "issue": 9,
+  "project": "modern-backend-infrastructure",
+  "course_commit": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+  "formal_index_sha256": "f83efa3f942ea0cd19dfe72ca7fdd01589e0de554994ef9350b18121943941b0",
+  "toolkit": {
+    "commit": "c6f11eb811868aed766efd1c9a1529b406c965f98cf2bfa22fcabf5844aa6fa7",
+    "package_version": "0.0.0-test.8",
+    "package_sha256": "fabd257a63169838599b587f528ef49ee7bf8e5d1b33d6407a15175459627dd4",
+    "install_lock_sha256": "ba6744a04ffb0f802dd7b364006f46c714b51c0581b16f8468aa13340313ce44"
+  },
+  "execution": {
+    "date": "2026-12-09",
+    "node": "v26.8.1",
+    "platform": "linux-x64",
+    "network": "clone fixed course input only; validation offline",
+    "workspace": "/tmp/learning-toolkit-t08"
+  },
+  "profile": {
+    "path": "learning.yaml",
+    "content_root": "content",
+    "metadata": "lesson-source.json",
+    "adapter": "mbi-published-lessons",
+    "extension": "fixtures/projects/mbi/extensions/mbi.schema.json"
+  },
+  "isolated_progress": {
+    "path": "index.html",
+    "remove_published_lessons": ["02A"],
+    "reason": "The Source contract rejects a new Draft for a formally published ID; only the disposable progress view is changed, never HEAD:index.html."
+  },
+  "author": {
+    "skill": "lesson-author",
+    "lesson_id": "02A",
+    "output": "content/02A",
+    "prompt": "Use the installed lesson-author Skill. Project root: <workspace>. Target lesson ID: 02A. Authorized empty output: <workspace>/content/02A. Produce one complete A-lesson Markdown Draft from the fixed current project, V2 research/source/model and evidence. Preserve seven-section semantics, order/knowledge-map context, all core mechanisms, the 144-combination L1 model and counterexamples, L2 scope, and the pending full L3 read chain. Do not execute course code or experiments, generate HTML, update formal progress or publish."
+  },
+  "review": {
+    "skill": "lesson-review",
+    "candidate": "content/02A",
+    "output": "review",
+    "independent_context": true,
+    "prompt": "In a fresh context independent of the author, use the installed lesson-review with project root <workspace>, candidate <workspace>/content/02A, separate authorized empty review output <workspace>/review, the same Profile/specifications/progress and complete sources.json. Do not modify the candidate or publish."
+  },
+  "required_semantics": [
+    "A lesson seven-section teaching contract",
+    "K01 to K02 progression and unified order read path",
+    "Envoy connection pool, Redis/Valkey I/O and main-thread handoff, queueing and failure denominator",
+    "100 requests; 4 ms I/O; 2/6/40 ms commands; 60 ms deadline; FIFO 24; nearest-rank p99; 4x4x3x3 = 144 combinations",
+    "At least one counterexample separating successful-request p99 from total failures",
+    "L1 simulation is not measurement; L2 local CI PING evidence is not order p99; full order-read L3 remains pending"
+  ],
+  "authorized_writes": ["content/02A/**", "review/**"],
+  "forbidden_writes": ["lessons/**", "samples/**", "labs/**", "HEAD:index.html", "**/*.html"],
+  "not_authorized": ["course experiments", "model or builder execution", "HTML/browser validation", "Content Ready approval", "publication"]
+}

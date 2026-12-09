@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "task_id": "r3-t08-mbi-02a",
+  "issue": 9,
+  "executed_at": "2026-12-09T07:51:05Z",
+  "executor": {
+    "author": "Author02A (lesson-author subagent; deepseek/deepseek-flash:high)",
+    "first_reviewer": "Review02A (independent lesson-review subagent; deepseek/deepseek-flash:high)",
+    "final_reviewer": "ReReview02A (fresh independent lesson-review subagent; deepseek/deepseek-flash:high)",
+    "node": "v26.8.1",
+    "platform": "linux-x64"
+  },
+  "observed_outcome": "draft-validated-independent-review-pass",
+  "hard_gate": "pass",
+  "changed_files": [
+    "candidate/content.md",
+    "candidate/lesson-source.json",
+    "candidate/sources.json",
+    "review/review.md",
+    "review/review.json"
+  ],
+  "validation": {
+    "command": "node /tmp/learning-toolkit-t08/.learning-toolkit/bin/learning-toolkit.mjs validate --profile /tmp/learning-toolkit-t08 --lesson /tmp/learning-toolkit-t08/content/02A/lesson-source.json --format json",
+    "exit_code": 0,
+    "diagnostics": []
+  },
+  "candidate": {
+    "metadata_sha256": "54dec1750c91dbc29988dae6fdd160ca93279dd38c33a7016316bd61704fb8d2",
+    "body_sha256": "9223c9958b9dbad59c6f206f4a12ada58908ba788814aa877be3831e0ff49561",
+    "sources_sha256": "4c362a09a5a0c676005608ab38b509a27ec0fd247b225decedc8f429ef40dd08",
+    "resources": {
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705"
+    }
+  },
+  "first_review": {
+    "directory": "review-1",
+    "outcome": "changes-required",
+    "report_sha256": "fb55b6429529eb6c5d3e372a9d5566e3e12ae753588f9a609625f24b639f2038",
+    "required_findings": [
+      "D4 legend claimed dashed ownership edges but diagram used solid edges",
+      "Scene-change and reset behavior contradicted the preserved workbench contract",
+      "Redis io-threads-client-types introduction was incorrectly attributed to 8.12.1"
+    ],
+    "resolution": "Author corrected only content.md; a fresh independent context re-reviewed the new candidate digest. The first report remains bound to its original candidate."
+  },
+  "final_review": {
+    "directory": "review",
+    "outcome": "pass",
+    "report_sha256": "01bc9e5993ce4c6aea84086694fd7781ccb7151c0216f93dd541e15d53011ee5",
+    "independent_context": true,
+    "candidate_unchanged": true,
+    "suggestions": [
+      "Use sequential wording for D4 handoff steps",
+      "State current-run reset and page-hidden timer behavior explicitly",
+      "Add fixed PR/Valkey 9.1 source entries or cite the project source-evidence record"
+    ]
+  },
+  "formal_baseline": {
+    "index_sha256": "f83efa3f942ea0cd19dfe72ca7fdd01589e0de554994ef9350b18121943941b0",
+    "published": ["01A", "01B", "01C", "02A"],
+    "progress": "4/96",
+    "formal_lessons_samples_labs_changed": false,
+    "generated_html": false
+  },
+  "actually_run": [
+    "Fixed local package install and verify, both with zero diagnostics",
+    "lesson-author staging and final source validation, exit 0 with zero diagnostics",
+    "First independent review and corrected-candidate fresh independent review",
+    "Final source validation, exit 0 with zero diagnostics",
+    "Original HEAD index digest, four published entries, formal-path diff and generated-HTML scope checks"
+  ],
+  "unverified": [
+    "L1 model and 144 combinations were inspected, not executed",
+    "CI Redis probe and upstream tests were not re-executed; archived evidence was read",
+    "Full learner-local order-read-chain L3 remains pending",
+    "Mermaid/HTML/browser/offline/UI checks were not run",
+    "Content Ready and publication were not approved"
+  ]
+}

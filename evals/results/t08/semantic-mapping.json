@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "task_id": "r3-t08-mbi-02a",
+  "course_commit": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+  "candidate": "candidate",
+  "sections": [
+    { "source": "docs/v2/02a/content.md#导读", "candidate": "candidate/content.md#orientation", "preserved": "A-lesson engineering question, objectives, K01/K02 and order context" },
+    { "source": "docs/v2/02a/content.md#系统定位", "candidate": "candidate/content.md#system", "preserved": "Unified order read path and cross-layer waiting chain" },
+    { "source": "docs/v2/02a/content.md#三个机制", "candidate": "candidate/content.md#mechanism", "preserved": "Envoy pools, Redis/Valkey I/O and main-thread execution, queueing and tail latency" },
+    { "source": "samples/v2/week-02/02a-source/lesson.json#experiment", "candidate": "candidate/content.md#workbench", "preserved": "Four parameters, 144 combinations, four presets, predictions, comparisons and counterexamples" },
+    { "source": "docs/v2/02a/source-evidence.md", "candidate": "candidate/content.md#implementation", "preserved": "Fixed versions, source objects, calls, branches, normal/abnormal paths and tradeoffs" },
+    { "source": "docs/v2/02a/evidence/run-record.md", "candidate": "candidate/content.md#evidence", "preserved": "L1 simulation, scoped L2 records, partial CI execution and pending full L3 read chain" },
+    { "source": "samples/v2/week-02/02a-source/lesson.json#review", "candidate": "candidate/content.md#acceptance", "preserved": "Mechanism, abnormal-case and transfer questions with answers after prompts" }
+  ],
+  "model": {
+    "source": "samples/v2/week-02/02a-source/model.js",
+    "resource_id": "l1-model-02a",
+    "declared_path": "samples/v2/week-02/02a-source/model.js",
+    "executed_by_t08": false,
+    "parameters": { "requests": 100, "io_ms": 4, "command_ms": [2, 6, 40], "deadline_ms": 60, "fifo": 24, "percentile": "nearest-rank p99", "combinations": 144 },
+    "counterexample": "B to B/slow: successful p99 decreases while timeout and rejection counts increase"
+  },
+  "evidence": [
+    { "level": "L1", "source": "docs/v2/02a/validation.md", "candidate": "candidate/content.md#evidence", "boundary": "Simulation is not real execution or a production threshold" },
+    { "level": "L2", "source": "docs/v2/02a/evidence/run-record.md", "candidate": "candidate/content.md#evidence", "boundary": "CI Redis PING/EVAL and public Valkey records are not order-read p99" },
+    { "level": "L3", "source": "docs/v2/02a/evidence/experiment-plan.md", "candidate": "candidate/content.md#evidence", "boundary": "Partial CI probe is retained; learner-local and full order-read-chain reproduction remain pending" }
+  ]
+}

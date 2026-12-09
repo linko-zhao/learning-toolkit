@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "01bc9e5993ce4c6aea84086694fd7781ccb7151c0216f93dd541e15d53011ee5",
+  "reviewer": "ReReview02A (independent lesson-review subagent; model deepseek/deepseek-flash)",
+  "reviewed_at": "2026-12-09T07:51:05Z",
+  "outcome": "pass",
+  "candidate": {
+    "metadata_sha256": "54dec1750c91dbc29988dae6fdd160ca93279dd38c33a7016316bd61704fb8d2",
+    "body_sha256": "9223c9958b9dbad59c6f206f4a12ada58908ba788814aa877be3831e0ff49561",
+    "sources_sha256": "4c362a09a5a0c676005608ab38b509a27ec0fd247b225decedc8f429ef40dd08",
+    "resources": {
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705"
+    }
+  }
+}

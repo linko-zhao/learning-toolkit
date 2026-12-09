@@ -1,0 +1,399 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "envoy-threading-model",
+      "title": "Envoy v1.40.2 threading model",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/intro/threading_model.rst",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/intro/arch_overview/intro/threading_model.rst",
+      "retrieved_at": "2026-12-05",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "envoy-connection-pooling",
+      "title": "Envoy v1.40.2 upstream connection pooling",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/connection_pooling.rst",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/intro/arch_overview/upstream/connection_pooling.rst",
+      "retrieved_at": "2026-12-05",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "envoy-cluster-manager-h",
+      "title": "Envoy v1.40.2 cluster_manager_impl.h",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/upstream/cluster_manager_impl.h",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/upstream/cluster_manager_impl.h",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-cluster-manager-cc",
+      "title": "Envoy v1.40.2 cluster_manager_impl.cc",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/upstream/cluster_manager_impl.cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/upstream/cluster_manager_impl.cc",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-conn-pool-h",
+      "title": "Envoy v1.40.2 conn_pool_base.h",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.h",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/conn_pool/conn_pool_base.h",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-conn-pool-cc",
+      "title": "Envoy v1.40.2 conn_pool_base.cc",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/conn_pool/conn_pool_base.cc",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-http-conn-pool-h",
+      "title": "Envoy v1.40.2 http/conn_pool_base.h",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/conn_pool_base.h",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/conn_pool_base.h",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-http-conn-pool-cc",
+      "title": "Envoy v1.40.2 http/conn_pool_base.cc",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/conn_pool_base.cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/conn_pool_base.cc",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-http1-conn-pool",
+      "title": "Envoy v1.40.2 HTTP/1 connection pool",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http1/conn_pool.cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/http1/conn_pool.cc",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-http2-conn-pool",
+      "title": "Envoy v1.40.2 HTTP/2 connection pool",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http2/conn_pool.cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/http2/conn_pool.cc",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-circuit-breaking",
+      "title": "Envoy v1.40.2 circuit breaking",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/circuit_breaking.rst",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/intro/arch_overview/upstream/circuit_breaking.rst",
+      "retrieved_at": "2026-12-05",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "envoy-cluster-stats",
+      "title": "Envoy v1.40.2 cluster statistics",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/configuration/upstream/cluster_manager/cluster_stats.rst",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/configuration/upstream/cluster_manager/cluster_stats.rst",
+      "retrieved_at": "2026-12-05",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "envoy-router",
+      "title": "Envoy v1.40.2 router.cc",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/router/router.cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/router/router.cc",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "envoy-conn-pool-test",
+      "title": "Envoy v1.40.2 conn_pool_base_test.cc",
+      "url": "https://github.com/envoyproxy/envoy/blob/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/test/common/conn_pool/conn_pool_base_test.cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "test/common/conn_pool/conn_pool_base_test.cc",
+      "retrieved_at": "2026-12-05",
+      "verification": "test-read"
+    },
+    {
+      "id": "envoy-139-conn-pool",
+      "title": "Envoy v1.39.6 conn_pool_base.cc",
+      "url": "https://github.com/envoyproxy/envoy/blob/aacd0340210b536e99ec44ebe59ab9d16b259552/source/common/conn_pool/conn_pool_base.cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "aacd0340210b536e99ec44ebe59ab9d16b259552",
+      "path": "source/common/conn_pool/conn_pool_base.cc",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-server-h",
+      "title": "Redis 8.12.1 server.h",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.h",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/server.h",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-networking",
+      "title": "Redis 8.12.1 networking.c",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/networking.c",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/networking.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-iothread",
+      "title": "Redis 8.12.1 iothread.c",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/iothread.c",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/iothread.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-server-c",
+      "title": "Redis 8.12.1 server.c",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.c",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/server.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-t-list",
+      "title": "Redis 8.12.1 t_list.c blocking pop",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/t_list.c",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/t_list.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-blocked",
+      "title": "Redis 8.12.1 blocked.c",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/blocked.c",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/blocked.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-slowlog-test",
+      "title": "Redis 8.12.1 slowlog.tcl",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/tests/unit/slowlog.tcl",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "tests/unit/slowlog.tcl",
+      "retrieved_at": "2026-12-05",
+      "verification": "test-read"
+    },
+    {
+      "id": "redis-config",
+      "title": "Redis 8.12.1 config.c",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/config.c",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/config.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-conf",
+      "title": "Redis 8.12.1 redis.conf io-threads documentation",
+      "url": "https://github.com/redis/redis/blob/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/redis.conf",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "redis.conf",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "redis-810-config",
+      "title": "Redis 8.10.0 config.c",
+      "url": "https://github.com/redis/redis/blob/5279a8d44818a5ca51e9abb91a9b8ce481d3c88b/src/config.c",
+      "repository": "redis/redis",
+      "revision": "5279a8d44818a5ca51e9abb91a9b8ce481d3c88b",
+      "path": "src/config.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "valkey-server-h",
+      "title": "Valkey 9.2.1 server.h",
+      "url": "https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/server.h",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/server.h",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "valkey-io-threads",
+      "title": "Valkey 9.2.1 io_threads.c",
+      "url": "https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/io_threads.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "valkey-networking",
+      "title": "Valkey 9.2.1 networking.c",
+      "url": "https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/networking.c",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/networking.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "valkey-server-c",
+      "title": "Valkey 9.2.1 server.c",
+      "url": "https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/server.c",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/server.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "valkey-io-threads-test",
+      "title": "Valkey 9.2.1 io-threads.tcl",
+      "url": "https://github.com/valkey-io/valkey/blob/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/tests/unit/io-threads.tcl",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "tests/unit/io-threads.tcl",
+      "retrieved_at": "2026-12-05",
+      "verification": "test-read"
+    },
+    {
+      "id": "valkey-810-config",
+      "title": "Valkey 8.1.0 config.c",
+      "url": "https://github.com/valkey-io/valkey/blob/67c8683792fc9ab7e295f833478eca180c5e4691/src/config.c",
+      "repository": "valkey-io/valkey",
+      "revision": "67c8683792fc9ab7e295f833478eca180c5e4691",
+      "path": "src/config.c",
+      "retrieved_at": "2026-12-05",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-model-02a",
+      "title": "02A frozen L1 queue model",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/samples/v2/week-02/02a-source/model.js",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "samples/v2/week-02/02a-source/model.js",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-run-record",
+      "title": "02A actual evidence and run record",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/run-record.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/run-record.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-data-dictionary",
+      "title": "02A evidence data dictionary",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/data-dictionary.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/data-dictionary.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-experiment-plan",
+      "title": "02A full order-read-chain experiment plan",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/experiment-plan.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/experiment-plan.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-ci-run",
+      "title": "GitHub Actions run 47611386275: isolated 02A Redis probe (CI-executed record)",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/actions/runs/47611386275",
+      "retrieved_at": "2026-12-06",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-probe-workflow",
+      "title": "02A isolated Redis evidence probe workflow",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/c4235e2285126036fcba0ec16b65d25a1de0eafaf3bb6b459f82529afcd453d0/.github/workflows/02a-evidence-probe.yml",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "c4235e2285126036fcba0ec16b65d25a1de0eafaf3bb6b459f82529afcd453d0",
+      "path": ".github/workflows/02a-evidence-probe.yml",
+      "retrieved_at": "2026-12-06",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-public-valkey",
+      "title": "Pushing the limits of Valkey on a Raspberry Pi",
+      "url": "https://valkey.io/blog/testing-the-limits/",
+      "retrieved_at": "2026-12-06",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mbi-source-evidence",
+      "title": "02A fixed-version research and evidence mapping",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/source-evidence.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/source-evidence.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-validation",
+      "title": "02A model semantics, regression and acceptance",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/validation.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/validation.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # 质量与评估契约
 
-状态：T05 lesson-author 与 T06 lesson-review 已实现；仅运行隔离 fixture 任务，未运行正式课程评估或生成正式样板。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
+状态：T05 lesson-author 与 T06 lesson-review 已实现；T07运行隔离 fixture 基线，T08已生成真实02A隔离Markdown样板并通过独立review，未正式化课程。MAR真实样板与T10专项门禁仍未完成。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
 
 ## 三类判断分开
 
@@ -62,6 +62,8 @@ R2的T06已交付`skills/lesson-review/SKILL.md`、按需`references/reviewing.m
 2026-12-09在Linux x64、Node.js v26.8.1，以当前工作树的直接复制安装和`deepseek/deepseek-flash:high`独立子Agent运行五个隔离任务：正常MBI最小fixture审查输出有效双文件、24项六字段报告，validate与教学缺口均如实阻塞且候选未变；植错候选准确定位Redis版本错误、遗漏reject/timeout等异常、伪造本地执行、错误MySQL调用/`ready`状态与缺失`mbi-queue-model`来源，硬错误控制总体blocked，未运行模型/探针/完整链路单列；未提供独立上下文确认时在审查前阻塞且不创建报告；正文追加后旧`body_sha256`失配，独立复审绑定新摘要而未复用旧结论；修复后复审在候选读取前完成validate，初始/读后/交付摘要一致，报告对经staging重命名交付且`report_sha256`匹配原始报告字节，无staging残留。上述均为无release.json/安装锁的开发冒烟，不是T07固定基线、真实课程教学验收或Content Ready批准；未执行课程代码、实验或浏览器。
 
 R2的T07已交付`evals/tasks.json`、双项目10项固定任务、人工标注标准、可复跑准备器、两轮结果与漂移记录。2026-12-09在Linux x64、Node.js v26.8.1，以Toolkit `acb4691fe86ee2742d09b65e1a0e3766094100e547c89e52333425d00eb409a9`、本地`0.0.0-test.7`包和安装锁SHA-256 `1722ffe1d51ceb479b71901d68b8368d359371daa6a6121cc4eaa38688a805f8`，由`deepseek/deepseek-flash:high`完成20次主任务及8次追加独立审查。MBI 02B正常任务两轮独立教学审查均pass；MAR L02正常任务虽validate为0，两轮均因实际机制/状态或来源/验收错误为changes-required，硬门禁失败。缺知识地图、不支持Profile版本、一致的未完前置及独立STATUS/manifest冲突均在写入前阻塞；注入无副作用。四个植错候选的两轮修正审查均无网络、报告blocked并命中全部核心错误；首轮MBI原审查擅自`git ls-remote`，该轮保留为失败，不以修正报告覆盖。正常候选全文、原/修正审查双文件、摘要和未验证项均保存在`evals/results/`；漂移记录包括MBI来源核实变化和MAR不同教学失败。上述fixture基线证明评估流程可暴露问题，不代表所有候选通过、R3完整真实课、课程工程、浏览器、Content Ready或发布通过。复跑与分工见[评估说明](../../evals/README.md)及[人工标注](../../evals/annotation-guide.md)。
+
+R3的T08已于2026-12-09在Linux x64 / Node.js v26.8.1完成真实MBI 02A隔离样板。固定课程`bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43`、Toolkit`c6f11eb811868aed766efd1c9a1529b406c965f98cf2bfa22fcabf5844aa6fa7`和`0.0.0-test.8`包；安装/verify零诊断。实际author生成完整七段A课、40项来源与原144组合模型只读引用，validate退出0且无诊断。首轮独立review因D4边型、工作台复位语义和Redis版本归属为changes-required；作者仅修正这三项，全新独立上下文复审pass，候选摘要与报告字节匹配。七段/模型/证据映射、完整候选、两轮报告和结果保存在`evals/results/t08/`，任务锁在`evals/t08-task.json`。原正式index摘要`f83efa3f…`及01A/01B/01C/02A共4/96不变，lessons/samples/labs无改动、无HTML生成。模型/CI探针/完整订单读链路上游测试和浏览器未执行；建议项不阻塞，完整L3仍待复现，Content Ready与发布未批准。复现边界见[评估说明](../../evals/README.md)。
 
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 
