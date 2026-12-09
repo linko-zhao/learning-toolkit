@@ -1,0 +1,35 @@
+profile_version: 1
+project: mini-agent-runtime
+documents:
+  agent: AGENTS.md
+  curriculum: docs/refactoring/03-Learning-System-V2-Plan.md
+  knowledge_map: docs/course-v2/knowledge-map.json
+  lesson_spec: docs/refactoring/03-Learning-System-V2-Plan.md
+  teaching_guide: TEACHING-GUIDE.md
+  design: DESIGN.md
+  runtime_contract: docs/refactoring/02-Runtime-Architecture-V2-Plan.md
+  roadmap: docs/refactoring/04-Refactoring-Roadmap.md
+  teaching_pipeline: docs/course-v2/pipeline.md
+  r0_spec: docs/architecture/stages/R0.md
+  gate_a: docs/architecture/stages/R0-Acceptance.md
+  l01_release: docs/course-v2/R0-Gate-B.md
+  formal_status: STATUS.md
+  formal_manifest: docs/course-v2/manifest.json
+progress:
+  authority: t09-progress/STATUS.md
+  release_record: t09-progress/manifest.json
+  adapter: mar-status-manifest
+content:
+  roots: [t09-content]
+  metadata: lesson-source.json
+  lesson_types: [原理型, 运行机制型, 架构设计型, 工程实践型, 故障研究型, 综合型]
+resources:
+  roots: [t09-content, docs/course-v2/l01, internal, integration, cmd]
+generation:
+  mode: markdown-only
+validation:
+  command: [node, .learning-toolkit/bin/learning-toolkit.mjs, validate]
+publishing:
+  enabled: false
+extensions:
+  mar: t09-extensions/mar.schema.json

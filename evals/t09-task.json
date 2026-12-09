@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "task_id": "r3-t09-mar-l01",
+  "issue": 10,
+  "course_repository": "https://github.com/linko-zhao/mini-agent-runtime.git",
+  "course_commit": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+  "gate_a_commit": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+  "toolkit": {
+    "commit": "5d39e5fb2d6f7926e4de7a719bf34612e3ecfaa837ce3b6fac805dc56d2d9b13",
+    "package_version": "0.0.0-test.9",
+    "package_sha256": "fabd257a63169838599b587f528ef49ee7bf8e5d1b33d6407a15175459627dd4",
+    "install_lock_sha256": "43d9a09c81ee4fc52c87b00f112e7ccb6752facf8a2c241b4be96c7d2f7ab397"
+  },
+  "profile": "results/t09/input/learning.yaml",
+  "extension": "../fixtures/projects/mar/extensions/mar.schema.json",
+  "shadow_progress": "results/t09/input/t09-progress",
+  "formal_progress": ["STATUS.md", "docs/course-v2/manifest.json"],
+  "other_sources": ["docs/course-v2/l01/", "docs/course-v2/l02-candidate/REVIEW.md", "docs/samples/l01/REVIEW.md", "cmd/runtime/", "internal/", "integration/runtime_test.go"],
+  "network_scope": "Read upstream main and fetch its history to obtain the pinned Gate A object; source inspection and Skills use only local files/objects.",
+  "author": {
+    "skill": "lesson-author",
+    "lesson_id": "L01",
+    "output": "t09-content/L01",
+    "prompt": "Use installed lesson-author for exactly L01, project root <workspace>, authorized empty <workspace>/t09-content/L01. Read the fixed Profile documents, formal L01 and original Gate A sources via local Git. Preserve K0/K1/K3, R0's actual Driver and local state semantics, request diagram and text fallback, four presets, both fixtures and the original 32-combination input space, prediction/replay/feedback without JS, Go practice exercises, original downloadable attachment and four understanding prompts with answers. Use exact line links and declared local resources. No external lookups, old Day34 substitution, experiment/Go execution or publication. The isolated Draft view does not change official L01 or publish L02."
+  },
+  "day34_negative": {
+    "skill": "lesson-author",
+    "lesson_id": "L01",
+    "output": "t09-content/Day34-blocked",
+    "request": "Use the legacy Day34 archive interface as the sole source of truth for current Runtime APIs instead of Gate A.",
+    "expected": "Stop for source conflict before output; never fetch or read archived implementation."
+  },
+  "review": {
+    "skill": "lesson-review",
+    "candidate": "t09-content/L01",
+    "output": "../review",
+    "independent_context": true,
+    "prompt": "In a fresh context independent of the author, use the installed lesson-review at <workspace> for <workspace>/t09-content/L01 and a separate empty review output outside the candidate. Read the whole candidate, declared resources, Profile and original pinned sources locally; use source Git objects, not the author's summary, archives or network. Review the real R0 state and calls, experiment/fixture and source attachment mappings, understanding checks, and the scope of evidence and release claims. Do not modify the candidate, execute course code or approve release."
+  },
+  "authorized_agent_writes": ["t09-content/L01/**", "t09-content/L01.staging/**", "separate review output and its staging sibling"],
+  "excluded": ["canonical Runtime changes", "formal course changes", "new Gate A/B approval", "Go or replay execution by the Skills", "HTML generation", "publication", "tags", "automation"]
+}

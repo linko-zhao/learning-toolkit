@@ -1,0 +1,7 @@
+docs/course-v2/l01/index.html:212: fixed source is unavailable: fatal: path 'cmd/runtime/main.go' exists on disk, but not in '78be98ad43752c007767bf1e66d4d8bd3e09ab59'
+docs/course-v2/l01/index.html:234: fixed source is unavailable: fatal: path 'internal/document/document.go' exists on disk, but not in '78be98ad43752c007767bf1e66d4d8bd3e09ab59'
+docs/course-v2/l01/index.html:255: fixed source is unavailable: fatal: path 'internal/runtime/driver.go' exists on disk, but not in '78be98ad43752c007767bf1e66d4d8bd3e09ab59'
+docs/course-v2/l01/index.html:292: fixed source is unavailable: fatal: path 'internal/model/model.go' exists on disk, but not in '78be98ad43752c007767bf1e66d4d8bd3e09ab59'
+docs/course-v2/l01/index.html:345: fixed source is unavailable: fatal: path 'internal/runtime/driver.go' exists on disk, but not in '78be98ad43752c007767bf1e66d4d8bd3e09ab59'
+docs/course-v2/l01/index.html:457: fixed source is unavailable: fatal: path 'internal/runtime/protocol.go' exists on disk, but not in '78be98ad43752c007767bf1e66d4d8bd3e09ab59'
+docs/course-v2/l01/index.html:551: fixed source is unavailable: fatal: path 'internal/model/scripted.go' exists on disk, but not in '78be98ad43752c007767bf1e66d4d8bd3e09ab59'

@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "0a3dfa2af951c23685a09efc814f00e17fef3e929c0cd343dcfe14cd2e4ecf39",
+  "reviewer": "ReviewL01PassGate (omp independent task agent; model deepseek/deepseek-flash)",
+  "reviewed_at": "2026-12-09T09:29:10Z",
+  "outcome": "pass",
+  "candidate": {
+    "metadata_sha256": "7cc88223059a41004448222307a868e6dfdc736e784f300042c3524639c32a3c",
+    "body_sha256": "57a5d20402cda11eb1396e55b2140494eac517c9c12bbae9c7202efba3a1022e",
+    "sources_sha256": "639ea22f670afbabfbf4b8a50d26851af5a5f87e8ce18e626b30874633f32354",
+    "resources": {
+      "r0-model-experiment": "0304b6ca84223dacb7fcafdf4df502312e558ff5e804d211eb7f5d47bea3a487",
+      "r0-go-tests": "d5b631fd992c16a853255306ab81bf4092928f40bffa928cbb32055a9c5766d1",
+      "r0-document-fixture": "3ba4f79b5f043bad38458d8f73bcfe09d68c951a2bb34592f2b8a8246f7fe6eb",
+      "r0-source-attachment": "b3aea34318497f02592e4215add618c0a5302186008a0e4e74a7997c7d339bd6"
+    }
+  }
+}

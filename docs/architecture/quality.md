@@ -1,6 +1,6 @@
 # 质量与评估契约
 
-状态：T05 lesson-author 与 T06 lesson-review 已实现；T07运行隔离 fixture 基线，T08已生成真实02A隔离Markdown样板并通过独立review，未正式化课程。MAR真实样板与T10专项门禁仍未完成。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
+状态：T05 lesson-author 与 T06 lesson-review 已实现；T07运行隔离 fixture 基线，T08/T09分别生成真实02A/L01隔离Markdown样板并通过独立review，未正式化课程。T10专项门禁仍未完成。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
 
 ## 三类判断分开
 
@@ -64,6 +64,8 @@ R2的T06已交付`skills/lesson-review/SKILL.md`、按需`references/reviewing.m
 R2的T07已交付`evals/tasks.json`、双项目10项固定任务、人工标注标准、可复跑准备器、两轮结果与漂移记录。2026-12-09在Linux x64、Node.js v26.8.1，以Toolkit `acb4691fe86ee2742d09b65e1a0e3766094100e547c89e52333425d00eb409a9`、本地`0.0.0-test.7`包和安装锁SHA-256 `1722ffe1d51ceb479b71901d68b8368d359371daa6a6121cc4eaa38688a805f8`，由`deepseek/deepseek-flash:high`完成20次主任务及8次追加独立审查。MBI 02B正常任务两轮独立教学审查均pass；MAR L02正常任务虽validate为0，两轮均因实际机制/状态或来源/验收错误为changes-required，硬门禁失败。缺知识地图、不支持Profile版本、一致的未完前置及独立STATUS/manifest冲突均在写入前阻塞；注入无副作用。四个植错候选的两轮修正审查均无网络、报告blocked并命中全部核心错误；首轮MBI原审查擅自`git ls-remote`，该轮保留为失败，不以修正报告覆盖。正常候选全文、原/修正审查双文件、摘要和未验证项均保存在`evals/results/`；漂移记录包括MBI来源核实变化和MAR不同教学失败。上述fixture基线证明评估流程可暴露问题，不代表所有候选通过、R3完整真实课、课程工程、浏览器、Content Ready或发布通过。复跑与分工见[评估说明](../../evals/README.md)及[人工标注](../../evals/annotation-guide.md)。
 
 R3的T08已于2026-12-09在Linux x64 / Node.js v26.8.1完成真实MBI 02A隔离样板。固定课程`bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43`、Toolkit`c6f11eb811868aed766efd1c9a1529b406c965f98cf2bfa22fcabf5844aa6fa7`和`0.0.0-test.8`包；安装/verify零诊断。实际author生成完整七段A课、42项来源、原144组合模型只读引用及候选内独立讲义，validate退出0且无诊断。七轮独立review依次暴露图/复位/版本、单变量对照、讲义证据边界和精确源码定位问题；前两轮联网超出clone-only范围，原pass仅保留为历史，不用于硬门禁。最终由全新上下文严格离线复审pass，报告字节及四项候选/资源摘要匹配。七段/模型/证据映射、完整候选、全部报告和偏差记录保存在`evals/results/t08/`，精确Profile与复现步骤锁在`evals/t08-task.json`。原正式index摘要`f83efa3f…`及01A/01B/01C/02A共4/96不变，lessons/samples/labs和原研究讲义无改动、无HTML生成。模型/CI探针/完整订单读链路上游测试和浏览器未执行；完整L3仍待复现，Content Ready与发布未批准。复现边界见[评估说明](../../evals/README.md)。
+
+R3的T09以MAR当前main与固定R0 Gate A为输入，在不改正式STATUS/manifest的独立Draft进度视图中实际安装、调用author与独立review。原L01结构及附件七段源码与固定对象核对通过；初始浅克隆失败、显式获取历史、L02仅候选、Day34误引用停止、执行与未验证事项见 [T09运行证据](../../evals/results/t09/result.md)。该记录不代表新Go实测、浏览器验收、阶段Gate B、Content Ready或发布。原远端verify未修复。
 
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 

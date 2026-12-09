@@ -1,0 +1,25 @@
+{
+  "acceptedStages": {
+    "R0": "78be98ad43752c007767bf1e66d4d8bd3e09ab59"
+  },
+  "next": {
+    "knowledge": [
+      "K1"
+    ],
+    "scenarioIds": [
+      "R0-X01A",
+      "R0-X01B",
+      "R0-X02",
+      "R0-X03"
+    ],
+    "sourceSha": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+    "stage": "R0",
+    "status": "ready",
+    "unit": "L02"
+  },
+  "publishedUnits": [
+    "L01"
+  ],
+  "status": "ok",
+  "topicCount": 15
+}

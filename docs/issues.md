@@ -1,6 +1,6 @@
 # GitHub开发任务索引
 
-总跟踪：[#1 · Learning Toolkit建设](https://github.com/linko-zhao/learning-toolkit/issues/1)。T01–T08已交付；其余任务不因列出而获得实施授权。完整背景、范围、验收、测试和文档同步要求以各Issue正文为准。
+总跟踪：[#1 · Learning Toolkit建设](https://github.com/linko-zhao/learning-toolkit/issues/1)。T01–T09已交付；其余任务不因列出而获得实施授权。完整背景、范围、验收、测试和文档同步要求以各Issue正文为准。
 
 所有16项已作为总跟踪的GitHub原生sub-issues关联；下表前置同时使用原生blocked-by关系记录。
 
@@ -32,5 +32,5 @@
 ## 外部约束
 
 - Design System当前只有Foundations；其开放[组件/验收任务](https://github.com/linko-zhao/learning-design-system/issues/1)不是已交付接口，#13及后续必须核实真实就绪条件。
-- MAR现有[R0 verify失败](https://github.com/linko-zhao/mini-agent-runtime/actions/runs/47791079081)不在本次修复；#10要求隔离环境可访问固定Gate A源码并保留原文校验。
+- MAR现有[R0 verify失败](https://github.com/linko-zhao/mini-agent-runtime/actions/runs/47791079081)未更改；#10在隔离环境获取原Gate A对象后复跑了[固定源码校验](../evals/results/t09/result.md)，未以Pages状态替代。
 - MBI完整02A订单读链路L3仍待复现；#9不能新增虚假实测。

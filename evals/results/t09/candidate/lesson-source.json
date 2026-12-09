@@ -1,0 +1,148 @@
+{
+  "schema_version": "1.0",
+  "project": "mini-agent-runtime",
+  "id": "L01",
+  "type": "运行机制型",
+  "title": "模型不会读文档，Agent 为什么能回答？",
+  "objectives": [
+    "画出最小闭环，指出 Model、Driver 和 Tool 各自能决定什么。",
+    "比较单次模型调用、固定工作流与 Runtime，推导第二轮模型输入。",
+    "给出合法提案仍不执行的条件，并用历史和计数解释停止原因。"
+  ],
+  "prerequisites": [],
+  "body": "content.md",
+  "sections": [
+    {
+      "id": "question",
+      "heading": "导读与架构位置",
+      "kind": "orientation"
+    },
+    {
+      "id": "mechanism",
+      "heading": "从固定流程到闭环",
+      "kind": "mechanism"
+    },
+    {
+      "id": "playback",
+      "heading": "运行机制实验",
+      "kind": "experiment"
+    },
+    {
+      "id": "evidence",
+      "heading": "工程实现与代码设计",
+      "kind": "evidence"
+    },
+    {
+      "id": "practice",
+      "heading": "隔离实践",
+      "kind": "practice"
+    },
+    {
+      "id": "understanding",
+      "heading": "理解验收",
+      "kind": "acceptance"
+    }
+  ],
+  "resources": [
+    {
+      "id": "r0-model-experiment",
+      "kind": "experiment",
+      "path": "docs/course-v2/l01/lesson.js",
+      "description": "原 L01 v1.0 的确定性浏览器模型：四组预设、可调模型额度/工具名/fixture，以及由 trace 生成的逐步快照、历史、计数和停止反馈。本 Draft 只按源码转写参数空间与观察，不执行该 JavaScript。",
+      "source_ids": [
+        "l01-lesson-js",
+        "l01-html"
+      ],
+      "parameters": {
+        "finish": [
+          "final",
+          "tool_call"
+        ],
+        "tool_name": [
+          "read_document",
+          "other"
+        ],
+        "max_model_calls": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "fixture": [
+          "actual",
+          "changed"
+        ],
+        "document_id": "security-policy",
+        "fixed_tool_budget": 2,
+        "combination_count": 32
+      },
+      "scenarios": [
+        "R0-X01A",
+        "R0-X01B",
+        "R0-X02",
+        "R0-X03"
+      ],
+      "expected_observations": [
+        "参数空间为 2 种首轮结束类型 × 2 个工具名 × 4 个模型额度 × 2 份 fixture，共 32 个组合。",
+        "通过调用前和响应检查的首轮合法 final 不进入工具派发门禁，对应 R0-X01B：1 次模型、0 次工具、2 条历史、final。",
+        "未知工具名在协议检查处停止，对应 R0-X02：1 次模型、0 次工具、1 条历史、protocol。",
+        "read_document 在额度为 1 时于读取前停止，对应 R0-X03：1 次模型、0 次工具、1 条历史、budget。",
+        "read_document 在额度为 2–4 时完成读取与第二轮，对应 R0-X01A：2 次模型、1 次工具、4 条历史、final；替换 fixture 改变工具消息正文和最终引用，计数与消息结构不变。"
+      ],
+      "run_level": "simulation-only；本次未执行浏览器 JavaScript",
+      "version": "L01-v1.0-source-991ffbd383e876bbf8b20b4c5ea557273fc9c3b2"
+    },
+    {
+      "id": "r0-go-tests",
+      "kind": "evidence",
+      "path": "integration/runtime_test.go",
+      "description": "R0 固定基线的集成测试源码，包含 R0-X01A 的 actual/changed fixture 子测试、R0-X01B、R0-X02、R0-X03 及预算/取消/隔离断言；本 Draft 只读该测试，不执行。",
+      "source_ids": [
+        "go-integration-test"
+      ],
+      "classification": "test-read"
+    },
+    {
+      "id": "r0-document-fixture",
+      "kind": "evidence",
+      "path": "internal/document/document.go",
+      "description": "固定只读工具的实现：工具名、文档 ID、基线正文、参数约束和 Read 函数。替换正文来自 r0-go-tests 的 changed 子测试。",
+      "source_ids": [
+        "go-document",
+        "go-integration-test"
+      ],
+      "classification": "source-confirmed"
+    },
+    {
+      "id": "r0-source-attachment",
+      "kind": "asset",
+      "path": "docs/course-v2/l01/r0-source-excerpts.txt",
+      "description": "原 L01 的本地源码摘录附件，逐字列出 Gate A 固定 SHA 的 CLI、document、model、Driver、protocol 和 scripted 摘录。本 Draft 保留原附件路径与字节，不复制改写。",
+      "source_ids": [
+        "l01-attachment",
+        "go-main",
+        "go-document",
+        "go-model",
+        "go-scripted",
+        "go-driver",
+        "go-protocol"
+      ]
+    }
+  ],
+  "sources": "sources.json",
+  "acceptance": [
+    "understanding"
+  ],
+  "status": "draft",
+  "extensions": {
+    "mar": {
+      "knowledge_nodes": [
+        "K0",
+        "K1",
+        "K3"
+      ],
+      "stage": "R0",
+      "capability_status": "tested"
+    }
+  }
+}

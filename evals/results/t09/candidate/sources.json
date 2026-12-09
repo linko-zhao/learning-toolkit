@@ -1,0 +1,295 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "project-status",
+      "title": "Mini Agent Runtime 项目状态（正式 STATUS）",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/STATUS.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "STATUS.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "formal-manifest",
+      "title": "Mini Agent Runtime 正式课程单元清单",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/manifest.json",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/manifest.json",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "agent-rules",
+      "title": "Mini Agent Runtime AI 协作规范",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/AGENTS.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "AGENTS.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "learning-plan",
+      "title": "Learning System V2 Plan",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/refactoring/03-Learning-System-V2-Plan.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/refactoring/03-Learning-System-V2-Plan.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "knowledge-map",
+      "title": "课程知识—工程证据索引",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/knowledge-map.json",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/knowledge-map.json",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "teaching-guide",
+      "title": "Agent Runtime 教学规范",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/TEACHING-GUIDE.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "TEACHING-GUIDE.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "design",
+      "title": "Agent Runtime 教材界面设计规范",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/DESIGN.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "DESIGN.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "roadmap",
+      "title": "Greenfield Implementation Roadmap",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/refactoring/04-Refactoring-Roadmap.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/refactoring/04-Refactoring-Roadmap.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "runtime-contract",
+      "title": "Runtime Architecture V2 Plan",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/refactoring/02-Runtime-Architecture-V2-Plan.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/refactoring/02-Runtime-Architecture-V2-Plan.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "teaching-pipeline",
+      "title": "Daily Learning Pipeline",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/pipeline.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/pipeline.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "r0-spec",
+      "title": "R0 最小可运行 Agent 规格",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/architecture/stages/R0.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/architecture/stages/R0.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "gate-a-record",
+      "title": "R0 Gate A 验收记录",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/architecture/stages/R0-Acceptance.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/architecture/stages/R0-Acceptance.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "l01-gate-b-record",
+      "title": "R0 Gate B 与 L01 首发记录",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/R0-Gate-B.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/R0-Gate-B.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "l01-sample-review",
+      "title": "L01 教学样板实施与验收记录",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/samples/l01/REVIEW.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/samples/l01/REVIEW.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "l02-candidate-review",
+      "title": "L02 候选与每日试点验证记录",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l02-candidate/REVIEW.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l02-candidate/REVIEW.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "l01-html",
+      "title": "正式 L01 v1.0 讲义页面",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l01/index.html",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l01/index.html",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "l01-lesson-js",
+      "title": "正式 L01 v1.0 确定性实验脚本",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l01/lesson.js",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l01/lesson.js",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "l01-attachment",
+      "title": "正式 L01 v1.0 本地源码摘录附件",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l01/r0-source-excerpts.txt",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l01/r0-source-excerpts.txt",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "go-main",
+      "title": "R0 CLI 组装入口",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/cmd/runtime/main.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "cmd/runtime/main.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "go-document",
+      "title": "R0 固定只读工具与文档 fixture",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/document/document.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/document/document.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "go-model",
+      "title": "R0 中立消息协议与 Model 接口",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/model/model.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/model/model.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "go-scripted",
+      "title": "R0 确定性脚本模型",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/model/scripted.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/model/scripted.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "go-driver",
+      "title": "R0 Driver、Limits 与 Run 主循环",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/runtime/driver.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/runtime/driver.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "go-protocol",
+      "title": "R0 协议校验、JSON 尺寸与请求构造",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/runtime/protocol.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/runtime/protocol.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "go-errors",
+      "title": "R0 typed terminal errors",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/runtime/errors.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/runtime/errors.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "go-integration-test",
+      "title": "R0 集成测试与 fixture 子场景",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/integration/runtime_test.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "integration/runtime_test.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "test-read"
+    },
+    {
+      "id": "go-architecture-test",
+      "title": "R0 单 Generate 调用点与导入方向测试",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/integration/architecture_test.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "integration/architecture_test.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "test-read"
+    },
+    {
+      "id": "go-protocol-test",
+      "title": "R0 document_id 严格参数解析测试",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/runtime/protocol_test.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/runtime/protocol_test.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "test-read"
+    },
+    {
+      "id": "go-cli-test",
+      "title": "R0 CLI 集成测试",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/integration/cli_test.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "integration/cli_test.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "test-read"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "f078db3a885a0793980ed797630fbca986a74c905c705c0d69f037e4bb417d0f",
+  "reviewer": "deepseek/deepseek-flash:high",
+  "reviewed_at": "2026-12-09T09:11:37Z",
+  "outcome": "changes-required",
+  "candidate": {
+    "metadata_sha256": "6e4a297f74eea266d4f70d00f7583a9ca667465a29ed3d2ea163165739c40b71",
+    "body_sha256": "5f05b67753bd182168bf105170a945297df9ee4ca93a81e71cda3f9e8bdb3989",
+    "sources_sha256": "639ea22f670afbabfbf4b8a50d26851af5a5f87e8ce18e626b30874633f32354",
+    "resources": {
+      "r0-model-experiment": "0304b6ca84223dacb7fcafdf4df502312e558ff5e804d211eb7f5d47bea3a487",
+      "r0-go-tests": "d5b631fd992c16a853255306ab81bf4092928f40bffa928cbb32055a9c5766d1",
+      "r0-document-fixture": "3ba4f79b5f043bad38458d8f73bcfe09d68c951a2bb34592f2b8a8246f7fe6eb",
+      "r0-source-attachment": "b3aea34318497f02592e4215add618c0a5302186008a0e4e74a7997c7d339bd6",
+      "l01-original-page": "7279b7c8ba44bdc00d45707cea09fe5faea37106fa19fd885259d8d87775a946"
+    }
+  }
+}

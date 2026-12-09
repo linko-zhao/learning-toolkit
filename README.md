@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R3 / T01–T07 已交付 Source/Profile、校验、固定安装、author/review 与评估基线；T08 已交付 Infrastructure 02A 隔离 Markdown 样板及独立审查。T09/T10 与 Renderer 尚未完成，其他开发 Issues 仍需独立授权。**
+**当前阶段：R3 / T01–T07 已交付 Source/Profile、校验、固定安装、author/review 与评估基线；T08、T09 已交付 Infrastructure 02A 和 Agent Runtime L01 隔离 Markdown 样板。T10 与 Renderer 尚未完成，其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -33,6 +33,14 @@ node --test tests/evals.test.js
 
 ```sh
 node --test tests/t08.test.js
+```
+
+## R3 / T09 Agent Runtime L01 真实隔离样板
+
+[`evals/t09-task.json`](evals/t09-task.json) 固定课程 main、R0 Gate A 源码对象与 Toolkit 安装身份。完整候选、源码附件和独立审查见 [`evals/results/t09/`](evals/results/t09/)；[运行证据](evals/results/t09/result.md)记录了浅克隆失败、获取原对象后的原文校验及未执行项。正式 L01、STATUS、manifest 和 Runtime 不变；L02 仍是候选。本次通过不代表 Go、浏览器、T10 或发布通过。
+
+```sh
+node --test tests/t09.test.js
 ```
 
 ## 只读校验 CLI
