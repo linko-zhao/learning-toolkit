@@ -290,7 +290,7 @@ test('repeated installs are stable, upgrades are paired, and an old package rest
 
 test('runs the real installed Toolkit CLI offline with its vendored dependencies', async (t) => {
   const { parent, root } = await createPackage(t);
-  for (const directory of ['bin', 'src', 'schemas']) await cp(directory, path.join(root, directory), { recursive: true });
+  for (const directory of ['bin', 'src', 'schemas', 'skills']) await cp(directory, path.join(root, directory), { recursive: true });
   await cp('package.json', path.join(root, 'package.json'));
   await cp('package-lock.json', path.join(root, 'package-lock.json'));
   await rm(path.join(root, 'node_modules'), { recursive: true });
@@ -298,16 +298,20 @@ test('runs the real installed Toolkit CLI offline with its vendored dependencies
   await rm(path.join(root, 'node_modules', '.bin'), { recursive: true });
   const files = await filesUnder(root);
   const licenses = Object.keys(files).filter((name) => /(?:^|\/)(?:LICENSE|LICENCE|COPYING)(?:\.|$)/i.test(name));
-  await writeRelease(root, '0.0.0-test.1', licenses);
+  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author']);
   const project = path.join(parent, 'project');
   await mkdir(project);
   await rename(path.join(root, 'node_modules', 'ajv'), path.join(parent, 'ajv'));
-  await writeRelease(root, '0.0.0-test.1', licenses);
+  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author']);
   assert.equal(runInstall(root, project).status, 1);
   await rename(path.join(parent, 'ajv'), path.join(root, 'node_modules', 'ajv'));
-  await writeRelease(root, '0.0.0-test.1', licenses);
+  await writeRelease(root, '0.0.0-test.1', licenses, ['lesson-author']);
   const installed = runInstall(root, project);
   assert.equal(installed.status, 0, installed.stderr || JSON.stringify(installed.json));
+  assert.deepEqual(
+    await readFile(path.join(project, '.agents', 'skills', 'lesson-author', 'references', 'authoring.md')),
+    await readFile(path.join(root, 'skills', 'lesson-author', 'references', 'authoring.md'))
+  );
   const result = spawnSync(process.execPath, [path.join(project, '.learning-toolkit', 'bin', 'learning-toolkit.mjs')], {
     encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(path.resolve('tests/no-network.mjs')).href}` }
   });

@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R2 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI、T04 固定安装器已交付。正式 Skills 和 Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
+**当前阶段：R2 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI、T04 固定安装器、T05 lesson-author 已交付。lesson-review 和 Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -13,7 +13,7 @@ npm ci --ignore-scripts
 npm test
 ```
 
-测试覆盖 T01/T02/T03 契约与 fixtures，不联网、不执行课程代码，也不替代课程教学验收。
+测试覆盖 T01/T02/T03 契约与 fixtures、T04 安装/恢复、T05 Skill 完整分发，不联网、不执行课程代码，也不替代课程教学验收。
 
 ## 只读校验 CLI
 
@@ -35,7 +35,7 @@ node bin/learning-toolkit.mjs install --package /path/to/validation-package --pr
 node bin/learning-toolkit.mjs verify --project /path/to/course-project --format json
 ```
 
-仅接受 `0.0.0-test.N` 本地完整目录，不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 完整复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。缺文件、摘要/版本错误、路径穿越、符号链接和本地手改均失败；重复安装不漂移。升级使用事务备份，中断由下一次命令恢复；安装旧验证包即完整回滚。格式、摘要算法和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。正式 Skills 尚未由 T05/T06 交付。
+仅接受 `0.0.0-test.N` 本地完整目录，不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 完整复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。缺文件、摘要/版本错误、路径穿越、符号链接和本地手改均失败；重复安装不漂移。升级使用事务备份，中断由下一次命令恢复；安装旧验证包即完整回滚。格式、摘要算法和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。当前包含 lesson-author 源码，尚无正式 Release 或 lesson-review。
 
 ## Profile 与只读进度 API
 
@@ -47,6 +47,12 @@ const progress = await readProjectProgress(profile, lessonMetadataList);
 ```
 
 Profile 错误抛出 `ProfileError`，其 `diagnostics` 含稳定 `code/path/message`。`readProjectProgress` 返回 `{adapter, published, diagnostics}`；可选的 `lessonMetadataList` 用于检查前置、循环、课型、项目扩展和内容/发布冲突。`learning.yaml` 中的命令仅是 argv 数据，加载器不执行它们；两个 Adapter 都不写入课程文件或发布记录。双项目快照见 `fixtures/projects/`。
+
+## lesson-author
+
+入口为 `skills/lesson-author/SKILL.md`；固定安装后由课程项目的 `.agents/skills/lesson-author/` 发现。向 Agent 提供显式项目根、唯一课程 ID 和获授权的空输出目录。Skill 读取 Profile 指向的当前规范与进度，研究固定来源，只生成一节 Draft，并用同一安装根的只读 CLI 校验。
+
+缺少规范/固定源码、配置冲突、前置未完成或工具缺失会阻塞。没有 UI/builder 不妨碍 Markdown-only 生产；不会执行课程代码、生成 HTML、更新进度或发布。交付仍需独立 lesson-review，不以作者自评代替。
 
 ## 设计入口
 
@@ -67,4 +73,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前产品能力为上述 Node API、契约测试、只读课程校验 CLI 与本地验证包安装/检查 CLI；尚无构建、发布或正式 Skills 产品命令。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。
+当前产品能力为上述 Node API、契约测试、只读课程校验 CLI、本地验证包安装/检查 CLI 与 lesson-author Skill 源码；尚无构建、发布、正式 Release 或 lesson-review。路线中的其他命令与配置仍是待实施设计，不可当作已可安装功能。

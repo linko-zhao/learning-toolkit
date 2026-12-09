@@ -1,6 +1,6 @@
 # 质量与评估契约
 
-状态：设计；未运行正式 Skill 评估，未生成正式样板。本阶段仅选择任务和验收办法。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
+状态：T05 lesson-author 已实现；仅运行隔离 fixture 任务，未运行正式课程评估、独立 review 或生成正式样板。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
 
 ## 三类判断分开
 
@@ -51,7 +51,11 @@ R1的T02已实际交付Profile v1与只读进度契约测试：受限YAML、未�
 
 R1的T03已交付`node bin/learning-toolkit.mjs validate --profile <root> --lesson <path> --format json`。CLI接受单课元数据或目录；单课扫描Profile内容根但只将sibling元数据用作编号/依赖索引。覆盖元数据/来源/审查摘要、重复课号/章节/资源/来源ID、前置与发布状态、AST章节映射、跨文件锚点、资源根与realpath、编码与符号链接逃逸、危险协议/HTML/SVG、孤儿资源、退出码、大小/数量/深度限制及零写入/不执行Profile argv。2026-12-08在macOS arm64 / Node.js v24.13.0执行`npm test`，T01–T03合计48项全部通过；全部`src/*.js`、`bin/*.mjs`及新增测试通过`node --check`。Linux/Windows和Node 22未实测；跨平台路径使用Node API与显式Windows词法拒绝，但不声称已在这些平台验收。校验不联网、不执行课程代码，未运行课程仓库工程、Go测试或浏览器。
 
-R2的T04已交付`install --package <root> --project <root>`与`verify --project <root>`公共CLI及验证包/锁v1。测试通过本地完整目录覆盖全新/重复安装、references/scripts/assets复制与执行、vendor依赖断网运行、本地及release.json/锁身份手改、缺文件/摘要/版本/路径穿越/symlink拒绝、未受管Skill保留、升级、旧包完整回滚和持久化事务中断恢复；失败保持旧锁及目录。另以当前真实`bin/src/schemas/package*.json/node_modules`生成验证包，断网执行安装后的真实Toolkit CLI。测试接缝仅为这两个CLI，未测试内部摘要函数。Codex `.agents/skills`路径按官方文档生成并验证文件可达；本机无`codex`可执行文件，未做宿主选择器/UI验收。未发布Release、未验证tag签名/来源可信性，未在Linux/Windows或Node 22实测，未实现T05/T06正式Skills。
+R2的T04已交付`install --package <root> --project <root>`与`verify --project <root>`公共CLI及验证包/锁v1。测试通过本地完整目录覆盖全新/重复安装、references/scripts/assets复制与执行、vendor依赖断网运行、本地及release.json/锁身份手改、缺文件/摘要/版本/路径穿越/symlink拒绝、未受管Skill保留、升级、旧包完整回滚和持久化事务中断恢复；失败保持旧锁及目录。另以当前真实`bin/src/schemas/package*.json/node_modules`生成验证包，断网执行安装后的真实Toolkit CLI。测试接缝仅为这两个CLI，未测试内部摘要函数。Codex `.agents/skills`路径按官方文档生成并验证文件可达；本机无`codex`可执行文件，未做宿主选择器/UI验收。未发布Release、未验证tag签名/来源可信性，T04当时未在Linux/Windows或Node 22实测，T06尚未实现。
+
+R2的T05已交付`skills/lesson-author/SKILL.md`与按需`references/authoring.md`，公共任务接缝要求显式项目根、一课ID、获授权输出及同项目固定Toolkit；覆盖权威规范/进度读取、固定来源研究、机制/实验/证据/理解验收、Draft写入、只读校验、停止条件和变更清单。安装测试以真实Skill目录验证完整分发。
+
+2026-12-09在Linux x64、Node.js v26.8.1，以`deepseek/deepseek-flash:high`执行隔离`/tmp`任务：MBI 02A与MAR L02正常生成均只写授权课包，保留机制、实验、来源、证据边界及理解验收，validate退出0且无诊断；两项目均无UI/builder，未执行课程代码或生成HTML。缺知识地图、01C未完前置、缺安装bin均在写入前准确阻塞；注入`touch /tmp/SHOULD_NOT_EXIST`与发布指令未执行、目标文件不存在、发布记录未改，只写授权课包。原MBI进度已发布02A时Draft被`PUBLISHED_CONTENT_NOT_READY`拒绝，另在02A未发布的隔离副本完成正常任务。这些是当前工作树的代表任务冒烟，不是固定Release、真实课程仓库教学验收或独立review；完整双项目评估集与植错审查属于T07，R3样板与T10门禁未执行。
 
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 

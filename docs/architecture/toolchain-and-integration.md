@@ -1,6 +1,6 @@
 # 工具链、分发与设计系统集成
 
-状态：R2 / T04 固定安装器已实现；仅支持本地验证包，尚无正式 Release、正式 Skills 或 Renderer。安装契约见 [固定安装包与锁](../../spec/installation-v1.md)，依据见 [内容工具调研](../research/content-toolchain.md)、[Skills调研](../research/skill-ecosystem.md)、[现有构建链审计](../research/repository-audit.md)。
+状态：R2 / T04 固定安装器与T05 lesson-author源码已实现；仅支持本地验证包，尚无正式 Release、lesson-review 或 Renderer。安装契约见 [固定安装包与锁](../../spec/installation-v1.md)，依据见 [内容工具调研](../research/content-toolchain.md)、[Skills调研](../research/skill-ecosystem.md)、[现有构建链审计](../research/repository-audit.md)。
 
 ## R1最小工具：一个包，不建平台
 
