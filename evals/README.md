@@ -60,3 +60,13 @@ node --test tests/t08.test.js
 
    在 `$workspace` 中核对候选的固定 Go 链接：对每个 `path#Lstart-Lend` 用 `git show "$gate_a:$path" | sed -n "${start},${end}p"` 查原文；`$gate_a` 取任务锁，不查 `main`。课程页面/模型等 `sources.json` 条目按各自 `revision:path` 核对。候选中的相对资源按 MAR 根解析。前两份报告仅用于追溯曾发现的问题；没有归档它们各自的完整旧候选，不能按上述最终版本步骤复跑旧报告。
 4. 在隔离 clone 中重跑原只读结构/摘录门禁与 `python3 docs/course-v2/course_map.py check`。固定源码命令、发生过的失败、验证结果和未运行项见 [运行证据](results/t09/result.md)。不运行课程模型、Go 或浏览器来冒充本次验收，不更改远端 CI。
+
+## R3 / T10 Markdown-only 专项验收
+
+[`results/t10/report.md`](results/t10/report.md)汇总双项目实际 author/独立 review、安装锁、断网校验、负例和正式状态对照；[`acceptance.json`](results/t10/acceptance.json)保存结构化门禁结果及未验证项。2026-12-09 在 macOS arm64 / Node.js v24.13.0 从固定提交重建两套包并恢复最终候选，install/verify/validate 均零诊断，安装锁与 T08/T09 一致；本次没有重复 Agent 生产或审查。
+
+```sh
+node --test tests/t08.test.js tests/t09.test.js tests/t10.test.js
+```
+
+T10 通过只表示恢复单课 Markdown 生产的技术条件具备，不表示 Content Ready、课程工程、HTML/浏览器、发布或自动化通过。

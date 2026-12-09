@@ -1,6 +1,6 @@
 # Learning Toolkit 协作规则
 
-当前阶段是 R3；T01–T07已交付Source/Profile、校验、固定安装、author/review与双项目评估基线，MAR正常候选及首轮MBI联网越权均保留失败。T08（Infrastructure 02A）与T09（Agent Runtime L01）隔离样板见 [评估与复跑](evals/README.md)。T10和Renderer仍未实现，其他Issues不代表实施授权。
+R3已完成；T01–T10已交付Source/Profile、校验、固定安装、author/review、双项目评估基线、真实隔离样板及Markdown-only专项技术验收，MAR正常候选及首轮MBI联网越权均保留失败。T08（Infrastructure 02A）、T09（Agent Runtime L01）与T10专项验收见 [评估与复跑](evals/README.md)。Renderer仍未实现，其他Issues不代表实施授权。
 
 - 开始开发某个 Issue：读取该 Issue、[路线](docs/roadmap.md)及它引用的设计文档；只实现获授权的任务和必要调用方。
 - 变更内容契约或 Profile：读取 [内容与 Profile](docs/architecture/content-and-profile.md)及 [ADR](docs/decisions/0001-markdown-first.md)，同步版本、兼容规则和对应测试。

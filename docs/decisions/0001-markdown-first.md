@@ -1,6 +1,6 @@
 # ADR 0001：Markdown-first、项目事实引用与独立发布状态
 
-状态：Accepted；R1 / T01–T03、R2 / T04–T07已交付；R3 / T08与T09已交付02A和L01隔离Markdown样板与独立审查。T10、Renderer与其他阶段仍未实现。
+状态：Accepted；R1 / T01–T03、R2 / T04–T07已交付；R3 / T08–T10已交付双项目隔离Markdown样板、独立审查与专项技术验收。Renderer与后续阶段仍未实现。
 
 ## 问题
 

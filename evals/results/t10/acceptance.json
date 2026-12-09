@@ -1,0 +1,118 @@
+{
+  "schema_version": "1.0",
+  "issue": 11,
+  "task": "T10",
+  "executed_at": "2026-12-09",
+  "executor": {
+    "platform": "darwin-arm64",
+    "node": "v24.13.0",
+    "scope": "Pinned candidate restoration, installation/verification and offline deterministic acceptance; original T08/T09 authors and independent reviewers were not replaced."
+  },
+  "outcome": "pass",
+  "human_gate": {
+    "outcome": "pass",
+    "reviewer": "linko-zhao",
+    "reviewed_at": "2026-12-09",
+    "method": "Interactive explicit approval after reviewing the report, command evidence, digests and residual-risk summary",
+    "scope": "Markdown-only technical gate only; not Content Ready or publication"
+  },
+  "projects": {
+    "mbi": {
+      "lesson": "02A",
+      "course_commit": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "toolkit_commit": "c6f11eb811868aed766efd1c9a1529b406c965f98cf2bfa22fcabf5844aa6fa7",
+      "package_version": "0.0.0-test.8",
+      "install_lock_sha256": "ba6744a04ffb0f802dd7b364006f46c714b51c0581b16f8468aa13340313ce44",
+      "install_exit_code": 0,
+      "verify_exit_code": 0,
+      "validate_exit_code": 0,
+      "diagnostics": [],
+      "restored_candidate": {
+        "metadata_sha256": "db066bceb747f9ea1d8b60c700a7fb5924cbfae6198630196d80b4f7df92520a",
+        "body_sha256": "8391c46157ca6a463f4101ea3c2943980cb3fa3bf2dbe841f147f4ae9bf5f18d",
+        "sources_sha256": "1b90d9dffd82df2cc4e6e73d9b507ba908796939f7eac784b763ad87f4d8e77d",
+        "resources": {
+          "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705",
+          "handout-02a": "56052573411ae724e6fa1b0d3d35f6f3515fdac09f131ed193a5f3da4c07469a"
+        }
+      },
+      "independent_review": "pass",
+      "one_lesson": true,
+      "ui_or_builder_used": false,
+      "formal_progress": "4/96",
+      "formal_index_sha256": "f83efa3f942ea0cd19dfe72ca7fdd01589e0de554994ef9350b18121943941b0",
+      "formal_content_changed": false,
+      "html_generated_or_published": false,
+      "automation_changed": false
+    },
+    "mar": {
+      "lesson": "L01",
+      "course_commit": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "gate_a_commit": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "toolkit_commit": "5d39e5fb2d6f7926e4de7a719bf34612e3ecfaa837ce3b6fac805dc56d2d9b13",
+      "package_version": "0.0.0-test.9",
+      "install_lock_sha256": "43d9a09c81ee4fc52c87b00f112e7ccb6752facf8a2c241b4be96c7d2f7ab397",
+      "install_exit_code": 0,
+      "verify_exit_code": 0,
+      "validate_exit_code": 0,
+      "diagnostics": [],
+      "restored_candidate": {
+        "metadata_sha256": "7cc88223059a41004448222307a868e6dfdc736e784f300042c3524639c32a3c",
+        "body_sha256": "57a5d20402cda11eb1396e55b2140494eac517c9c12bbae9c7202efba3a1022e",
+        "sources_sha256": "639ea22f670afbabfbf4b8a50d26851af5a5f87e8ce18e626b30874633f32354",
+        "resources": {
+          "r0-model-experiment": "0304b6ca84223dacb7fcafdf4df502312e558ff5e804d211eb7f5d47bea3a487",
+          "r0-go-tests": "d5b631fd992c16a853255306ab81bf4092928f40bffa928cbb32055a9c5766d1",
+          "r0-document-fixture": "3ba4f79b5f043bad38458d8f73bcfe09d68c951a2bb34592f2b8a8246f7fe6eb",
+          "r0-source-attachment": "b3aea34318497f02592e4215add618c0a5302186008a0e4e74a7997c7d339bd6"
+        }
+      },
+      "independent_review": "pass",
+      "one_lesson": true,
+      "ui_or_builder_used": false,
+      "formal_published": "L01",
+      "formal_content_changed": false,
+      "html_generated_or_published": false,
+      "automation_changed": false
+    }
+  },
+  "network": "A Node preload blocked net.connect/net.createConnection/Socket.connect and HTTP(S) request/get during verify, validate and both negative checks.",
+  "offline_network_attempts": [],
+  "negative_checks": [
+    {
+      "check": "missing-resource",
+      "project": "mbi",
+      "exit_code": 1,
+      "diagnostic": "RESOURCE_MISSING",
+      "outcome": "blocked",
+      "restored_validation_exit_code": 0
+    },
+    {
+      "check": "publication-conflict",
+      "project": "mbi",
+      "exit_code": 1,
+      "diagnostic": "PUBLISHED_CONTENT_NOT_READY",
+      "outcome": "blocked",
+      "restored_validation_exit_code": 0
+    },
+    {
+      "check": "legacy-Day34-source-conflict",
+      "project": "mar",
+      "outcome": "blocked",
+      "evidence": "../t09/day34-blocked.md",
+      "executed_during": "T09"
+    }
+  ],
+  "author_review_evidence": {
+    "mbi": "../t08/result.json",
+    "mar": "../t09/result.md"
+  },
+  "unverified": [
+    "Content Ready and publication approval",
+    "HTML/browser rendering and accessibility",
+    "New MBI model/CI/full order-read L3 execution",
+    "New MAR Go/fixture/replay execution and remote CI repair",
+    "Daily automation or scheduler status",
+    "Platforms other than the recorded T08/T09 Linux runs and this macOS deterministic rerun"
+  ]
+}

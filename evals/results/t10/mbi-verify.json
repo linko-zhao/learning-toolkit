@@ -1,0 +1,8 @@
+{
+  "diagnostics": [],
+  "installation": {
+    "release": "0.0.0-test.8",
+    "commit": "c6f11eb811868aed766efd1c9a1529b406c965f9",
+    "package_sha256": "fabd257a63169838599b587f528ef49ee7bf8e5d1b33d6407a15175459627dd4"
+  }
+}

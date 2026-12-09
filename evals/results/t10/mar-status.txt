@@ -1,0 +1,7 @@
+?? .agents/
+?? .learning-toolkit/
+?? learning-toolkit.lock.json
+?? learning.yaml
+?? t09-content/
+?? t09-extensions/
+?? t09-progress/

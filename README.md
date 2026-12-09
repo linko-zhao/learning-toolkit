@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R3 / T01–T07 已交付 Source/Profile、校验、固定安装、author/review 与评估基线；T08、T09 已交付 Infrastructure 02A 和 Agent Runtime L01 隔离 Markdown 样板。T10 与 Renderer 尚未完成，其他开发 Issues 仍需独立授权。**
+**当前阶段：R3 已完成 / T01–T10 已交付 Source/Profile、校验、固定安装、author/review、评估基线、双项目真实隔离 Markdown 样板及专项技术验收。Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -41,6 +41,14 @@ node --test tests/t08.test.js
 
 ```sh
 node --test tests/t09.test.js
+```
+
+## R3 / T10 Markdown-only 专项验收
+
+[专项报告](evals/results/t10/report.md)与[结构化证据](evals/results/t10/acceptance.json)记录双项目固定安装、实际 author/独立 review、断网校验、负例和正式状态对照。T08/T09 的最终独立教学审查均通过；本次 macOS 复跑 install/verify/validate 均退出 0、零诊断，缺失资源与发布冲突均准确阻塞。R3 技术门禁通过不等于 Content Ready、HTML/浏览器、课程工程实验、发布或每日自动化通过。
+
+```sh
+node --test tests/t08.test.js tests/t09.test.js tests/t10.test.js
 ```
 
 ## 只读校验 CLI

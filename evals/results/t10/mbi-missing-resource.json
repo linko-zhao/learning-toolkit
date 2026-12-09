@@ -1,0 +1,20 @@
+{
+  "diagnostics": [
+    {
+      "code": "RESOURCE_MISSING",
+      "severity": "error",
+      "file": "content/02A/content.md",
+      "line": 323,
+      "column": 23,
+      "message": "Local Markdown target does not exist: ../../samples/v2/week-02/02a-source/model.js",
+      "hint": "Correct the reported input and validate again."
+    },
+    {
+      "code": "RESOURCE_MISSING",
+      "severity": "error",
+      "file": "content/02A/lesson-source.json",
+      "message": "Resource l1-model-02a is unavailable or escapes its allowed root: samples/v2/week-02/02a-source/model.js",
+      "hint": "Correct the reported input and validate again."
+    }
+  ]
+}

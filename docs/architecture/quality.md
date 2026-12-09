@@ -1,6 +1,6 @@
 # 质量与评估契约
 
-状态：T05 lesson-author 与 T06 lesson-review 已实现；T07运行隔离 fixture 基线，T08/T09分别生成真实02A/L01隔离Markdown样板并通过独立review，未正式化课程。T10专项门禁仍未完成。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
+状态：T05 lesson-author 与 T06 lesson-review 已实现；T07运行隔离 fixture 基线，T08/T09分别生成真实02A/L01隔离Markdown样板并通过独立review，未正式化课程。T10双项目Markdown-only专项技术门禁已通过，未批准Content Ready或发布。项目事实见 [Infrastructure](../research/infrastructure-audit.md)、[Runtime](../research/runtime-audit.md)。
 
 ## 三类判断分开
 
@@ -66,6 +66,8 @@ R2的T07已交付`evals/tasks.json`、双项目10项固定任务、人工标注�
 R3的T08已于2026-12-09在Linux x64 / Node.js v26.8.1完成真实MBI 02A隔离样板。固定课程`bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43`、Toolkit`c6f11eb811868aed766efd1c9a1529b406c965f98cf2bfa22fcabf5844aa6fa7`和`0.0.0-test.8`包；安装/verify零诊断。实际author生成完整七段A课、42项来源、原144组合模型只读引用及候选内独立讲义，validate退出0且无诊断。七轮独立review依次暴露图/复位/版本、单变量对照、讲义证据边界和精确源码定位问题；前两轮联网超出clone-only范围，原pass仅保留为历史，不用于硬门禁。最终由全新上下文严格离线复审pass，报告字节及四项候选/资源摘要匹配。七段/模型/证据映射、完整候选、全部报告和偏差记录保存在`evals/results/t08/`，精确Profile与复现步骤锁在`evals/t08-task.json`。原正式index摘要`f83efa3f…`及01A/01B/01C/02A共4/96不变，lessons/samples/labs和原研究讲义无改动、无HTML生成。模型/CI探针/完整订单读链路上游测试和浏览器未执行；完整L3仍待复现，Content Ready与发布未批准。复现边界见[评估说明](../../evals/README.md)。
 
 R3的T09以MAR当前main与固定R0 Gate A为输入，在不改正式STATUS/manifest的独立Draft进度视图中实际安装、调用author与独立review。原L01结构及附件七段源码与固定对象核对通过；初始浅克隆失败、显式获取历史、L02仅候选、Day34误引用停止、执行与未验证事项见 [T09运行证据](../../evals/results/t09/result.md)。该记录不代表新Go实测、浏览器验收、阶段Gate B、Content Ready或发布。原远端verify未修复。
+
+R3的T10已于2026-12-09完成双项目专项技术验收。T08/T09实际author与作者外全新上下文review最终均pass；同日在macOS arm64 / Node.js v24.13.0从固定提交重建`0.0.0-test.8/.9`包、恢复最终候选并复跑install/verify/validate，全部退出0且零诊断，安装锁与任务锁一致。断网执行由Node preload阻断TCP/HTTP(S)；MBI缺资源和正式02A发布冲突分别退出1并报告`RESOURCE_MISSING`、`PUBLISHED_CONTENT_NOT_READY`，恢复后校验通过。MBI正式4/96与index摘要不变，MAR正式L01/STATUS/manifest/工作流不变，未生成HTML或恢复自动化。证据见[专项报告](../../evals/results/t10/report.md)；Content Ready、浏览器、新工程实验、远端CI修复和发布仍未验证。
 
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 
