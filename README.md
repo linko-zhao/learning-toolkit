@@ -2,7 +2,7 @@
 
 跨课程项目的AI内容生产Skills与确定性工具链。Markdown及结构化资源是长期课程源；HTML是后续构建产物，内容生产不等待UI设计系统。
 
-**当前阶段：R2 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI、T04 固定安装器、T05 lesson-author、T06 lesson-review 已交付。Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
+**当前阶段：R2 / T01 Source v1、T02 Profile/进度 Adapter、T03 只读校验 CLI、T04 固定安装器、T05 lesson-author、T06 lesson-review、T07 双项目评估基线已交付。Renderer 尚未实现，其他开发 Issues 仍需独立授权。**
 
 ## 当前可运行检查
 
@@ -13,7 +13,19 @@ npm ci --ignore-scripts
 npm test
 ```
 
-测试覆盖 T01/T02/T03 契约与 fixtures、T04 安装/恢复、T05/T06 Skill 完整分发，不联网、不执行课程代码，也不替代课程教学验收。T06 独立 Agent 植错与摘要复审冒烟记录见[质量契约](docs/architecture/quality.md)。
+测试覆盖 T01/T02/T03 契约与 fixtures、T04 安装/恢复、T05/T06 Skill 完整分发及 T07 评估记录契约，不联网、不执行课程代码，也不替代课程教学验收。T06 独立 Agent 植错与摘要复审冒烟记录见[质量契约](docs/architecture/quality.md)。
+
+## 双项目 Skill 评估基线
+
+`evals/tasks.json` 固定 8 个正常、阻塞、注入和植错审查任务；两轮实际结果、原始独立审查报告及语义漂移均已保存。复跑准备与人工标注分工见 [评估说明](evals/README.md)：
+
+```sh
+node evals/prepare.mjs /tmp/learning-toolkit-t07 run-1
+node evals/prepare.mjs /tmp/learning-toolkit-t07-rerun run-2
+node --test tests/evals.test.js
+```
+
+准备器只使用隔离输出根，经固定 `0.0.0-test.7` 包和公共安装器生成输入；测试不代替真实 Agent 执行。基线不代表正式课程、Content Ready 或发布通过。
 
 ## 只读校验 CLI
 

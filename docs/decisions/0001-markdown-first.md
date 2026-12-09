@@ -1,6 +1,6 @@
 # ADR 0001：Markdown-first、项目事实引用与独立发布状态
 
-状态：Accepted；R1 / T01–T03已交付，R2 / T04已交付固定安装器与验证包契约，T05已交付lesson-author，T06已交付lesson-review。Renderer与其他阶段仍未实现。
+状态：Accepted；R1 / T01–T03已交付，R2 / T04–T07已交付固定安装器、author/review与双项目评估基线。Renderer与其他阶段仍未实现。
 
 ## 问题
 

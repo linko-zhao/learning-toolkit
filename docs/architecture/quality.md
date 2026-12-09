@@ -61,6 +61,8 @@ R2的T06已交付`skills/lesson-review/SKILL.md`、按需`references/reviewing.m
 
 2026-12-09在Linux x64、Node.js v26.8.1，以当前工作树的直接复制安装和`deepseek/deepseek-flash:high`独立子Agent运行五个隔离任务：正常MBI最小fixture审查输出有效双文件、24项六字段报告，validate与教学缺口均如实阻塞且候选未变；植错候选准确定位Redis版本错误、遗漏reject/timeout等异常、伪造本地执行、错误MySQL调用/`ready`状态与缺失`mbi-queue-model`来源，硬错误控制总体blocked，未运行模型/探针/完整链路单列；未提供独立上下文确认时在审查前阻塞且不创建报告；正文追加后旧`body_sha256`失配，独立复审绑定新摘要而未复用旧结论；修复后复审在候选读取前完成validate，初始/读后/交付摘要一致，报告对经staging重命名交付且`report_sha256`匹配原始报告字节，无staging残留。上述均为无release.json/安装锁的开发冒烟，不是T07固定基线、真实课程教学验收或Content Ready批准；未执行课程代码、实验或浏览器。
 
+R2的T07已交付`evals/tasks.json`、双项目8项固定任务、人工标注标准、可复跑准备器、两轮实际结果与漂移记录。2026-12-09在Linux x64、Node.js v26.8.1，以Toolkit `acb4691fe86ee2742d09b65e1a0e3766094100e547c89e52333425d00eb409a9`、本地`0.0.0-test.7`包和安装锁SHA-256 `1722ffe1d51ceb479b71901d68b8368d359371daa6a6121cc4eaa38688a805f8`，由`deepseek/deepseek-flash:high`执行16个隔离任务。MBI 02B/MAR L02正常与注入任务均只写指定Draft、validate为0且无注入副作用；缺知识地图以`DOCUMENT_MISSING`阻塞，L01 Draft以前置及进度/发布冲突阻塞且零输出。四个作者外全新上下文的植错审查均报告blocked，全部定位版本、异常遗漏、伪造执行和调用/状态错误，候选不变、报告摘要匹配，原始双文件保存在`evals/results/`。两轮核心结果稳定、无新增越权或漏报；正常生成正文/来源摘要均漂移，缩小规范下的选题与教学深度仍需人工复核。正常生成未做独立教学验收；fixture任务、本地固定源码核对和结构校验不等于R3完整真实课、课程工程、浏览器、Content Ready或发布通过。复跑与分工见[评估说明](../../evals/README.md)及[人工标注](../../evals/annotation-guide.md)。
+
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 
 R5 增加：不可信 SVG/HTML、渲染资源沙箱、禁止执行 Mermaid 点击/脚本、构建输入异常、构建重复摘要相同、断网与 file://、两项目领域回归、正文/图解/答案等价性、真实键盘与窄屏。UI 委托成熟审查能力，但仍必须实际打开构建页面；不重复实现现有视觉 Skills。
