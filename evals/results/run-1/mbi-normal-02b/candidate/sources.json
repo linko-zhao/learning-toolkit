@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "sre-handling-overload",
+      "title": "Google SRE Book: Handling Overload",
+      "url": "https://sre.google/sre-book/handling-overload/",
+      "retrieved_at": "2026-12-09",
+      "verification": "pending"
+    },
+    {
+      "id": "aws-timeouts-retries-jitter",
+      "title": "Amazon Builders' Library: Timeouts, retries, and backoff with jitter",
+      "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+      "retrieved_at": "2026-12-09",
+      "verification": "pending"
+    },
+    {
+      "id": "azure-queue-load-leveling",
+      "title": "Azure Architecture Center: Queue-Based Load Leveling pattern",
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling",
+      "retrieved_at": "2026-12-09",
+      "verification": "pending"
+    }
+  ]
+}

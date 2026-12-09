@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "mar-status",
+      "title": "mini-agent-runtime STATUS（固定快照）",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/STATUS.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "STATUS.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mar-learning-plan",
+      "title": "Learning System V2 Plan（固定快照）",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/refactoring/03-Learning-System-V2-Plan.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/refactoring/03-Learning-System-V2-Plan.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mar-runtime-plan",
+      "title": "Runtime Architecture V2 Plan（固定快照）",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/refactoring/02-Runtime-Architecture-V2-Plan.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/refactoring/02-Runtime-Architecture-V2-Plan.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mar-teaching-guide",
+      "title": "mini-agent-runtime Teaching Guide（固定快照）",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/TEACHING-GUIDE.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "TEACHING-GUIDE.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mar-knowledge-map",
+      "title": "mini-agent-runtime knowledge map（固定快照）",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/knowledge-map.json",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/knowledge-map.json",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mar-r0-tests",
+      "title": "R0 integration tests（Gate A 基线）",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/integration/runtime_test.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "integration/runtime_test.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "pending"
+    }
+  ]
+}

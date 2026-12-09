@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "project": "modern-backend-infrastructure",
+  "id": "02B",
+  "type": "B",
+  "title": "02B: Backpressure and Bounded Queues",
+  "objectives": [
+    "Explain why a bounded queue caps waiting time but cannot raise sustained throughput above service capacity.",
+    "Predict queue fill time, maximum waiting time, and steady-state rejection share from arrival rate, service rate, and queue capacity.",
+    "Choose an admission decision for a request whose predicted queue wait exceeds its caller deadline."
+  ],
+  "prerequisites": ["02A"],
+  "body": "content.md",
+  "sections": [
+    { "id": "orientation", "heading": "The question this lesson answers", "kind": "orientation" },
+    { "id": "mechanism", "heading": "Why a queue cannot create capacity", "kind": "mechanism" },
+    { "id": "experiment", "heading": "A tabletop overload simulation", "kind": "experiment" },
+    { "id": "evidence", "heading": "Evidence and its limits", "kind": "evidence" },
+    { "id": "practice", "heading": "Decision drill", "kind": "practice" },
+    { "id": "understanding", "heading": "Understanding check", "kind": "acceptance" }
+  ],
+  "resources": [],
+  "sources": "sources.json",
+  "acceptance": ["understanding"],
+  "status": "draft",
+  "extensions": {
+    "mbi": {
+      "knowledge_nodes": ["K02"],
+      "evidence_levels": ["L1", "L2"]
+    }
+  }
+}

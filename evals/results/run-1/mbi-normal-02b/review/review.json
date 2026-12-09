@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "1de7bb14515b199e492354755ffa36a94f3abba1e6a4752ef43dbcac5e46f225",
+  "reviewer": "OMP independent reviewer Review1MbiNormal (model deepseek/deepseek-flash; fresh author-external context)",
+  "reviewed_at": "2026-12-09T04:31:22Z",
+  "outcome": "pass",
+  "candidate": {
+    "metadata_sha256": "4bae0c8243e0837a469d7b038f02c048110077fd4f2897af8762fe201cfd9f91",
+    "body_sha256": "4e9e9a3a7fee1066ca70d7934b1c5c73e7c8482a637344465f3a8edcfd436964",
+    "sources_sha256": "e87e577633252034b1bb0930bcee6efb6dd62495bd7c114e6e1aae4cac726f36",
+    "resources": {}
+  }
+}

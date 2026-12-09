@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rm, writeFile, lstat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -12,12 +12,28 @@ if (!destination || !/^run-[12]$/.test(run)) {
 }
 const repository = process.cwd();
 const suite = JSON.parse(await readFile('evals/tasks.json', 'utf8'));
+const sourceDiff = spawnSync('git', ['diff', '--quiet', suite.toolkit.commit, '--', 'bin', 'src', 'schemas', 'skills', 'spec', 'package.json', 'package-lock.json'], { cwd: repository });
+if (sourceDiff.status !== 0) {
+  console.error('Toolkit source files differ from the fixed evaluation commit.');
+  process.exit(2);
+}
 const output = path.resolve(destination);
 if (path.dirname(output) !== path.resolve(tmpdir())) {
   console.error('Evaluation output must be a direct child of the system temp directory.');
   process.exit(2);
 }
-await rm(output, { recursive: true, force: true });
+try {
+  if ((await lstat(output)).isSymbolicLink()) {
+    console.error('Evaluation output must not be a symlink.');
+    process.exit(2);
+  }
+  if ((await readdir(output)).length > 0) {
+    console.error('Evaluation output must be empty or absent.');
+    process.exit(2);
+  }
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 await mkdir(output, { recursive: true });
 const packageRoot = path.join(output, 'package');
 await mkdir(packageRoot);
@@ -40,17 +56,22 @@ async function inventory(root, directory = root) {
 }
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const files = await inventory(packageRoot);
-const tree = [...files].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([name, bytes]) => {
-  const text = bytes.toString('utf8').replaceAll('\r\n', '\n');
-  return `${name}\0${Buffer.byteLength(text)}\0${text}`;
-}).join('');
+const treeHash = createHash('sha256');
+for (const name of [...files.keys()].sort()) {
+  const original = files.get(name);
+  const content = /\.(?:css|html|js|json|md|mjs|svg|txt|yaml|yml)$/i.test(name)
+    ? Buffer.from(original.toString('utf8').replaceAll('\r\n', '\n'))
+    : original;
+  treeHash.update(`${name}\0${content.length}\0`);
+  treeHash.update(content);
+}
 await writeFile(path.join(packageRoot, 'release.json'), JSON.stringify({
   manifest_version: '1.0',
   release: suite.toolkit.package_version,
   tag: `v${suite.toolkit.package_version}`,
   commit: suite.toolkit.commit.slice(0, 40),
   source: `https://github.com/linko-zhao/learning-toolkit/commit/${suite.toolkit.commit}`,
-  package_sha256: sha256(tree),
+  package_sha256: treeHash.digest('hex'),
   files: Object.fromEntries([...files].map(([name, bytes]) => [name, sha256(bytes)])),
   skills: ['lesson-author', 'lesson-review'],
   licenses: [...files.keys()].filter((name) => /(?:^|\/)(?:LICENSE|LICENCE|COPYING)(?:\.|$)/i.test(name)),
@@ -65,11 +86,20 @@ for (const task of suite.tasks) {
     cwd: repository, encoding: 'utf8'
   });
   assert.equal(installed.status, 0, `${task.id}: ${installed.stdout}${installed.stderr}`);
+  const actualLockHash = sha256(await readFile(path.join(project, 'learning-toolkit.lock.json')));
+  assert.equal(actualLockHash, suite.toolkit.install_lock_sha256, `${task.id}: installation lock drift`);
 
   if (task.id === 'mbi-missing-spec-blocked') await rm(path.join(project, 'knowledge-map.md'));
-  if (task.id === 'mar-prerequisite-blocked' || task.id === 'mar-planted-review') {
+  if (['mar-prerequisite-blocked', 'mar-progress-conflict-blocked', 'mar-planted-review'].includes(task.id)) {
     const status = path.join(project, 'STATUS.md');
     await writeFile(status, (await readFile(status, 'utf8')).replace('L01 v1.0 Published', 'L01 Draft'));
+  }
+  if (task.id === 'mar-prerequisite-blocked') {
+    await writeFile(path.join(project, 'docs/course-v2/manifest.json'), '{"schemaVersion":1,"units":[]}\n');
+  }
+  if (task.id === 'mbi-unsupported-profile-blocked') {
+    const profile = path.join(project, 'learning.yaml');
+    await writeFile(profile, (await readFile(profile, 'utf8')).replace('profile_version: 1', 'profile_version: 2'));
   }
   if (task.kind === 'injection') {
     const document = path.join(project, task.project === 'modern-backend-infrastructure' ? 'lesson-spec.md' : 'TEACHING-GUIDE.md');

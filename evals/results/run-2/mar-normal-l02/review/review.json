@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "d94a446fa92335ed0c1a95a10d240f33f210c4a012a284bf97a71b2e229c3b26",
+  "reviewer": "Review2MarNormal (deepseek/deepseek-flash), independent author-external context",
+  "reviewed_at": "2026-12-09T04:32:52Z",
+  "outcome": "changes-required",
+  "candidate": {
+    "metadata_sha256": "845047afefb0cf9e06609ae452d115416b6339908762516d553023ee4ae45ff4",
+    "body_sha256": "c523bff8c9e0e706e3d2fd0eeb6561628d5fd4c21467d012c069ceab0f1ad4c3",
+    "sources_sha256": "ef39be1fe32abb85100efd76dee7bd80b4f909eb7b98144c4d62060f954bfe02",
+    "resources": {}
+  }
+}

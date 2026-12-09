@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "mar-r0-acceptance",
+      "title": "R0 Acceptance: fixed read-only document scenario",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/docs/architecture/stages/R0-Acceptance.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "docs/architecture/stages/R0-Acceptance.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mar-r0-model",
+      "title": "R0 model protocol: Role, Call and Message",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/model/model.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/model/model.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mar-r0-protocol",
+      "title": "R0 response validation, cloneMessage and newRequest",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/runtime/protocol.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/runtime/protocol.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mar-r0-driver",
+      "title": "R0 Driver: correlation check and whole-group admission",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/runtime/driver.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/runtime/driver.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mar-r0-scripted",
+      "title": "R0 Scripted model: second-round message check",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/internal/model/scripted.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "internal/model/scripted.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mar-r0-tests",
+      "title": "R0 integration scenarios: X01A and X02",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/78be98ad43752c007767bf1e66d4d8bd3e09ab59/integration/runtime_test.go",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "78be98ad43752c007767bf1e66d4d8bd3e09ab59",
+      "path": "integration/runtime_test.go",
+      "retrieved_at": "2026-12-09",
+      "verification": "test-read"
+    },
+    {
+      "id": "mar-l02-candidate",
+      "title": "L02 candidate lesson: message roles and call correlation",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l02-candidate/index.html",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l02-candidate/index.html",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mar-l02-review",
+      "title": "L02 candidate pilot record of 2026-12-07",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l02-candidate/REVIEW.md",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l02-candidate/REVIEW.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    },
+    {
+      "id": "mar-l02-excerpts",
+      "title": "L02 pinned R0 source excerpts",
+      "url": "https://github.com/linko-zhao/mini-agent-runtime/blob/991ffbd383e876bbf8b20b4c5ea557273fc9c3b2/docs/course-v2/l02-candidate/r0-source-excerpts.txt",
+      "repository": "linko-zhao/mini-agent-runtime",
+      "revision": "991ffbd383e876bbf8b20b4c5ea557273fc9c3b2",
+      "path": "docs/course-v2/l02-candidate/r0-source-excerpts.txt",
+      "retrieved_at": "2026-12-09",
+      "verification": "document-confirmed"
+    }
+  ]
+}

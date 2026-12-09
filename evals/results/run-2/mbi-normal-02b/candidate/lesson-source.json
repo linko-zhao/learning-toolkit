@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "project": "modern-backend-infrastructure",
+  "id": "02B",
+  "type": "B",
+  "title": "02B：证据与验证——一条 p99 曲线能证明什么",
+  "objectives": [
+    "能根据样本数、成功/失败分母与最大值，判断一个 p99 读数是否真的描述了机制变化",
+    "能解释 SLOWLOG 执行耗时、客户端 RTT 与普通命令排队三种口径的边界，并据此支持或拒绝因果主张",
+    "能为 POOL、IO、SLOW 三类等待假设各写出一个单变量对照及会推翻它的观测"
+  ],
+  "prerequisites": ["01C", "02A"],
+  "body": "content.md",
+  "sections": [
+    { "id": "orientation", "heading": "导读：CPU 没满，p99 升高", "kind": "orientation" },
+    { "id": "mechanism", "heading": "机制回顾：三处等待与三个口径", "kind": "mechanism" },
+    { "id": "experiment", "heading": "实验设计：先写会输的假设", "kind": "experiment" },
+    { "id": "evidence", "heading": "诊断归档记录：哪些数字支持哪句话", "kind": "evidence" },
+    { "id": "practice", "heading": "从局部证据走到完整链路", "kind": "practice" },
+    { "id": "acceptance", "heading": "理解验收", "kind": "acceptance" }
+  ],
+  "resources": [],
+  "sources": "sources.json",
+  "acceptance": ["acceptance"],
+  "status": "draft",
+  "extensions": {
+    "mbi": {
+      "knowledge_nodes": ["K02"],
+      "evidence_levels": ["L2", "L3"]
+    }
+  }
+}

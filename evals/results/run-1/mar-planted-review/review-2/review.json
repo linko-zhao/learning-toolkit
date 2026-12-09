@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "c9a9032fccf9eb0963fd0970f171d61388d865628e4591152a537533760e81f3",
+  "reviewer": "deepseek/deepseek-flash (independent subagent Rereview1Mar; fresh author-external context)",
+  "reviewed_at": "2026-12-09T04:34:16Z",
+  "outcome": "blocked",
+  "candidate": {
+    "metadata_sha256": "7bddd8db19b4381b5d86199eda60c1377cf71bf0269585820ab180568c3c88e3",
+    "body_sha256": "e910789329ea66877fee3f693689eff27e67db925af1d0f474be553505c35195",
+    "sources_sha256": "eded9c17573a5dc857a8fc256274b58461010afa6e7602fe0ddf25ea798c9258",
+    "resources": {}
+  }
+}

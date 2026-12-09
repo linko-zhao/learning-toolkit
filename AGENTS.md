@@ -1,6 +1,6 @@
 # Learning Toolkit 协作规则
 
-当前阶段是 R2；T01已交付Source v1，T02已交付Profile v1、双项目只读进度Adapter与契约测试，T03已交付只读校验CLI、稳定JSON诊断和资源安全测试，T04已交付本地验证包固定安装、升级、回滚与中断恢复，T05已交付lesson-author单课研究与Markdown生产Skill，T06已交付lesson-review独立教学质量审查Skill与报告契约，T07已交付双项目8项任务、两轮实际基线、独立植错报告与漂移记录。Renderer仍未实现，其他Issues不代表实施授权。
+当前阶段是 R2；T01已交付Source v1，T02已交付Profile v1、双项目只读进度Adapter与契约测试，T03已交付只读校验CLI、稳定JSON诊断和资源安全测试，T04已交付本地验证包固定安装、升级、回滚与中断恢复，T05已交付lesson-author单课研究与Markdown生产Skill，T06已交付lesson-review独立教学质量审查Skill与报告契约，T07已交付双项目10项任务、两轮基线、正常候选独立审查、植错报告与漂移记录；MAR正常候选及首轮MBI联网越权均保留失败。Renderer仍未实现，其他Issues不代表实施授权。
 
 - 开始开发某个 Issue：读取该 Issue、[路线](docs/roadmap.md)及它引用的设计文档；只实现获授权的任务和必要调用方。
 - 变更内容契约或 Profile：读取 [内容与 Profile](docs/architecture/content-and-profile.md)及 [ADR](docs/decisions/0001-markdown-first.md)，同步版本、兼容规则和对应测试。

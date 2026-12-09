@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "mbi-02a-run-record",
+      "title": "02A 隔离 Redis 慢命令探针实际运行记录与证据边界",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/run-record.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/run-record.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-02a-probe-summary",
+      "title": "02A CI 探针运行 47611386275 的六窗口分位与最大值摘要",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/runs/47611386275/summary.json",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/runs/47611386275/summary.json",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-02a-experiment-plan",
+      "title": "02A 完整订单读链路实验方案与未验证项",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/evidence/experiment-plan.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/evidence/experiment-plan.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    },
+    {
+      "id": "mbi-02a-source-evidence",
+      "title": "02A 固定版本源码锚点、I/O 线程交接与 SLOWLOG 计时边界",
+      "url": "https://github.com/linko-zhao/modern-backend-infrastructure/blob/bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43/docs/v2/02a/source-evidence.md",
+      "repository": "linko-zhao/modern-backend-infrastructure",
+      "revision": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+      "path": "docs/v2/02a/source-evidence.md",
+      "retrieved_at": "2026-12-09",
+      "verification": "source-confirmed"
+    }
+  ]
+}

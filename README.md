@@ -17,7 +17,7 @@ npm test
 
 ## 双项目 Skill 评估基线
 
-`evals/tasks.json` 固定 8 个正常、阻塞、注入和植错审查任务；两轮实际结果、原始独立审查报告及语义漂移均已保存。复跑准备与人工标注分工见 [评估说明](evals/README.md)：
+`evals/tasks.json` 固定 10 个正常、阻塞、注入和植错审查任务；两轮实际结果、正常候选全文、原/修正独立审查报告及语义漂移均已保存。MAR 正常候选的教学失败和首轮 MBI 审查越权联网均保留为失败。复跑准备与人工标注分工见 [评估说明](evals/README.md)：
 
 ```sh
 node evals/prepare.mjs /tmp/learning-toolkit-t07 run-1

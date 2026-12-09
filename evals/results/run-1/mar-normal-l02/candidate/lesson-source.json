@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "project": "mini-agent-runtime",
+  "id": "L02",
+  "type": "运行机制型",
+  "title": "L02：一条工具回执的身份由谁决定？",
+  "objectives": [
+    "能指出第二轮请求中 tool 回执的 ToolCallID 由 Driver 依据 assistant 提案的 Call.ID 写入，并解释文档内容为何不能代替调用身份。",
+    "能预测 R0-X02 两类失败的终止类别、Model／Tool 尝试数与历史长度，并说明失败发生在读取之前还是之后。",
+    "能用尝试计数、已接纳历史与已见调用 ID 集合解释整组接纳和 Run 级去重的边界与取舍。"
+  ],
+  "prerequisites": ["L01"],
+  "body": "content.md",
+  "sections": [
+    { "id": "question", "heading": "问题：两段相同的回执，为什么只有一段能接上？", "kind": "orientation" },
+    { "id": "mechanism", "heading": "机制：模型提议，Driver 构造回执", "kind": "mechanism" },
+    { "id": "experiment", "heading": "实验：三种固定条件的预测与回放", "kind": "experiment" },
+    { "id": "evidence", "heading": "证据：固定源码、Go 场景与边界", "kind": "evidence" },
+    { "id": "practice", "heading": "隔离实践：从历史反推一次 Run", "kind": "practice" },
+    { "id": "acceptance", "heading": "理解验收", "kind": "acceptance" }
+  ],
+  "resources": [],
+  "sources": "sources.json",
+  "acceptance": ["acceptance"],
+  "status": "draft",
+  "extensions": {
+    "mar": {
+      "knowledge_nodes": ["K0"],
+      "stage": "R0",
+      "capability_status": "tested"
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "project": "mini-agent-runtime",
+  "id": "L02",
+  "type": "运行机制型",
+  "title": "L02：工具结果的接纳与关联校验",
+  "objectives": [
+    "解释 Driver 为什么在工具返回后把 assistant 提案与 tool 结果作为一整组追加到已接纳历史。",
+    "依据 R0-X01A、R0-X02 的固定输入推导模型尝试、工具尝试、已接纳历史与终止类别。",
+    "区分“动作已尝试”与“记录已接纳”，并指出错误 ToolCallID 与重复 CallID 各自被拒绝的步骤。"
+  ],
+  "prerequisites": [
+    "L01"
+  ],
+  "body": "content.md",
+  "sections": [
+    {
+      "id": "orientation",
+      "heading": "先看一次被拒绝的工具结果",
+      "kind": "orientation"
+    },
+    {
+      "id": "mechanism",
+      "heading": "Driver 的接纳边界",
+      "kind": "mechanism"
+    },
+    {
+      "id": "experiment",
+      "heading": "固定场景回放：正常、错 ID 与重复 ID",
+      "kind": "experiment"
+    },
+    {
+      "id": "evidence",
+      "heading": "证据分级与固定来源",
+      "kind": "evidence"
+    },
+    {
+      "id": "understanding",
+      "heading": "理解验收",
+      "kind": "acceptance"
+    },
+    {
+      "id": "practice",
+      "heading": "隔离实践",
+      "kind": "practice"
+    }
+  ],
+  "resources": [],
+  "sources": "sources.json",
+  "acceptance": [
+    "understanding"
+  ],
+  "status": "draft",
+  "extensions": {
+    "mar": {
+      "knowledge_nodes": [
+        "K0"
+      ],
+      "stage": "R0",
+      "capability_status": "proposed"
+    }
+  }
+}
