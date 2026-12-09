@@ -1,0 +1,11 @@
+{
+  "diagnostics": [
+    {
+      "code": "PUBLISHED_CONTENT_NOT_READY",
+      "severity": "error",
+      "file": "lessons/02A/status",
+      "message": "Published lesson 02A has content status draft",
+      "hint": "Correct the reported input and validate again."
+    }
+  ]
+}

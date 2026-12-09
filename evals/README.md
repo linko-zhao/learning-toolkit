@@ -70,3 +70,7 @@ node --test tests/t08.test.js tests/t09.test.js tests/t10.test.js
 ```
 
 T10 通过只表示恢复单课 Markdown 生产的技术条件具备，不表示 Content Ready、课程工程、HTML/浏览器、发布或自动化通过。
+
+## R4 / T11 MBI 02A V2 历史迁移
+
+[隔离验收记录](results/t11/migration.md)保存固定原件摘要、真实 HTML 片段转换正负例、正式与隔离进度对照及语义差异。原工作台与复习卡下载无等价 Markdown 表达，未交付 T11 Draft，未以 T08 的历史审查替代本轮验收。

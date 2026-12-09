@@ -1,0 +1,22 @@
+{
+  "sha256": "9c8a4276273f0d1eb84676de22650aa1ba6db6e34cf3eb2d3810d7e9cd9d1b29",
+  "fragments": [],
+  "diagnostics": [
+    {
+      "code": "HTML_MIGRATION_BLOCKED",
+      "severity": "error",
+      "file": "play.html",
+      "line": 1,
+      "column": 1,
+      "message": "No safe format conversion for button; account for this region in the migration map."
+    },
+    {
+      "code": "HTML_MIGRATION_BLOCKED",
+      "severity": "error",
+      "file": "play.html",
+      "line": 1,
+      "column": 53,
+      "message": "No complete conversion coverage; inspect the original bytes."
+    }
+  ]
+}
