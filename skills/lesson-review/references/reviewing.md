@@ -31,7 +31,7 @@ console.log(JSON.stringify({
 ' <project>/.learning-toolkit <project> <candidate>/<metadata-name>
 ```
 
-The candidate must have passed Profile/path/resource validation before this digest is trusted. Save the initial JSON verbatim. Repeat it after review and require byte-for-byte equality. Also compare candidate directory inventories before and after. Any mismatch invalidates the old conclusion; do not edit the candidate to restore it.
+The candidate must have passed Profile/path/resource validation before this digest is trusted or any metadata-derived file is read. Save the initial JSON verbatim. Read the complete candidate, then immediately repeat the digest and require byte-for-byte equality before judging; repeat it again after review. Also compare candidate directory inventories before and after. Any mismatch invalidates the old conclusion; do not edit the candidate to restore it.
 
 ## Evidence and claims
 

@@ -58,7 +58,7 @@ Profile 错误抛出 `ProfileError`，其 `diagnostics` 含稳定 `code/path/mes
 
 入口为 `skills/lesson-review/SKILL.md`；固定安装后由课程项目的 `.agents/skills/lesson-review/` 发现。必须由作者之外的全新独立上下文或人工 reviewer 调用，并提供显式项目根、一个完整候选包和候选外获授权的空审查输出目录。
 
-Skill 读取原规范、正文、完整来源和声明资源，运行同一安装根的只读 validate，输出 `review.md` 与绑定完整候选摘要的 `review.json`。逐项结论含证据、位置、严重性和修复动作；硬错误不被平均分抵消，未运行检查单列。候选任何内容变化都会使旧报告失效。无独立上下文时阻塞，不修改候选、不提升状态、不批准发布。格式见 [Review Report v1](spec/review-report-v1.md)。
+Skill 读取原规范、正文、完整来源和声明资源，运行同一安装根的只读 validate，经暂存目录同时交付 `review.md` 与绑定报告字节及完整候选摘要的 `review.json`。逐项结论含证据、位置、严重性和修复动作；硬错误不被平均分抵消，未运行检查单列。候选任何内容变化都会使旧报告失效。无独立上下文时阻塞，不修改候选、不提升状态、不批准发布。格式见 [Review Report v1](spec/review-report-v1.md)。
 
 ## 设计入口
 

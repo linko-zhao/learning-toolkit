@@ -39,7 +39,7 @@ review.md            # 审查证据正文；内容答案仍只在课程正文
 | `sources` | 结构化来源清单路径 |
 | `acceptance` | 指向 `kind:"acceptance"` 的章节 ID；不另存答案 |
 | `status` | 仅 `planned / draft / reviewed / content-ready` |
-| `review` | 独立 `review.json` 路径；记录审查报告、审查者、UTC 时间、结论和候选摘要 |
+| `review` | 独立 `review.json` 路径；记录审查报告及其原始字节SHA-256、审查者、UTC 时间、结论和候选摘要 |
 | `extensions` | 项目命名空间及本地 Schema 约束的值 |
 
 `sections.kind` 只允许 `orientation / mechanism / experiment / evidence / practice / acceptance`。未知语义不得静默降级。
@@ -65,7 +65,7 @@ Schema 只检查结构和固定版本形状，不联网验证 URL，也不把“
 
 ### 3.3 审查、候选与发布分离
 
-`reviewed` 和 `content-ready` 必须有关联的独立 `review.json`，且其 `outcome:"pass"`。候选摘要包含：
+`reviewed` 和 `content-ready` 必须有关联的独立 `review.json`，且其 `outcome:"pass"`。`report_sha256` 必须匹配 `report` 指向报告的原始字节；报告替换会使校验失败。候选摘要包含：
 
 - `metadata_sha256`：元数据移除 `status` 与 `review` 后，按 RFC 8785 JSON Canonicalization Scheme 序列化的 UTF-8 字节摘要；其余内容字段全部参与；
 - `body_sha256`：正文原始字节；

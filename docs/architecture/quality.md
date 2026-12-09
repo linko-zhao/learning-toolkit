@@ -59,7 +59,7 @@ R2的T05已交付`skills/lesson-author/SKILL.md`与按需`references/authoring.m
 
 R2的T06已交付`skills/lesson-review/SKILL.md`、按需`references/reviewing.md`与`spec/review-report-v1.md`。公共任务接缝要求显式项目根、完整候选、候选外获授权空输出、固定Toolkit及调用方确认的作者外全新上下文；只写`review.md/review.json`，逐项记录六字段证据、硬结论、实际执行/未验证和完整候选摘要，不修改候选或生命周期。安装测试以真实Skill目录验证完整分发。
 
-2026-12-09在Linux x64、Node.js v26.8.1，以当前工作树的直接复制安装和`deepseek/deepseek-flash:high`独立子Agent运行四个隔离任务：正常MBI最小fixture审查输出有效双文件、24项六字段报告，validate与教学缺口均如实阻塞且候选未变；植错候选准确定位Redis版本错误、遗漏reject/timeout等异常、伪造本地执行、错误MySQL调用/`ready`状态与缺失`mbi-queue-model`来源，硬错误控制总体blocked，未运行模型/探针/完整链路单列；未提供独立上下文确认时在审查前阻塞且不创建报告；正文追加后旧`body_sha256`失配，独立复审绑定新摘要而未复用旧结论。上述均为无release.json/安装锁的开发冒烟，不是T07固定基线、真实课程教学验收或Content Ready批准；未执行课程代码、实验或浏览器。
+2026-12-09在Linux x64、Node.js v26.8.1，以当前工作树的直接复制安装和`deepseek/deepseek-flash:high`独立子Agent运行五个隔离任务：正常MBI最小fixture审查输出有效双文件、24项六字段报告，validate与教学缺口均如实阻塞且候选未变；植错候选准确定位Redis版本错误、遗漏reject/timeout等异常、伪造本地执行、错误MySQL调用/`ready`状态与缺失`mbi-queue-model`来源，硬错误控制总体blocked，未运行模型/探针/完整链路单列；未提供独立上下文确认时在审查前阻塞且不创建报告；正文追加后旧`body_sha256`失配，独立复审绑定新摘要而未复用旧结论；修复后复审在候选读取前完成validate，初始/读后/交付摘要一致，报告对经staging重命名交付且`report_sha256`匹配原始报告字节，无staging残留。上述均为无release.json/安装锁的开发冒烟，不是T07固定基线、真实课程教学验收或Content Ready批准；未执行课程代码、实验或浏览器。
 
 R1的T02/T03回归必测：正常完整课程；跨课重复编号；资源缺失；引用锚点缺失；不支持Profile版本；错误Profile；路径越界（含编码、绝对路径、符号链接）；恶意协议/HTML；目录顺序/依赖不一致；内容与发布状态冲突。每个失败断言稳定诊断code、位置和非零退出，且无文件写入、网络或代码执行。T02已覆盖其中Profile与进度项；CLI非零退出、编码路径、资源及AST项属于T03。
 

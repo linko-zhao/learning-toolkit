@@ -67,6 +67,7 @@ test('reviewed content requires a passing review bound to the complete candidate
   const review = {
     schema_version: '1.0',
     report: 'review.md',
+    report_sha256: '0'.repeat(64),
     reviewer: 'independent-reviewer',
     reviewed_at: '2026-12-08T12:00:00Z',
     outcome: 'pass',

@@ -4,13 +4,14 @@
   "title": "Learning Toolkit Independent Review v1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "report", "reviewer", "reviewed_at", "outcome", "candidate"],
+  "required": ["schema_version", "report", "report_sha256", "reviewer", "reviewed_at", "outcome", "candidate"],
   "properties": {
     "schema_version": { "const": "1.0" },
     "report": {
       "type": "string",
       "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.(?:/|$))[^\\u0000]+$"
     },
+    "report_sha256": { "$ref": "#/$defs/sha256" },
     "reviewer": { "type": "string", "minLength": 1 },
     "reviewed_at": {
       "type": "string",

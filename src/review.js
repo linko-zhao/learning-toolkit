@@ -28,8 +28,16 @@ export async function validateReview({ root, lesson, validate }) {
   if (!validate(review)) return [diagnostic('REVIEW_SCHEMA_INVALID', reference, 'Review record does not match Review v1.')];
   if (review.outcome !== 'pass') return [diagnostic('REVIEW_NOT_PASSED', reference, 'Reviewed content requires a passing independent review.')];
   const reportReference = path.relative(root, path.resolve(path.dirname(reviewPath), review.report));
-  if (!await realpathInside(root, reportReference).catch(() => null)) {
+  let reportBuffer;
+  try {
+    const reportPath = await realpathInside(root, reportReference);
+    if (!reportPath || (await stat(reportPath)).size > 1024 * 1024) throw new Error('invalid report');
+    reportBuffer = await readFile(reportPath);
+  } catch {
     return [diagnostic('REVIEW_REPORT_MISSING', reference, `Review report is unavailable: ${review.report}`)];
+  }
+  if (sha256(reportBuffer) !== review.report_sha256) {
+    return [diagnostic('REVIEW_REPORT_MISMATCH', reference, 'Review report digest does not match the recorded report bytes.')];
   }
   const { status, review: _review, ...contentMetadata } = metadata;
   const expected = {

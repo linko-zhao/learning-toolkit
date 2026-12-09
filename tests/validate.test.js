@@ -4,6 +4,8 @@ import { cp, mkdtemp, mkdir, readFile, readdir, rm, symlink, writeFile } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { candidateDigests } from './contract-helpers.js';
 import { pathToFileURL } from 'node:url';
 
 const cli = 'bin/learning-toolkit.mjs';
@@ -237,13 +239,35 @@ test('rejects a reviewed lesson whose candidate digests do not match', async (t)
   metadata.review = 'review.json';
   await writeFile(metadataPath, JSON.stringify(metadata));
   await writeFile(path.join(lesson, 'review.json'), JSON.stringify({
-    schema_version: '1.0', report: 'review.md', reviewer: 'independent', reviewed_at: '2026-12-08T12:00:00Z', outcome: 'pass',
+    schema_version: '1.0', report: 'review.md', report_sha256: createHash('sha256').update('# Independent review\n').digest('hex'), reviewer: 'independent', reviewed_at: '2026-12-08T12:00:00Z', outcome: 'pass',
     candidate: { metadata_sha256: '0'.repeat(64), body_sha256: '0'.repeat(64), sources_sha256: '0'.repeat(64), resources: {} }
   }));
   await writeFile(path.join(lesson, 'review.md'), '# Independent review\n');
   const result = runValidator(root, metadataPath);
   assert.equal(result.status, 1);
   assert.ok(result.json.diagnostics.some(({ code }) => code === 'REVIEW_CANDIDATE_MISMATCH'));
+});
+
+test('rejects a changed review report even when candidate digests match', async (t) => {
+  const { root, lesson } = await createProject(t);
+  const metadataPath = path.join(lesson, 'lesson-source.json');
+  const metadata = JSON.parse(await readFile(metadataPath, 'utf8'));
+  metadata.status = 'reviewed';
+  metadata.review = 'review.json';
+  await writeFile(metadataPath, JSON.stringify(metadata));
+  await writeFile(path.join(lesson, 'review.md'), '# Replacement report\n');
+  await writeFile(path.join(lesson, 'review.json'), JSON.stringify({
+    schema_version: '1.0', report: 'review.md', report_sha256: '0'.repeat(64), reviewer: 'independent', reviewed_at: '2026-12-08T12:00:00Z', outcome: 'pass',
+    candidate: candidateDigests({
+      metadata,
+      body: await readFile(path.join(lesson, 'content.md')),
+      sources: await readFile(path.join(lesson, 'sources.json')),
+      resources: {}
+    })
+  }));
+  const result = runValidator(root, metadataPath);
+  assert.equal(result.status, 1);
+  assert.ok(result.json.diagnostics.some(({ code }) => code === 'REVIEW_REPORT_MISMATCH'));
 });
 
 test('checks anchors in referenced Markdown files', async (t) => {
