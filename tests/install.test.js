@@ -33,7 +33,7 @@ async function writeRelease(root, release, licenses = ['licenses/offline-fixture
   }).join('');
   await writeFile(path.join(root, 'release.json'), JSON.stringify({
     manifest_version: '1.0', release, tag: `v${release}`,
-    commit: '0123456789abcdef0123456789abcdef01234567',
+    commit: release.startsWith('0.1.0-alpha.') ? 'ab'.repeat(32) : '0123456789abcdef0123456789abcdef01234567',
     source: 'https://example.com/learning-toolkit',
     package_sha256: sha256(treeInput), files: fileHashes,
     skills, licenses,
@@ -169,6 +169,14 @@ test('rejects missing, corrupt, incompatible and traversing packages without cha
       manifest.manifest_version = '2.0';
       await writeFile(file, JSON.stringify(manifest));
     }],
+    ['PACKAGE_VERSION_UNSUPPORTED', async (root) => writeRelease(root, '0.1.0')],
+    ['PACKAGE_VERSION_UNSUPPORTED', async (root) => {
+      const file = path.join(root, 'release.json');
+      await writeRelease(root, '0.1.0-alpha.1');
+      const manifest = JSON.parse(await readFile(file, 'utf8'));
+      manifest.tag = 'latest';
+      await writeFile(file, JSON.stringify(manifest));
+    }],
     ['PACKAGE_FILE_MISSING', async (root) => {
       const file = path.join(root, 'release.json');
       const manifest = JSON.parse(await readFile(file, 'utf8'));
@@ -251,9 +259,9 @@ test('preserves unmanaged skills and removes discoveries no longer in the packag
 
 test('repeated installs are stable, upgrades are paired, and an old package restores the complete installation', async (t) => {
   const first = await createPackage(t);
-  const second = await createPackage(t, '0.0.0-test.2');
+  const second = await createPackage(t, '0.1.0-alpha.1');
   await writeFile(path.join(second.root, 'skills', 'discovery-fixture', 'references', 'contract.md'), '# Upgraded reference\n');
-  await writeRelease(second.root, '0.0.0-test.2');
+  await writeRelease(second.root, '0.1.0-alpha.1');
   const project = path.join(first.parent, 'project');
   await mkdir(project);
   assert.equal(runInstall(first.root, project).status, 0);
@@ -270,11 +278,11 @@ test('repeated installs are stable, upgrades are paired, and an old package rest
   await writeFile(path.join(committed, 'committed'), '');
   await cp(first.root, path.join(committed, 'toolkit-old'), { recursive: true });
   const afterCleanupInterruption = runVerify(project);
-  assert.equal(afterCleanupInterruption.json.installation.release, '0.0.0-test.2');
+  assert.equal(afterCleanupInterruption.json.installation.release, '0.1.0-alpha.1');
   assert.equal(runInstall(first.root, project).status, 0);
   lock = JSON.parse(await readFile(path.join(project, 'learning-toolkit.lock.json'), 'utf8'));
   assert.equal(lock.release, '0.0.0-test.1');
-  assert.equal(lock.previous.release, '0.0.0-test.2');
+  assert.equal(lock.previous.release, '0.1.0-alpha.1');
   assert.equal(await readFile(path.join(project, '.agents', 'skills', 'discovery-fixture', 'references', 'contract.md'), 'utf8'), '# Complete reference\n');
   const offline = spawnSync(process.execPath, [path.join(project, '.learning-toolkit', 'bin', 'learning-toolkit.mjs')], {
     encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(path.resolve('tests/no-network.mjs')).href}` }
@@ -299,16 +307,19 @@ test('runs the real installed Toolkit CLI offline with its vendored dependencies
   const files = await filesUnder(root);
   const licenses = Object.keys(files).filter((name) => /(?:^|\/)(?:LICENSE|LICENCE|COPYING)(?:\.|$)/i.test(name));
   const skills = ['lesson-author', 'lesson-review', 'lesson-migrate'];
-  await writeRelease(root, '0.0.0-test.1', licenses, skills);
+  const release = '0.1.0-alpha.1';
+  await writeRelease(root, release, licenses, skills);
   const project = path.join(parent, 'project');
   await mkdir(project);
   await rename(path.join(root, 'node_modules', 'ajv'), path.join(parent, 'ajv'));
-  await writeRelease(root, '0.0.0-test.1', licenses, skills);
+  await writeRelease(root, release, licenses, skills);
   assert.equal(runInstall(root, project).status, 1);
   await rename(path.join(parent, 'ajv'), path.join(root, 'node_modules', 'ajv'));
-  await writeRelease(root, '0.0.0-test.1', licenses, skills);
+  await writeRelease(root, release, licenses, skills);
   const installed = runInstall(root, project);
   assert.equal(installed.status, 0, installed.stderr || JSON.stringify(installed.json));
+  assert.equal(installed.json.installation.release, release);
+  assert.equal(installed.json.installation.commit, 'ab'.repeat(32));
   assert.deepEqual(
     await readFile(path.join(project, '.agents', 'skills', 'lesson-author', 'references', 'authoring.md')),
     await readFile(path.join(root, 'skills', 'lesson-author', 'references', 'authoring.md'))

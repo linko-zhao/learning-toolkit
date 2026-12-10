@@ -64,14 +64,14 @@ node bin/learning-toolkit.mjs validate \
 
 校验不执行 Profile argv、Markdown/HTML、模型或实验，不联网、不写入输入树。元数据/来源各限 1 MiB，正文限 5 MiB，单资源限 20 MiB，一次最多 1000 课，AST 深度限 100。路径同时做词法与 realpath 检查；Windows drive/UNC、编码逃逸和符号链接逃逸会被拒绝。支持 Node.js 22+；路径实现使用 Node 跨平台 API，但当前实测平台与未验证项以[质量记录](docs/architecture/quality.md)为准。
 
-## 固定验证包安装
+## 固定 Markdown 离线包
 
 ```sh
-node bin/learning-toolkit.mjs install --package /path/to/validation-package --project /path/to/course-project --format json
-node bin/learning-toolkit.mjs verify --project /path/to/course-project --format json
+node /path/to/package/bin/learning-toolkit.mjs install --package /path/to/package --project /path/to/course-project --format json
+node /path/to/course-project/.learning-toolkit/bin/learning-toolkit.mjs verify --project /path/to/course-project --format json
 ```
 
-仅接受 `0.0.0-test.N` 本地完整目录，不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 完整复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。缺文件、摘要/版本错误、路径穿越、符号链接和本地手改均失败；重复安装不漂移。升级使用事务备份，中断由下一次命令恢复；安装旧验证包即完整回滚。格式、摘要算法和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。当前包含 lesson-author 与 lesson-review 源码，尚无正式 Release。
+接受本地 `0.1.0-alpha.N` 预发布包和旧 `0.0.0-test.N` 验证包。安装前核对可信的清单 SHA-256；安装不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。中断由下一次命令恢复，显式安装旧包可回滚。制作命令、兼容性和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。不跟随 `main`/`latest`，未发布正式 Release。
 
 ## Profile 与只读进度 API
 
@@ -125,4 +125,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前产品能力为上述 Node API、契约测试、只读课程校验与 HTML 片段转换、本地验证包安装/检查及三项 Skill 源码；尚无构建、发布或正式 Release。
+当前产品能力为上述 Node API、契约测试、只读课程校验与 HTML 片段转换、固定 Markdown 包制作/安装/检查及三项 Skill；尚无构建、发布或正式 Release。
