@@ -93,3 +93,7 @@ node --test tests/t11.test.js
 ## M1 / #18 Markdown 固定预发布包
 
 [验收记录](results/m1-package/report.md)固定 `0.1.0-alpha.1` 的源提交与各层 SHA-256，以及两版 Node 的双项目断网验证、升级失败恢复、回滚和 Codex Skill 发现证据。不表示课程已接入、发布或恢复自动化。
+
+## M1 / #19 单课 Markdown 闭环
+
+[验收记录](results/m1-workflow/report.md)固定 `0.1.0-alpha.2` 源提交与摘要，记录双项目快照、连续 Markdown 前置、有限修订、并发、注入与 reviewer OS 权限实测。Codex 验证 Skill 发现，不代表模型产课或真实教学验收。
