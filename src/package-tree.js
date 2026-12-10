@@ -42,11 +42,15 @@ export async function tree(root) {
   return files;
 }
 
-export function treeDigest(files) {
+export function treeDigest(files, legacy = false) {
   const hash = createHash('sha256');
   for (const name of [...files.keys()].sort()) {
     const original = files.get(name);
-    const content = TEXT_FILE.test(name) ? Buffer.from(original.toString('utf8').replaceAll('\r\n', '\n')) : original;
+    let content = original;
+    if (TEXT_FILE.test(name)) {
+      if (legacy) content = Buffer.from(original.toString('utf8').replaceAll('\r\n', '\n'));
+      else if (original.includes('\r\n')) content = Buffer.from(original.toString('latin1').replaceAll('\r\n', '\n'), 'latin1');
+    }
     hash.update(`${name}\0${content.length}\0`);
     hash.update(content);
   }
@@ -58,6 +62,15 @@ export function verifyPackageLayout(manifest, files) {
     if (!files.has(`skills/${skill}/SKILL.md`)) throw new Error('PACKAGE_FILE_MISSING');
   }
   const required = ['bin/learning-toolkit.mjs', 'src/cli.js', 'package.json', 'package-lock.json', 'schemas/lesson-source.schema.json', 'schemas/project-profile.schema.json'];
+  if (isAlphaRelease(manifest.release)) {
+    required.push(
+      ...['diagnostics', 'install', 'json', 'markdown', 'migrate-html', 'package-tree', 'paths', 'profile', 'progress', 'resources', 'review', 'validate'].map((name) => `src/${name}.js`),
+      'schemas/review.schema.json', 'schemas/sources.schema.json',
+      'spec/lesson-source-v1.md', 'spec/review-report-v1.md',
+      'skills/lesson-author/references/authoring.md', 'skills/lesson-review/references/reviewing.md'
+    );
+    if (!['lesson-author', 'lesson-review'].every((skill) => manifest.skills.includes(skill))) throw new Error('PACKAGE_FILE_MISSING');
+  }
   if (required.some((name) => !files.has(name)) || !Array.isArray(manifest.licenses) || !manifest.licenses.length || manifest.licenses.some((name) => !safeRelative(name) || !files.has(name))) {
     throw new Error('PACKAGE_FILE_MISSING');
   }

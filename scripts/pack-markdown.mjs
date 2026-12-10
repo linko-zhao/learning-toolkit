@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isAlphaRelease, isFullCommit, sha256, tree, treeDigest, verifyPackageLayout } from '../src/package-tree.js';
@@ -12,14 +13,22 @@ if (!isAlphaRelease(release) || !isFullCommit(commit) || !destination || extra.l
 
 const repository = fileURLToPath(new URL('..', import.meta.url));
 const output = path.resolve(destination);
-if (execFileSync('git', ['--no-replace-objects', 'rev-parse', '--verify', `${commit}^{commit}`], { cwd: repository, encoding: 'utf8' }).trim() !== commit) {
-  throw new Error('Use the full SHA of a commit, not a tag or abbreviated object ID.');
-}
-const source = execFileSync('git', ['--no-replace-objects', 'archive', '--format=tar', commit,
-  'bin', 'src', 'schemas', 'skills', 'spec', 'package.json', 'package-lock.json'], { cwd: repository });
+const git = (args, options) => execFileSync('git', ['--no-replace-objects', ...args], { cwd: repository, encoding: 'utf8', ...options }).trim();
+if (git(['cat-file', '-t', commit]) !== 'commit') throw new Error('Use the full object ID of a commit.');
+const objects = git(['rev-parse', '--path-format=absolute', '--git-path', 'objects']);
+const format = git(['rev-parse', '--show-object-format']);
 await mkdir(output);
+let scratch;
 try {
-  execFileSync('tar', ['-xf', '-'], { cwd: output, input: source });
+  scratch = await mkdtemp(path.join(tmpdir(), 'learning-toolkit-pack-'));
+  // A bare archive context keeps local info/attributes and replacement refs out of fixed inputs.
+  git(['init', '--bare', '-q', '--template=', `--object-format=${format}`, scratch]);
+  const archive = path.join(scratch, 'source.tar');
+  git(['--git-dir', scratch, '-c', 'core.attributesFile=/dev/null', 'archive', '--format=tar', `--output=${archive}`, commit,
+    'bin', 'src', 'schemas', 'skills', 'spec', 'package.json', 'package-lock.json'], {
+    env: { ...process.env, GIT_ALTERNATE_OBJECT_DIRECTORIES: objects, GIT_ATTR_NOSYSTEM: '1' }
+  });
+  execFileSync('tar', ['-xf', archive], { cwd: output });
   execFileSync('npm', ['ci', '--omit=dev', '--ignore-scripts', '--no-bin-links', '--no-audit', '--no-fund', '--dry-run=false'], { cwd: output, stdio: ['ignore', 2, 2] });
   await rm(path.join(output, 'node_modules', '.package-lock.json'), { force: true });
 
@@ -44,4 +53,6 @@ try {
 } catch (error) {
   await rm(output, { recursive: true, force: true });
   throw error;
+} finally {
+  if (scratch) await rm(scratch, { recursive: true, force: true });
 }

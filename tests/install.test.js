@@ -27,15 +27,20 @@ async function writeRelease(root, release, licenses = ['licenses/offline-fixture
   const files = await filesUnder(root);
   delete files['release.json'];
   const fileHashes = Object.fromEntries(Object.entries(files).map(([name, content]) => [name, sha256(content)]));
-  const treeInput = Object.keys(files).sort().map((name) => {
-    const content = files[name].toString('utf8').replaceAll('\r\n', '\n');
-    return `${name}\0${Buffer.byteLength(content)}\0${content}`;
-  }).join('');
+  const alpha = release.startsWith('0.1.0-alpha.');
+  const treeInput = Object.keys(files).sort().flatMap((name) => {
+    let content = files[name];
+    if (/\.(?:css|html|js|json|md|mjs|svg|txt|yaml|yml)$/i.test(name)) {
+      if (alpha) content = content.filter((byte, i) => byte !== 13 || content[i + 1] !== 10);
+      else content = Buffer.from(content.toString('utf8').replaceAll('\r\n', '\n'));
+    }
+    return [Buffer.from(`${name}\0${content.length}\0`), content];
+  });
   await writeFile(path.join(root, 'release.json'), JSON.stringify({
     manifest_version: '1.0', release, tag: `v${release}`,
     commit: release.startsWith('0.1.0-alpha.') ? 'ab'.repeat(32) : '0123456789abcdef0123456789abcdef01234567',
     source: 'https://example.com/learning-toolkit',
-    package_sha256: sha256(treeInput), files: fileHashes,
+    package_sha256: sha256(Buffer.concat(treeInput)), files: fileHashes,
     skills, licenses,
     compatibility: { node: '>=22', source: '1.0', profile: '1.0' }
   }, null, 2));
@@ -259,9 +264,9 @@ test('preserves unmanaged skills and removes discoveries no longer in the packag
 
 test('repeated installs are stable, upgrades are paired, and an old package restores the complete installation', async (t) => {
   const first = await createPackage(t);
-  const second = await createPackage(t, '0.1.0-alpha.1');
+  const second = await createPackage(t, '0.0.0-test.2');
   await writeFile(path.join(second.root, 'skills', 'discovery-fixture', 'references', 'contract.md'), '# Upgraded reference\n');
-  await writeRelease(second.root, '0.1.0-alpha.1');
+  await writeRelease(second.root, '0.0.0-test.2');
   const project = path.join(first.parent, 'project');
   await mkdir(project);
   assert.equal(runInstall(first.root, project).status, 0);
@@ -278,11 +283,11 @@ test('repeated installs are stable, upgrades are paired, and an old package rest
   await writeFile(path.join(committed, 'committed'), '');
   await cp(first.root, path.join(committed, 'toolkit-old'), { recursive: true });
   const afterCleanupInterruption = runVerify(project);
-  assert.equal(afterCleanupInterruption.json.installation.release, '0.1.0-alpha.1');
+  assert.equal(afterCleanupInterruption.json.installation.release, '0.0.0-test.2');
   assert.equal(runInstall(first.root, project).status, 0);
   lock = JSON.parse(await readFile(path.join(project, 'learning-toolkit.lock.json'), 'utf8'));
   assert.equal(lock.release, '0.0.0-test.1');
-  assert.equal(lock.previous.release, '0.1.0-alpha.1');
+  assert.equal(lock.previous.release, '0.0.0-test.2');
   assert.equal(await readFile(path.join(project, '.agents', 'skills', 'discovery-fixture', 'references', 'contract.md'), 'utf8'), '# Complete reference\n');
   const offline = spawnSync(process.execPath, [path.join(project, '.learning-toolkit', 'bin', 'learning-toolkit.mjs')], {
     encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --import=${pathToFileURL(path.resolve('tests/no-network.mjs')).href}` }
@@ -308,18 +313,25 @@ test('runs the real installed Toolkit CLI offline with its vendored dependencies
   const licenses = Object.keys(files).filter((name) => /(?:^|\/)(?:LICENSE|LICENCE|COPYING)(?:\.|$)/i.test(name));
   const skills = ['lesson-author', 'lesson-review', 'lesson-migrate'];
   const release = '0.1.0-alpha.1';
+  await writeFile(path.join(root, 'skills', 'lesson-author', 'references', 'fixed-bytes.txt'), Buffer.from([255, 13, 10, 128]));
   await writeRelease(root, release, licenses, skills);
   const project = path.join(parent, 'project');
   await mkdir(project);
   await rename(path.join(root, 'node_modules', 'ajv'), path.join(parent, 'ajv'));
   await writeRelease(root, release, licenses, skills);
-  assert.equal(runInstall(root, project).status, 1);
+  assert.equal(runInstall(root, project).json.diagnostics[0].code, 'PACKAGE_FILE_MISSING');
   await rename(path.join(parent, 'ajv'), path.join(root, 'node_modules', 'ajv'));
+  const required = 'src/package-tree.js';
+  await rename(path.join(root, required), path.join(parent, 'package-tree.js'));
+  await writeRelease(root, release, licenses, skills);
+  assert.equal(runInstall(root, project).json.diagnostics[0].code, 'PACKAGE_FILE_MISSING');
+  await rename(path.join(parent, 'package-tree.js'), path.join(root, required));
   await writeRelease(root, release, licenses, skills);
   const installed = runInstall(root, project);
   assert.equal(installed.status, 0, installed.stderr || JSON.stringify(installed.json));
   assert.equal(installed.json.installation.release, release);
   assert.equal(installed.json.installation.commit, 'ab'.repeat(32));
+  assert.deepEqual(await readFile(path.join(project, '.agents', 'skills', 'lesson-author', 'references', 'fixed-bytes.txt')), Buffer.from([255, 13, 10, 128]));
   assert.deepEqual(
     await readFile(path.join(project, '.agents', 'skills', 'lesson-author', 'references', 'authoring.md')),
     await readFile(path.join(root, 'skills', 'lesson-author', 'references', 'authoring.md'))

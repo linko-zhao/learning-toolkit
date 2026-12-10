@@ -68,7 +68,7 @@ node bin/learning-toolkit.mjs validate \
 
 ```sh
 node /path/to/package/bin/learning-toolkit.mjs install --package /path/to/package --project /path/to/course-project --format json
-node /path/to/course-project/.learning-toolkit/bin/learning-toolkit.mjs verify --project /path/to/course-project --format json
+node /path/to/package/bin/learning-toolkit.mjs verify --project /path/to/course-project --format json
 ```
 
 接受本地 `0.1.0-alpha.N` 预发布包和旧 `0.0.0-test.N` 验证包。安装前核对可信的清单 SHA-256；安装不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。中断由下一次命令恢复，显式安装旧包可回滚。制作命令、兼容性和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。不跟随 `main`/`latest`，未发布正式 Release。

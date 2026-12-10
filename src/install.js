@@ -32,7 +32,7 @@ async function readManifest(packageRoot) {
     if (sha256(files.get(name)) !== expected) throw new Error('PACKAGE_HASH_MISMATCH');
   }
   verifyPackageLayout(manifest, files);
-  if (treeDigest(files) !== manifest.package_sha256) throw new Error('PACKAGE_HASH_MISMATCH');
+  if (treeDigest(files, !isAlphaRelease(release)) !== manifest.package_sha256) throw new Error('PACKAGE_HASH_MISMATCH');
   return { manifest, files };
 }
 
@@ -225,7 +225,13 @@ async function installUnlocked({ packageRoot, project }) {
     const previous = current.lock && !sameRelease
       ? { release: current.lock.release, commit: current.lock.commit, package_sha256: current.lock.package_sha256, lock_sha256: sha256(current.raw) }
       : current.lock?.previous ?? null;
-    const skill_sha256 = Object.fromEntries(manifest.skills.map((skill) => [skill, treeDigest(new Map([...staged.files].filter(([name]) => name.startsWith(`skills/${skill}/`)).map(([name, content]) => [name.slice(`skills/${skill}/`.length), content])))]));
+    const legacyDigest = !isAlphaRelease(manifest.release);
+    const skill_sha256 = Object.fromEntries(manifest.skills.map((skill) => {
+      const prefix = `skills/${skill}/`;
+      const files = new Map();
+      for (const [name, content] of staged.files) if (name.startsWith(prefix)) files.set(name.slice(prefix.length), content);
+      return [skill, treeDigest(files, legacyDigest)];
+    }));
     const lock = { lock_version: '1.0', ...manifest, manifest_sha256: manifestSha256, skill_sha256, install_target: TOOLKIT, discovery_target: `${DISCOVERY}/skills`, previous };
     const lockStage = path.join(parent, 'lock');
     await writeFile(lockStage, `${JSON.stringify(lock, null, 2)}\n`);

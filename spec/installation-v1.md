@@ -35,14 +35,16 @@ node scripts/pack-markdown.mjs 0.1.0-alpha.1 <full-commit> /path/to/new-package-
 
 制作器从 Git 对象取源码，不读工作树或现有 `node_modules`，用 `npm ci` 安装生产依赖且禁止生命周期脚本。包包含部署所需的完整工具、Skill、规范及依赖原有许可证；不需要 Renderer、LDS 或课程 builder。向接收方独立提供可信的 `manifest_sha256`，安装前核对 `release.json` 原字节（例如 `shasum -a 256 release.json`）；清单中的树摘要不覆盖清单自身。可将完整目录打成归档，解包后安装；归档字节摘要与目录树摘要不是一回事。
 
-树摘要按路径排序，以 `path\0byte-length\0content` 顺序输入 SHA-256；文本扩展名 `.css/.html/.js/.json/.md/.mjs/.svg/.txt/.yaml/.yml` 先只做 CRLF→LF，其他字节不变。`files` 的逐文件摘要始终是原始字节 SHA-256。安装锁另记录 `manifest_sha256`、每个 Skill 的相对树摘要、安装目标、发现目标和上一锁摘要。摘要不验证 tag 实际指向、发布者身份或许可证合规；这些仍是人工供应链审查。
+树摘要按路径排序，以 `path\0byte-length\0content` 顺序输入 SHA-256；alpha 对文本扩展名 `.css/.html/.js/.json/.md/.mjs/.svg/.txt/.yaml/.yml` 逐字节将 CRLF 转为 LF，其他字节不变。旧 `test.N` 保留原 UTF-8 解码后规范化的算法。`files` 的逐文件摘要始终是原始字节 SHA-256。安装锁另记录 `manifest_sha256`、每个 Skill 的相对树摘要、安装目标、发现目标和上一锁摘要。摘要不验证 tag 实际指向、发布者身份或许可证合规；这些仍是人工供应链审查。
 
 ## 安装与恢复
 
 ```sh
 node /path/to/package/bin/learning-toolkit.mjs install --package /path/to/package --project /path/to/course --format json
-node /path/to/course/.learning-toolkit/bin/learning-toolkit.mjs verify --project /path/to/course --format json
+node /path/to/package/bin/learning-toolkit.mjs verify --project /path/to/course --format json
 ```
+
+保留完整可信的包作为恢复入口。切换中断时项目里的 `.learning-toolkit/` 可能暂不存在，此时必须从项目外的包运行 `verify` 或 `install`。
 
 安装到 `.learning-toolkit/`，把清单中的每个完整 Skill 复制到 `.agents/skills/<name>/`，生成 `learning-toolkit.lock.json`。已有无关 Skill 保留；未受管同名 Skill 阻塞安装；升级/回滚移除上一锁受管但新包不再交付的 Skill。重复安装同一摘要保持锁字节不变。
 
