@@ -73,6 +73,8 @@ node /path/to/package/bin/learning-toolkit.mjs verify --project /path/to/course-
 
 接受本地 `0.1.0-alpha.N` 预发布包和旧 `0.0.0-test.N` 验证包。安装前核对可信的清单 SHA-256；安装不联网、不运行安装脚本。完整包复制到 `.learning-toolkit/`，Skill 复制到 `.agents/skills/`，锁写入 `learning-toolkit.lock.json`。中断由下一次命令恢复，显式安装旧包可回滚。制作命令、兼容性和供应链边界见 [固定安装包与锁 v1](spec/installation-v1.md)。不跟随 `main`/`latest`，未发布正式 Release。
 
+[`0.1.0-alpha.1` 验收记录](evals/results/m1-package/report.md)固定源提交与 SHA-256，并记录双项目离线安装、升级失败恢复、回滚及 Codex 发现的实测范围。
+
 ## Profile 与只读进度 API
 
 ```js

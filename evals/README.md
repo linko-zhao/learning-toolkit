@@ -89,3 +89,7 @@ node .learning-toolkit/bin/learning-toolkit.mjs validate \
 ```sh
 node --test tests/t11.test.js
 ```
+
+## M1 / #18 Markdown 固定预发布包
+
+[验收记录](results/m1-package/report.md)固定 `0.1.0-alpha.1` 的源提交与各层 SHA-256，以及两版 Node 的双项目断网验证、升级失败恢复、回滚和 Codex Skill 发现证据。不表示课程已接入、发布或恢复自动化。
