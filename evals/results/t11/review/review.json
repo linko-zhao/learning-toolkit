@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "8f997b62bca432817c66610044a81f775edae8f14bf51d48a0d84b8c1b0eccb1",
+  "reviewer": "OpenAI Codex (omp worker T11ReviewFive; fresh author-independent context)",
+  "reviewed_at": "2026-12-10T04:05:44Z",
+  "outcome": "pass",
+  "candidate": {
+    "metadata_sha256": "f38a98ee3abfaa483e72d7625d19b34fb46793a32367693c01e1f941dc92ec27",
+    "body_sha256": "bd4a9d7fe751f4edbb170d5a97b187f792b77ab6ff7cb5564ea3040d5d383625",
+    "sources_sha256": "61355a81039526cd1daebbbacdaa937f52f47ef505f45a0cf85722327dd6c22a",
+    "resources": {
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705",
+      "interactive-02a": "94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423",
+      "interactive-dependencies-02a": "7ee6417914a17333c762a76a5e42571995e2cb64730024044f4ea72248c1091",
+      "interactive-sha256-02a": "8a2db17c1eeb12aa2e8cae13adb91f7182b3b434e0a5706e2439b8dd85e3ba67",
+      "handout-02a": "4530c5f1dfdb4d8929c16eeefc945e1f0de1f83519e8456f95a47221ac47be82"
+    }
+  }
+}

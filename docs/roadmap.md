@@ -1,6 +1,6 @@
 # 实施路线与开发任务
 
-R0–R3已完成；T11已提供隔离迁移工具和流程，[MBI 02A V2 验收](../evals/results/t11/migration.md)因原工作台及复习卡导出无法等价迁移而阻塞。其他历史课输入及迁移范围需明确授权；其余任务独立授权。Issue真实编号见 [任务索引](issues.md)。当前未创建Renderer或正式课件。
+R0–R3已完成；T11已完成MBI 02A V2单课无损隔离迁移：[Markdown候选 + 固定原交互课件](../evals/results/t11/migration.md)通过144组浏览器验收、只读校验、独立review及课程所有者语义签字。其他历史课输入及迁移范围需明确授权；其余任务独立授权。Issue真实编号见 [任务索引](issues.md)。当前未创建Renderer或正式课件。
 
 ## 阶段门禁
 

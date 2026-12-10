@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "task_id": "r4-t11-mbi-02a-migration",
+  "issue": 12,
+  "executed_at": "2026-12-10T04:14:44Z",
+  "observed_outcome": "isolated-lossless-migration-pass",
+  "hard_gate": "pass",
+  "executor": {
+    "final_reviewer": "OpenAI Codex (omp worker T11ReviewFive; fresh author-independent context)",
+    "node": "v26.8.1",
+    "platform": "linux-x64",
+    "browser": "Chromium 141.0.7390.37"
+  },
+  "validation": {
+    "command": "node /tmp/learning-toolkit-t11/.learning-toolkit/bin/learning-toolkit.mjs validate --profile /tmp/learning-toolkit-t11 --lesson /tmp/learning-toolkit-t11/content/02A/lesson-source.json --format json",
+    "exit_code": 0,
+    "diagnostics": []
+  },
+  "browser": {
+    "smoke": "pass",
+    "combinations": 144,
+    "network_requests": 0,
+    "console_errors": 0,
+    "evidence": ["browser-smoke.log", "browser-144.json"]
+  },
+  "candidate": {
+    "metadata_sha256": "f38a98ee3abfaa483e72d7625d19b34fb46793a32367693c01e1f941dc92ec27",
+    "body_sha256": "bd4a9d7fe751f4edbb170d5a97b187f792b77ab6ff7cb5564ea3040d5d383625",
+    "sources_sha256": "61355a81039526cd1daebbbacdaa937f52f47ef505f45a0cf85722327dd6c22a",
+    "resources": {
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705",
+      "interactive-02a": "94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423",
+      "interactive-dependencies-02a": "7ee6417914a17333c762a76a5e42571995e2cb64730024044f4ea72248c1091",
+      "interactive-sha256-02a": "8a2db17c1eeb12aa2e8cae13adb91f7182b3b434e0a5706e2439b8dd85e3ba67",
+      "handout-02a": "4530c5f1dfdb4d8929c16eeefc945e1f0de1f83519e8456f95a47221ac47be82"
+    }
+  },
+  "review_history": [
+    { "path": "review-1", "outcome": "changes-required" },
+    { "path": "review-2", "outcome": "changes-required" },
+    { "path": "review-3", "outcome": "blocked" },
+    { "path": "review-4", "outcome": "changes-required" },
+    { "path": "review", "outcome": "pass" }
+  ],
+  "course_owner_signoff": {
+    "owner": "@linko-zhao",
+    "date": "2026-12-10",
+    "outcome": "approved",
+    "scope": "Itemized semantic and interactive losslessness for isolated MBI 02A V2 migration only; no Content Ready, publication, or other lesson authorization"
+  },
+  "formal_baseline": {
+    "index_sha256": "f83efa3f942ea0cd19dfe72ca7fdd01589e0de554994ef9350b18121943941b0",
+    "isolated_index_sha256": "c459a3e031da09ec1dc58cb476d26f18b117a144bea85208f4dabb4e60f0e5fb",
+    "progress": "4/96",
+    "published": ["01A", "01B", "01C", "02A"],
+    "formal_course_changed": false,
+    "interactive_asset_changed": false,
+    "renderer_created": false
+  },
+  "unverified": [
+    "Other browsers, assistive technologies, and full WCAG conformance",
+    "Course engineering, prepare/builder, upstream tests, and evidence probes were not executed",
+    "Learner-local and full order-read-chain L3 remain pending",
+    "Content Ready and publication were not approved"
+  ]
+}

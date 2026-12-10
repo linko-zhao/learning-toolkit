@@ -1,0 +1,355 @@
+{
+  "schema_version": "1.0",
+  "fetched_at": "2026-12-10T03:45:12.273Z",
+  "execution": "read-only fixed raw source download; no code execution",
+  "sources": [
+    {
+      "id": "envoy-threading-model",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/intro/arch_overview/intro/threading_model.rst",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/intro/threading_model.rst",
+      "bytes": 16080,
+      "sha256": "829180a80b689d112fcc3ca47e596f54b32dbf654233dd030f94c68a4415386c"
+    },
+    {
+      "id": "envoy-connection-pooling",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/intro/arch_overview/upstream/connection_pooling.rst",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/connection_pooling.rst",
+      "bytes": 9996,
+      "sha256": "5bf24a3665eccf65467d0404186fa5a0c9cb6a43a8aa5baf03b8e58a295698bf"
+    },
+    {
+      "id": "envoy-cluster-manager-h",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/upstream/cluster_manager_impl.h",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/upstream/cluster_manager_impl.h",
+      "bytes": 48927,
+      "sha256": "31c4cbb5c39a79555cfdf7122cbf4af0d2c24c19dac22e38f869e9933884a100"
+    },
+    {
+      "id": "envoy-cluster-manager-cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/upstream/cluster_manager_impl.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/upstream/cluster_manager_impl.cc",
+      "bytes": 121220,
+      "sha256": "aae9094886adf50ef8846d8a6ff3269af0f5b4335b971a4fb648ab10466bbfdb"
+    },
+    {
+      "id": "envoy-conn-pool-h",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/conn_pool/conn_pool_base.h",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.h",
+      "bytes": 19108,
+      "sha256": "ef7b7aff1a38022c821f2c4fa058e6bf7080fe46d37ded1817cd8474b81c1ce0"
+    },
+    {
+      "id": "envoy-conn-pool-cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/conn_pool/conn_pool_base.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/conn_pool/conn_pool_base.cc",
+      "bytes": 45268,
+      "sha256": "cf20e47d8b6472a7b68e37e7f0ba50b94bb6bf7032bfc0ef75e089d98ebdd22b"
+    },
+    {
+      "id": "envoy-http-conn-pool-h",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/conn_pool_base.h",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/conn_pool_base.h",
+      "bytes": 11805,
+      "sha256": "5ec46d43180e6e960b096ef424d2812d3c3543c35110a9129eab7ce1f75cf81b"
+    },
+    {
+      "id": "envoy-http-conn-pool-cc",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/conn_pool_base.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/conn_pool_base.cc",
+      "bytes": 10504,
+      "sha256": "998e6351549934816f240c9df51c1d59abb35b3c98af40e8b23c6c8065b3e426"
+    },
+    {
+      "id": "envoy-http1-conn-pool",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/http1/conn_pool.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http1/conn_pool.cc",
+      "bytes": 6070,
+      "sha256": "5f1a83edacaecba4c6b7b8c33700e02460255ea1d2347991039bfa75f0412071"
+    },
+    {
+      "id": "envoy-http2-conn-pool",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/http/http2/conn_pool.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/http/http2/conn_pool.cc",
+      "bytes": 3971,
+      "sha256": "6eb8825382651485f21105f97b3777f4850cbd315af315daf8027d8a4643ed44"
+    },
+    {
+      "id": "envoy-circuit-breaking",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/intro/arch_overview/upstream/circuit_breaking.rst",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/intro/arch_overview/upstream/circuit_breaking.rst",
+      "bytes": 6497,
+      "sha256": "f1621034c628554504b5d9c8088ae100583e53bbdb1d6aa8328775bd5fd9456e"
+    },
+    {
+      "id": "envoy-cluster-stats",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "docs/root/configuration/upstream/cluster_manager/cluster_stats.rst",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/docs/root/configuration/upstream/cluster_manager/cluster_stats.rst",
+      "bytes": 26627,
+      "sha256": "c8a40a0865fe0546db84fe0a3d6952bcb31d9c8792df0105e8e94d828c51c79a"
+    },
+    {
+      "id": "envoy-router",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/router/router.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/router/router.cc",
+      "bytes": 128727,
+      "sha256": "ffbf8ebebd66a0079808befcc4ee6015afdff0eeeb76fcd984dca3bf50355b6e"
+    },
+    {
+      "id": "envoy-upstream-request",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "source/common/router/upstream_request.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/source/common/router/upstream_request.cc",
+      "bytes": 40295,
+      "sha256": "53b12c741324b9a884e7917527c5d73bdfdb7dfca72b292dc2de0982fe3e038d"
+    },
+    {
+      "id": "envoy-conn-pool-test",
+      "repository": "envoyproxy/envoy",
+      "revision": "b2d89e0ae53916f28770771fbdd49c5c99c5c5a2",
+      "path": "test/common/conn_pool/conn_pool_base_test.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/b2d89e0ae53916f28770771fbdd49c5c99c5c5a2/test/common/conn_pool/conn_pool_base_test.cc",
+      "bytes": 41340,
+      "sha256": "455ae01d7f3191f5f6512b68e5eb9c2b85cc053f06191f95659d845d96a95860"
+    },
+    {
+      "id": "envoy-139-conn-pool",
+      "repository": "envoyproxy/envoy",
+      "revision": "aacd0340210b536e99ec44ebe59ab9d16b259552",
+      "path": "source/common/conn_pool/conn_pool_base.cc",
+      "url": "https://raw.githubusercontent.com/envoyproxy/envoy/aacd0340210b536e99ec44ebe59ab9d16b259552/source/common/conn_pool/conn_pool_base.cc",
+      "bytes": 43119,
+      "sha256": "a3ff95b8de802afa330b5712e34e549b9244797b18cf6faebef58af675ab73b7"
+    },
+    {
+      "id": "redis-server-h",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/server.h",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.h",
+      "bytes": 268088,
+      "sha256": "562479d23a891de2c57eba37e348d4c52ada5fd6c942e276856c780ad35a431e"
+    },
+    {
+      "id": "redis-networking",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/networking.c",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/networking.c",
+      "bytes": 254029,
+      "sha256": "e73f1a34accc75529526d7287d2877ed7c2f71d4d14fede6adc0261144201f9c"
+    },
+    {
+      "id": "redis-iothread",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/iothread.c",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/iothread.c",
+      "bytes": 48091,
+      "sha256": "431970466b58d49b65124e050654a95bf7258cee89d4f365abe7214a0f6b4955"
+    },
+    {
+      "id": "redis-server-c",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/server.c",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/server.c",
+      "bytes": 370913,
+      "sha256": "fbca5b77f103a231a0b7c1a6e8451dad0f1498298ffb8f8fd05ebc2ef75ce76b"
+    },
+    {
+      "id": "redis-t-list",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/t_list.c",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/t_list.c",
+      "bytes": 66758,
+      "sha256": "b4c13d67e1c34c34cc41faf16d4dda7ff060ceeae0303ec6fa6ed9ab50c65ff4"
+    },
+    {
+      "id": "redis-blocked",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/blocked.c",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/blocked.c",
+      "bytes": 37910,
+      "sha256": "6be08aa39b5f8aba24ad4ec221635094b1eef5c79bf16593b9b499fbd9c13e8d"
+    },
+    {
+      "id": "redis-slowlog-test",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "tests/unit/slowlog.tcl",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/tests/unit/slowlog.tcl",
+      "bytes": 26296,
+      "sha256": "411953de0d6b861d556eaa11d4cf447c77c700ffae15e3a050d064f3e1efbd35"
+    },
+    {
+      "id": "redis-config",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "src/config.c",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/src/config.c",
+      "bytes": 213482,
+      "sha256": "bf63952777c693589acb43897bf2ed35f3c652acb1012ae815b804fef3246dff"
+    },
+    {
+      "id": "redis-conf",
+      "repository": "redis/redis",
+      "revision": "ee35d3c2accbd98d304b2720cca576ea4ec88f9f",
+      "path": "redis.conf",
+      "url": "https://raw.githubusercontent.com/redis/redis/ee35d3c2accbd98d304b2720cca576ea4ec88f9f/redis.conf",
+      "bytes": 140770,
+      "sha256": "05c6e7466f5f3d59cbe35635870439d2c39615375426651dade5dec035dbfa27"
+    },
+    {
+      "id": "redis-810-config",
+      "repository": "redis/redis",
+      "revision": "5279a8d44818a5ca51e9abb91a9b8ce481d3c88b",
+      "path": "src/config.c",
+      "url": "https://raw.githubusercontent.com/redis/redis/5279a8d44818a5ca51e9abb91a9b8ce481d3c88b/src/config.c",
+      "bytes": 169388,
+      "sha256": "a6b68c291d3129ff8c54ce4510ac1ab42abffc900b54c680c348df82afe036dd"
+    },
+    {
+      "id": "valkey-server-h",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/server.h",
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/server.h",
+      "bytes": 244830,
+      "sha256": "070306cb6f3a3a89a664b144b008a8cb7ad1b3cb928b72fbccfb1f4584450e08"
+    },
+    {
+      "id": "valkey-io-threads",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/io_threads.c",
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/io_threads.c",
+      "bytes": 52518,
+      "sha256": "7688215a767db2cb09647064515595d53aa5390f9c89db67a513bf91b436fcdf"
+    },
+    {
+      "id": "valkey-networking",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/networking.c",
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/networking.c",
+      "bytes": 302350,
+      "sha256": "7d305be9cd3802f044ba32f6f656c55f91fd924de494649093fe583c4a2060ec"
+    },
+    {
+      "id": "valkey-server-c",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/server.c",
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/server.c",
+      "bytes": 372221,
+      "sha256": "9cf2f24afd95472f700cd5af9e27cfa9cd4bb80655e4fc99e158e8e0a7f8d4bb"
+    },
+    {
+      "id": "valkey-io-threads-test",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "tests/unit/io-threads.tcl",
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/tests/unit/io-threads.tcl",
+      "bytes": 7242,
+      "sha256": "ee6f8a0dc26d319f05e3ee287f48904cf652dbb59a5c7656148de5a14a5b53bc"
+    },
+    {
+      "id": "valkey-921-config",
+      "repository": "valkey-io/valkey",
+      "revision": "d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef",
+      "path": "src/config.c",
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/d1a551720f5feb1a2ff5b9a7b5e22520ae77eeef/src/config.c",
+      "bytes": 188087,
+      "sha256": "9750e3389e7d1e86e775dfab3f5e342225528ca0c550d0fd0b8f16e55bd28174"
+    },
+    {
+      "id": "valkey-810-config",
+      "repository": "valkey-io/valkey",
+      "revision": "67c8683792fc9ab7e295f833478eca180c5e4691",
+      "path": "src/config.c",
+      "url": "https://raw.githubusercontent.com/valkey-io/valkey/67c8683792fc9ab7e295f833478eca180c5e4691/src/config.c",
+      "bytes": 165767,
+      "sha256": "f984eb435ebd0258349bf1c825ecbd4948d636ffaba188bd857372583c80e78a"
+    }
+  ],
+  "release_sources": [
+    {
+      "id": "redis-8.12.1-release",
+      "url": "https://api.github.com/repos/redis/redis/releases/469380420",
+      "html_url": "https://github.com/redis/redis/releases/tag/8.12.1",
+      "tag_name": "8.12.1",
+      "bytes": 3774,
+      "sha256": "4e9ce3b8f29f57b2c746d5d77fef996ee5feb83b9611e8b6bcb7cb946c6c65de"
+    },
+    {
+      "id": "valkey-9.1.0-release",
+      "url": "https://api.github.com/repos/valkey-io/valkey/releases/325098897",
+      "html_url": "https://github.com/valkey-io/valkey/releases/tag/9.1.0",
+      "tag_name": "9.1.0",
+      "bytes": 2977,
+      "sha256": "a7a37089c631b9bd2cf08c0f321313e3dd866137d5787cb7f4661c005935cb9f"
+    },
+    {
+      "id": "valkey-9.1.0-rc1-release",
+      "url": "https://api.github.com/repos/valkey-io/valkey/releases/297717732",
+      "html_url": "https://github.com/valkey-io/valkey/releases/tag/9.1.0-rc1",
+      "tag_name": "9.1.0-rc1",
+      "bytes": 8912,
+      "sha256": "386282d26071d6c9206e8df617de42bb59132413ec6d40a80de6736c5547eb26"
+    },
+    {
+      "id": "valkey-9.1.0-rc2-release",
+      "url": "https://api.github.com/repos/valkey-io/valkey/releases/314737428",
+      "html_url": "https://github.com/valkey-io/valkey/releases/tag/9.1.0-rc2",
+      "tag_name": "9.1.0-rc2",
+      "bytes": 4115,
+      "sha256": "131b30918442163a505436c0763a4ced7ebad4048c1fbf6e78c7e62650daab90"
+    },
+    {
+      "id": "valkey-9.2.1-release",
+      "url": "https://api.github.com/repos/valkey-io/valkey/releases/459028915",
+      "html_url": "https://github.com/valkey-io/valkey/releases/tag/9.2.1",
+      "tag_name": "9.2.1",
+      "bytes": 4136,
+      "sha256": "f1f619ac4e1323ca10596e9f7b8ee239541da47ff55b223f1027a66b9b2a9d5e"
+    },
+    {
+      "id": "valkey-pr-5366",
+      "url": "https://api.github.com/repos/valkey-io/valkey/pulls/5366",
+      "html_url": "https://github.com/valkey-io/valkey/pull/5366",
+      "merge_commit_sha": "6357e3dc4397b966341cc01a5cfbdff95a0932e9",
+      "merged_at": "2026-11-19T02:15:45Z",
+      "bytes": 22052,
+      "sha256": "19b97ce997576eef0a51a662dfe2d59f33ceb7962cdbeaffce1e590c9a7e0ab3"
+    }
+  ]
+}

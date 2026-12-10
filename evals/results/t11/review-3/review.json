@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "14bd8933eddd3d75377a9785f0b00894cc1945cf495a008a26323d66cd5f1897",
+  "reviewer": "OpenAI Codex GPT-6 Luna (independent subagent T11ReviewThree; author-external fresh context)",
+  "reviewed_at": "2026-12-10T03:36:36Z",
+  "outcome": "blocked",
+  "candidate": {
+    "metadata_sha256": "f38a98ee3abfaa483e72d7625d19b34fb46793a32367693c01e1f941dc92ec27",
+    "body_sha256": "3c5b951cb8cb09db5006d82e284819694aebd89f293ed107af1f364b22d6b82f",
+    "sources_sha256": "abf1907f922c275dc2cf8bec4e1ab9870199253867e908ed0a0e830eb30ddc75",
+    "resources": {
+      "l1-model-02a": "5fdb278b1ce7ad6b0723a0b096f58c3c4e870676d4a564feadde5bb09a19d705",
+      "interactive-02a": "94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423",
+      "interactive-dependencies-02a": "7ee6417914a17333c762a76a5e42571995e2cb64730024044df4ea72248c1091",
+      "interactive-sha256-02a": "8a2db17c1eeb12aa2e8cae13adb91f7182b3b434e0a5706e2439b8dd85e3ba67",
+      "handout-02a": "4530c5f1dfdb4d8929c16eeefc945e1f0de1f83519e8456f95a47221ac47be82"
+    }
+  }
+}

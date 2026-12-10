@@ -1,0 +1,71 @@
+{
+  "schema_version": "1.0",
+  "task_id": "r4-t11-mbi-02a-migration",
+  "issue": 12,
+  "project": "modern-backend-infrastructure",
+  "course_commit": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+  "formal_index_sha256": "f83efa3f942ea0cd19dfe72ca7fdd01589e0de554994ef9350b18121943941b0",
+  "toolkit": {
+    "commit": "9cc3b2c6840e508605c8d6259c78037b84b79f9775eb441834a7484dbca6dc7c",
+    "package_version": "0.0.0-test.11",
+    "package_sha256": "f6ea89aa20722da3905169e49bb9f2409e9d4246369522962751e713137958a4",
+    "install_lock_sha256": "98d3b0a952bb87f0c46d08ce98754fee61a13e55a4757c111c67a86ef36ff545"
+  },
+  "execution": {
+    "date": "2026-12-10",
+    "node": "v26.8.1",
+    "platform": "linux-x64",
+    "network": "fixed course clone, pinned Playwright download, and explicitly authorized fixed upstream raw originals; browser contexts offline",
+    "workspace": "/tmp/learning-toolkit-t11",
+    "browser": "Chromium 141.0.7390.37 (Playwright build 1194)",
+    "playwright_core": "1.56.1",
+    "host_platform_override": "ubuntu24.04-x64"
+  },
+  "setup": [
+    "git clone --no-tags https://github.com/linko-zhao/modern-backend-infrastructure.git /tmp/learning-toolkit-t11",
+    "git -C /tmp/learning-toolkit-t11 checkout --detach bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+    "cd /tmp/learning-toolkit-t11 && sha256sum -c <toolkit>/evals/results/t11/inputs.sha256",
+    "Restore candidate/ as content/02A, learning.yaml as the project Profile, and the pinned MBI extension as extensions/mbi.schema.json",
+    "Remove only 02A from the isolated index.html published-lessons object; never modify HEAD:index.html",
+    "Install the locked 0.0.0-test.11 package and verify it with the public install/verify CLIs"
+  ],
+  "profile": {
+    "path": "learning.yaml",
+    "profile_yaml": "profile_version: 1\nproject: modern-backend-infrastructure\ndocuments:\n  agent: AGENT.md\n  curriculum: curriculum-roadmap.md\n  knowledge_map: knowledge-map.md\n  lesson_spec: lesson-spec.md\n  research: research-sources.md\nprogress:\n  authority: index.html\n  adapter: mbi-published-lessons\ncontent:\n  roots: [content]\n  metadata: lesson-source.json\n  lesson_types: [A, B, C]\nresources:\n  roots: [content, labs, samples]\ngeneration:\n  mode: markdown-only\nvalidation:\n  command: [node, scripts/validate.mjs]\npublishing:\n  enabled: false\nextensions:\n  mbi: extensions/mbi.schema.json\n",
+    "extension": "fixtures/projects/mbi/extensions/mbi.schema.json"
+  },
+  "static_baseline": {
+    "source": "evals/results/t08/candidate",
+    "note": "Reused as a static semantic baseline only; its historical review is not T11 evidence."
+  },
+  "upstream_sources": {
+    "workspace": "/tmp/learning-toolkit-t11-upstream",
+    "manifest": "evals/results/t11/upstream-sources.json",
+    "count": 33,
+    "release_evidence_count": 6,
+    "release_evidence_manifest": "evals/results/t11/upstream-sources.json#release_sources",
+    "authorization": "One-time read-only download of sources.json fixed repository+revision+path objects; no floating refs or code execution"
+  },
+  "interactive_asset": {
+    "path": "samples/v2/week-02/02a.html",
+    "sha256": "94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423",
+    "self_contained": true,
+    "byte_preserved": true,
+    "execution": "Explicitly authorized isolated offline file:// Chromium acceptance only"
+  },
+  "browser_acceptance": {
+    "course_smoke": "node scripts/smoke-lesson.mjs samples/v2/week-02/02a.html --02a",
+    "evidence": ["evals/results/t11/browser-smoke.log", "evals/results/t11/browser-144.json"],
+    "parameter_combinations": 144,
+    "network_requests": 0,
+    "console_errors": 0
+  },
+  "review": {
+    "skill": "lesson-review",
+    "candidate": "content/02A",
+    "output": "/tmp/learning-toolkit-t11-review-5",
+    "independent_context": true
+  },
+  "authorized_writes": ["isolated content/02A/**", "separate review output", "Toolkit T11 evidence/documentation"],
+  "not_authorized": ["formal course repository writes", "course engineering or probe execution", "course prepare/builder execution", "Content Ready approval", "publication", "other lesson migration"]
+}

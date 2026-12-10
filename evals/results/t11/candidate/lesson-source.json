@@ -1,0 +1,146 @@
+{
+  "schema_version": "1.0",
+  "project": "modern-backend-infrastructure",
+  "id": "02A",
+  "type": "A",
+  "title": "CPU 还没满，为什么 p99 先失控？",
+  "objectives": [
+    "沿一次 cache hit 的订单读请求，指出 Envoy worker 本地连接池、缓存网络 I/O 与普通命令执行三处资源的所有者，并判断首个等待位置。",
+    "解释 Redis 8.12.1 与 Valkey 9.2.1 的网络并行与普通命令执行边界，预测慢命令、阻塞型命令及增加 I/O 线程的正常与异常结果。",
+    "用固定到达率、成功分母、超时/拒绝计数和尾分位设计单变量对照与反证，区分 L1 模型、L2 真实记录与 L3 本地复现。"
+  ],
+  "prerequisites": [
+    "01C"
+  ],
+  "body": "content.md",
+  "sections": [
+    {
+      "id": "orientation",
+      "heading": "导读：CPU 没满，为什么 p99 先失控",
+      "kind": "orientation"
+    },
+    {
+      "id": "system",
+      "heading": "系统定位：等待发生在哪个节点",
+      "kind": "orientation"
+    },
+    {
+      "id": "mechanism",
+      "heading": "核心机制：连接池、执行边界与排队",
+      "kind": "mechanism"
+    },
+    {
+      "id": "workbench",
+      "heading": "机制工作台：144 组确定性对照",
+      "kind": "experiment"
+    },
+    {
+      "id": "implementation",
+      "heading": "实现解剖与固定版本证据",
+      "kind": "evidence"
+    },
+    {
+      "id": "evidence",
+      "heading": "工程验证、真实证据与设计取舍",
+      "kind": "evidence"
+    },
+    {
+      "id": "acceptance",
+      "heading": "理解验收与完成条件",
+      "kind": "acceptance"
+    }
+  ],
+  "resources": [
+    {
+      "id": "l1-model-02a",
+      "kind": "experiment",
+      "path": "samples/v2/week-02/02a-source/model.js",
+      "description": "02A 冻结的 100 条确定性 L1 排队模型，含四个基础预设、五个额外对照场景（共九组）与 4×4×3×3=144 组参数空间；T11 仅在隔离浏览器中执行原课件的教学交互，未执行课程工程或真实组件。",
+      "source_ids": [
+        "mbi-model-02a"
+      ],
+      "parameters": {
+        "requests": 100,
+        "arrival_rates_per_second": [100, 200, 250, 500],
+        "pool_slots": [1, 2, 8, 32],
+        "io_lanes": [1, 2, 4],
+        "io_ms": 4,
+        "exec_lanes": 1,
+        "command_cost_patterns_ms": {
+          "all_2": 2,
+          "request_12_40": 40,
+          "all_6": 6
+        },
+        "reply_ms": 1,
+        "pending_limit": 24,
+        "client_deadline_ms": 60,
+        "percentile": "p99, nearest rank over timely successes only",
+        "combinations": 144,
+        "presets": {
+          "baseline": { "rate": 100, "slots": 8, "io": 1, "longcmd": 0 },
+          "pool": { "rate": 200, "slots": 1, "io": 1, "longcmd": 0 },
+          "io": { "rate": 500, "slots": 32, "io": 1, "longcmd": 0 },
+          "slow": { "rate": 500, "slots": 32, "io": 4, "longcmd": 1 }
+        }
+      },
+      "scenarios": [
+        "baseline",
+        "pool",
+        "io",
+        "slow",
+        "a-at-200",
+        "c-io-4",
+        "d-no-slow",
+        "d-io-2",
+        "b-slow"
+      ],
+      "expected_observations": [
+        "A@200→B 只改槽数后首个等待从无变为连接池，池等待峰值升至 24。",
+        "C→C/io4 只改 I/O 道数后 I/O 等待消失，100 条全部按时成功。",
+        "D 的第 12 条 40 ms 慢命令使 #13 在执行前等待 38 ms，端到端 45 ms；D/io2 结果不变。",
+        "B→B/慢 的成功样本从 27 降至 11、失败从 73 升至 89，但成功 p99 从 59 ms 降至 27 ms，不能判为改善。"
+      ],
+      "run_level": "L1",
+      "version": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43"
+    },
+    {
+      "id": "interactive-02a",
+      "kind": "asset",
+      "path": "samples/v2/week-02/02a.html",
+      "description": "逐字节固定的自包含原交互课件，保留实验台预测、步进、播放/暂停/复位、暂存对照、复习卡填写与下载；仅作为明确授权的隔离主动内容附件，不由 Markdown 校验执行。",
+      "source_ids": ["mbi-interactive-02a"]
+    },
+    {
+      "id": "interactive-dependencies-02a",
+      "kind": "asset",
+      "path": "content/02A/interactive-dependencies.md",
+      "description": "原交互课件的固定来源、自包含依赖清单和执行边界。",
+      "source_ids": ["mbi-interactive-02a"]
+    },
+    {
+      "id": "interactive-sha256-02a",
+      "kind": "asset",
+      "path": "content/02A/SHA256SUMS",
+      "description": "原交互课件原始字节的 SHA-256 锁。",
+      "source_ids": ["mbi-interactive-02a"]
+    },
+    {
+      "id": "handout-02a",
+      "kind": "asset",
+      "path": "content/02A/handout.md",
+      "description": "02A 独立讲义候选副本；保留独立连续阅读路径，复制自项目固定文档 docs/v2/02a/handout.md，并修正 A@200→B 单变量表述、Redis 8.12.1 行为措辞、正文证据链接与 L1/L2/L3 边界；T11 仅更新隔离浏览器执行范围说明。",
+      "source_ids": ["mbi-handout-02a"]
+    }
+  ],
+  "sources": "sources.json",
+  "acceptance": [
+    "acceptance"
+  ],
+  "status": "draft",
+  "extensions": {
+    "mbi": {
+      "knowledge_nodes": ["K02"],
+      "evidence_levels": ["L1", "L2", "L3"]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0",
+  "task_id": "r4-t11-mbi-02a-migration",
+  "course_commit": "bc403147fa220c83cad0f17c06513fe6385241708aad60d938216007b9145b43",
+  "candidate": "candidate",
+  "sections": [
+    { "source": "02a-source/guide.html + system.html", "candidate": "candidate/content.md#orientation + #system", "preserved": "Original lesson number, A-lesson type, K01/K02, unified order read chain and system explanation" },
+    { "source": "02a-source/envoy-*.html + redis*.html + valkey*.html + queue*.html", "candidate": "candidate/content.md#mechanism + #implementation", "preserved": "Connection ownership, I/O/main-thread handoff, queueing, fixed source evidence and diagrams as readable explanations" },
+    { "source": "samples/v2/week-02/02a.html#experiment + 02a-source/model.js", "candidate": "samples/v2/week-02/02a.html + candidate/content.md#workbench", "preserved": "Original predictions, guided/free modes, nine scenarios, 144 parameter combinations, step/play/pause/reset, saved comparisons, request snapshots and request-13 sentinel", "evidence": ["browser-smoke.log", "browser-144.json"] },
+    { "source": "02a-source/verification.html + docs/v2/02a/evidence/**", "candidate": "candidate/content.md#evidence + candidate/sources.json", "preserved": "L1 simulation, scoped L2 records, attachments and source links; full order-read L3 remains pending" },
+    { "source": "samples/v2/week-02/02a.html#review", "candidate": "samples/v2/week-02/02a.html + candidate/content.md#acceptance", "preserved": "Questions, answer reveal, reflection checks, manually identified run reference and Markdown review-card download", "evidence": ["browser-smoke.log"] },
+    { "source": "02a-source/handout.html + docs/v2/02a/handout.md", "candidate": "candidate/handout.md", "preserved": "Independent readable handout; original fixed HTML handout remains embedded in the original interactive page" }
+  ],
+  "interactive_asset": {
+    "path": "samples/v2/week-02/02a.html",
+    "sha256": "94b3f1c866a147e22285e7e455e54869f5fffc7bd2c9a028886b4f743de7a423",
+    "resource_id": "interactive-02a",
+    "modified": false,
+    "renderer_implemented": false
+  },
+  "losses": [],
+  "unverified": [
+    "Other browsers and assistive technologies; no full WCAG conformance claim",
+    "Course engineering, prepare/builder and evidence probes were not run",
+    "Learner-local and full order-read-chain L3 remain pending",
+    "Content Ready and publication were not approved"
+  ]
+}

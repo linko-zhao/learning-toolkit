@@ -1,0 +1,5 @@
+Desktop file:// offline initial state PASS: Chromium 141.0.7390.37
+02A actual guide (9 presets), comparisons, sentinel / all records, immutable L2, free parameters, export both final/partial, visibility event and timer PASS
+390/320px, root font 200%, keyboard/folds and TOC PASS
+Reduced motion and no-JavaScript reading PASS
+REAL BROWSER SMOKE PASS (not full WCAG conformance)

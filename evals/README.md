@@ -73,4 +73,19 @@ T10 通过只表示恢复单课 Markdown 生产的技术条件具备，不表示
 
 ## R4 / T11 MBI 02A V2 历史迁移
 
-[隔离验收记录](results/t11/migration.md)保存固定原件摘要、真实 HTML 片段转换正负例、正式与隔离进度对照及语义差异。原工作台与复习卡下载无等价 Markdown 表达，未交付 T11 Draft，未以 T08 的历史审查替代本轮验收。
+[`t11-task.json`](t11-task.json)固定课程提交、60 项输入摘要、Toolkit `0.0.0-test.11`、安装锁和 Chromium 版本。[候选](results/t11/candidate/)只保存 Markdown/JSON、依赖说明和摘要，不复制原课件字节；复跑时在临时课程克隆中恢复为 `content/02A/`，按任务锁准备 Profile、扩展及仅移除 02A 的隔离进度视图，再安装固定 Toolkit。独立技术审查还需按 [上游原文清单](results/t11/upstream-sources.json) 将 33 个固定 `repository + revision + path` 对象及 6 份 release/PR API 原始记录只读恢复到隔离缓存，并逐项核对摘要；不得用浮动分支代替。
+
+原 `samples/v2/week-02/02a.html` 是自包含交互附件，SHA-256 为 `94b3f1c8…`，不修改、不净化、不由 `validate` 执行。只有本任务明确授权的浏览器验收可运行它：
+
+```sh
+# 在固定课程克隆中；Playwright 1.56.1 / Chromium 1194 按任务锁隔离安装
+node scripts/smoke-lesson.mjs samples/v2/week-02/02a.html --02a
+node .learning-toolkit/bin/learning-toolkit.mjs validate \
+  --profile . --lesson content/02A/lesson-source.json --format json
+```
+
+[浏览器输出](results/t11/browser-smoke.log)记录九个预设、预测/步进/播放/复位、暂存对照、复习卡下载、键盘、200% 缩放和无 JavaScript 阅读；[144 组结果](results/t11/browser-144.json)记录全部 UI 参数组合、零网络及零错误。原课程 `test-02a.mjs` 会调用 prepare/builder，不在本任务授权范围内，不得以它替代上述边界。独立审查、人工语义结论和正式状态见 [迁移验收记录](results/t11/migration.md)。
+
+```sh
+node --test tests/t11.test.js
+```
