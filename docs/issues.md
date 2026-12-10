@@ -24,6 +24,7 @@
 | T16 | [#17 · 正式版本集成、持续维护与最终验收](https://github.com/linko-zhao/learning-toolkit/issues/17) | R6 | P1 | #11、#12、#16 |
 | M1 固定包 | [#18 · Markdown 内容生产固定预发布版本与安装验收](https://github.com/linko-zhao/learning-toolkit/issues/18) | M1 | P0 | #11 |
 | M1 单课闭环 | [#19 · 单课 Markdown 生产、独立审查与有限修订闭环](https://github.com/linko-zhao/learning-toolkit/issues/19) | M1 | P0 | #11；固定包验收用 #18 契约 |
+| M1 持续回归 | [#20 · Toolkit 轻量 CI 与持续质量回归](https://github.com/linko-zhao/learning-toolkit/issues/20) | M1 | P1 | #11；与 #18 并行 |
 
 ## 推荐顺序与优先节点
 

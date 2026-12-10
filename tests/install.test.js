@@ -262,7 +262,7 @@ test('preserves unmanaged skills and removes discoveries no longer in the packag
   assert.deepEqual((await readdir(path.join(project, '.agents', 'skills'))).sort(), ['replacement-fixture', 'unmanaged']);
 });
 
-test('repeated installs are stable, upgrades are paired, and an old package restores the complete installation', async (t) => {
+test('upgrades, rejects a corrupt rollback without changing the installation, and restores from the intact old package', async (t) => {
   const first = await createPackage(t);
   const second = await createPackage(t, '0.0.0-test.2');
   await writeFile(path.join(second.root, 'skills', 'discovery-fixture', 'references', 'contract.md'), '# Upgraded reference\n');
@@ -274,7 +274,9 @@ test('repeated installs are stable, upgrades are paired, and an old package rest
   assert.equal(runInstall(first.root, project).status, 0);
   assert.equal(await readFile(path.join(project, 'learning-toolkit.lock.json'), 'utf8'), firstLock);
   assert.equal(runInstall(second.root, project).status, 0);
-  let lock = JSON.parse(await readFile(path.join(project, 'learning-toolkit.lock.json'), 'utf8'));
+  const lockPath = path.join(project, 'learning-toolkit.lock.json');
+  const upgradedLock = await readFile(lockPath, 'utf8');
+  let lock = JSON.parse(upgradedLock);
   assert.equal(lock.previous.release, '0.0.0-test.1');
   assert.equal(lock.previous.lock_sha256, sha256(firstLock));
   assert.equal(await readFile(path.join(project, '.agents', 'skills', 'discovery-fixture', 'references', 'contract.md'), 'utf8'), '# Upgraded reference\n');
@@ -284,8 +286,17 @@ test('repeated installs are stable, upgrades are paired, and an old package rest
   await cp(first.root, path.join(committed, 'toolkit-old'), { recursive: true });
   const afterCleanupInterruption = runVerify(project);
   assert.equal(afterCleanupInterruption.json.installation.release, '0.0.0-test.2');
+  const oldReference = path.join(first.root, 'skills', 'discovery-fixture', 'references', 'contract.md');
+  const originalReference = await readFile(oldReference);
+  await writeFile(oldReference, 'corrupt rollback reference\n');
+  const rejected = runInstall(first.root, project);
+  assert.equal(rejected.status, 1, JSON.stringify(rejected.json));
+  assert.equal(rejected.json.diagnostics[0].code, 'PACKAGE_HASH_MISMATCH');
+  assert.equal(await readFile(lockPath, 'utf8'), upgradedLock);
+  assert.equal(runVerify(project).status, 0);
+  await writeFile(oldReference, originalReference);
   assert.equal(runInstall(first.root, project).status, 0);
-  lock = JSON.parse(await readFile(path.join(project, 'learning-toolkit.lock.json'), 'utf8'));
+  lock = JSON.parse(await readFile(lockPath, 'utf8'));
   assert.equal(lock.release, '0.0.0-test.1');
   assert.equal(lock.previous.release, '0.0.0-test.2');
   assert.equal(await readFile(path.join(project, '.agents', 'skills', 'discovery-fixture', 'references', 'contract.md'), 'utf8'), '# Complete reference\n');

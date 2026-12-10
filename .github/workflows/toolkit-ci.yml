@@ -1,0 +1,53 @@
+name: Toolkit CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    name: Toolkit contracts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Keep the check present on docs-only PRs so it can be required on main.
+      - name: Check changed paths
+        id: changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          relevant=true
+          if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            if git diff --quiet --no-renames "$BASE" HEAD -- \
+              .github .gitattributes .npmrc package.json package-lock.json bin src schemas scripts skills spec fixtures evals tests; then
+              relevant=false
+            elif [[ $? -ne 1 ]]; then
+              exit 1
+            fi
+          fi
+          echo "Relevant Toolkit changes: $relevant (base: $BASE; tested: $(git rev-parse HEAD))"
+          echo "relevant=$relevant" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: steps.changes.outputs.relevant == 'true'
+        with:
+          node-version: '22.24.0'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        if: steps.changes.outputs.relevant == 'true'
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run deterministic contracts
+        if: steps.changes.outputs.relevant == 'true'
+        run: |
+          node --version
+          npm --version
+          npm test

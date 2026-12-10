@@ -13,19 +13,11 @@ npm ci --ignore-scripts
 npm test
 ```
 
-测试覆盖 T01/T02/T03 契约与 fixtures、T04 安装/恢复、T05/T06 Skill 完整分发及 T07 评估记录契约，不联网、不执行课程代码，也不替代课程教学验收。T06 独立 Agent 植错与摘要复审冒烟记录见[质量契约](docs/architecture/quality.md)。
+测试覆盖 Source/Profile、只读校验、路径安全、安装/回滚/恢复、Skill 完整分发及历史评估记录；不联网、不执行课程代码，不替代教学验收。PR 和 `main` 的相关改动由 [Toolkit CI](docs/architecture/quality.md#toolkit-ci) 执行确定性检查；模型评估独立手动执行。
 
 ## 双项目 Skill 评估基线
 
-`evals/tasks.json` 固定 10 个正常、阻塞、注入和植错审查任务；两轮实际结果、正常候选全文、原/修正独立审查报告及语义漂移均已保存。MAR 正常候选的教学失败和首轮 MBI 审查越权联网均保留为失败。复跑准备与人工标注分工见 [评估说明](evals/README.md)：
-
-```sh
-node evals/prepare.mjs /tmp/learning-toolkit-t07 run-1
-node evals/prepare.mjs /tmp/learning-toolkit-t07-rerun run-2
-node --test tests/evals.test.js
-```
-
-准备器只使用隔离输出根，经固定 `0.0.0-test.7` 包和公共安装器生成输入；测试不代替真实 Agent 执行。基线不代表正式课程、Content Ready 或发布通过。
+`evals/tasks.json` 固定 10 个正常、阻塞、注入和植错审查任务；两轮实际结果、正常候选全文、原/修正独立审查报告及语义漂移均已保存。MAR 正常候选的教学失败和首轮 MBI 审查越权联网均保留为失败。复跑命令和人工标注分工见 [评估说明](evals/README.md)；新 Toolkit 或模型按[手动回归流程](evals/README.md#手动-agent-回归)另存证据。基线不代表正式课程、Content Ready 或发布通过。
 
 ## R3 / T08 Infrastructure 02A 真实隔离样板
 

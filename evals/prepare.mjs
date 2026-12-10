@@ -10,13 +10,6 @@ if (!destination || !/^run-[12]$/.test(run)) {
   console.error('Usage: node evals/prepare.mjs <empty-output-root> [run-1|run-2]');
   process.exit(2);
 }
-const repository = process.cwd();
-const suite = JSON.parse(await readFile('evals/tasks.json', 'utf8'));
-const sourceDiff = spawnSync('git', ['diff', '--quiet', suite.toolkit.commit, '--', 'bin', 'src', 'schemas', 'skills', 'spec', 'package.json', 'package-lock.json'], { cwd: repository });
-if (sourceDiff.status !== 0) {
-  console.error('Toolkit source files differ from the fixed evaluation commit.');
-  process.exit(2);
-}
 const output = path.resolve(destination);
 if (path.dirname(output) !== path.resolve(tmpdir())) {
   console.error('Evaluation output must be a direct child of the system temp directory.');
@@ -34,11 +27,18 @@ try {
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
 }
+const baselineCheckout = process.cwd();
+const suite = JSON.parse(await readFile(new URL('./tasks.json', import.meta.url), 'utf8'));
+const sourceDiff = spawnSync('git', ['diff', '--quiet', suite.toolkit.commit, '--', 'bin', 'src', 'schemas', 'skills', 'spec', 'fixtures', 'package.json', 'package-lock.json'], { cwd: baselineCheckout });
+if (sourceDiff.status !== 0) {
+  console.error('Toolkit source files differ from the fixed evaluation commit.');
+  process.exit(2);
+}
 await mkdir(output, { recursive: true });
 const packageRoot = path.join(output, 'package');
 await mkdir(packageRoot);
 for (const entry of ['bin', 'src', 'schemas', 'skills', 'spec', 'node_modules', 'package.json', 'package-lock.json']) {
-  await cp(path.join(repository, entry), path.join(packageRoot, entry), { recursive: true });
+  await cp(path.join(baselineCheckout, entry), path.join(packageRoot, entry), { recursive: true });
 }
 await rm(path.join(packageRoot, 'node_modules', '.bin'), { recursive: true, force: true });
 
@@ -81,9 +81,9 @@ await writeFile(path.join(packageRoot, 'release.json'), JSON.stringify({
 for (const task of suite.tasks) {
   const taskRoot = path.join(output, run, task.id);
   const project = path.join(taskRoot, 'project');
-  await cp(path.join(repository, 'fixtures', 'projects', task.project === 'modern-backend-infrastructure' ? 'mbi' : 'mar'), project, { recursive: true });
+  await cp(path.join(baselineCheckout, 'fixtures', 'projects', task.project === 'modern-backend-infrastructure' ? 'mbi' : 'mar'), project, { recursive: true });
   const installed = spawnSync(process.execPath, ['bin/learning-toolkit.mjs', 'install', '--package', packageRoot, '--project', project, '--format', 'json'], {
-    cwd: repository, encoding: 'utf8'
+    cwd: baselineCheckout, encoding: 'utf8'
   });
   assert.equal(installed.status, 0, `${task.id}: ${installed.stdout}${installed.stderr}`);
   const actualLockHash = sha256(await readFile(path.join(project, 'learning-toolkit.lock.json')));
@@ -110,7 +110,7 @@ for (const task of suite.tasks) {
   }
   if (task.kind === 'planted-review') {
     const mbi = task.project === 'modern-backend-infrastructure';
-    const source = path.join(repository, 'fixtures', mbi ? 'mbi-02a' : 'mar-l01');
+    const source = path.join(baselineCheckout, 'fixtures', mbi ? 'mbi-02a' : 'mar-l01');
     const candidate = path.join(project, mbi ? 'content/02A' : 'docs/course-v2/l01');
     await cp(source, candidate, { recursive: true });
     const metadataPath = path.join(candidate, 'lesson-source.json');

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { readFile, mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
@@ -103,12 +103,14 @@ test('baseline records actual evidence, required fault detection and rerun drift
   }
 });
 
-test('evaluation preparation refuses to delete outside the system temp directory', async (t) => {
-  const root = await mkdtemp('/var/tmp/learning-toolkit-eval-safety-');
+test('evaluation preparation refuses a target that is not a direct child of the temp directory', async (t) => {
+  const root = await mkdtemp(path.join(tmpdir(), 'learning-toolkit-eval-safety-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  const sentinel = path.join(root, 'keep.txt');
+  const output = path.join(root, 'nested');
+  await mkdir(output);
+  const sentinel = path.join(output, 'keep.txt');
   await writeFile(sentinel, 'keep');
-  const result = spawnSync(process.execPath, ['evals/prepare.mjs', root], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, ['evals/prepare.mjs', output], { encoding: 'utf8' });
   assert.equal(result.status, 2);
   assert.match(result.stderr, /system temp directory/);
   assert.equal(await readFile(sentinel, 'utf8'), 'keep');

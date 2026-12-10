@@ -11,7 +11,9 @@ R3已完成；T01–T10已交付Source/Profile、校验、固定安装、author/
 
 使用 Node.js 22+；开发依赖 `npm ci --ignore-scripts`，契约测试 `npm test`。CLI：`node bin/learning-toolkit.mjs validate --profile <root> --lesson <path> --format json`，退出码 0/1/2；`install --package <root> --project <root> --format json`、`verify --project <root> --format json` 接受本地固定 alpha 包与旧验证包。制作、校验摘要、升级与回滚见 [安装契约](spec/installation-v1.md)；不跟随 main/latest、不自动发布。默认无网络，不执行课程内容、Profile argv 或包内安装脚本；validate 只读，install 写入仅限契约所列目标。Profile API 为 `loadProjectProfile(root)` 和 `readProjectProgress(profile, lessons)`，不得修改 index/STATUS 或发布记录。
 
-`lesson-author` 接收显式项目根、一课 ID 和授权空输出目录；只写该课 Draft，失败按 [Skill 入口](skills/lesson-author/SKILL.md) 阻塞，只运行同安装根的 validate。`lesson-review` 必须来自独立全新上下文；接收显式项目根、一个候选、候选外授权空输出，只写绑定报告与完整候选摘要的 `review.md`/`review.json`；未执行检查单列，不修改候选或发布状态，见 [Skill 入口](skills/lesson-review/SKILL.md)。评估输入在隔离目录通过 `node evals/prepare.mjs <empty-output-root> [run-1|run-2]` 重建，不得指向正式课程仓库。文档变更检查本地链接、覆盖范围和 Issue 对应关系。
+`lesson-author` 接收显式项目根、一课 ID 和授权空输出目录；只写该课 Draft，失败按 [Skill 入口](skills/lesson-author/SKILL.md) 阻塞，只运行同安装根的 validate。`lesson-review` 必须来自独立全新上下文；接收显式项目根、一个候选、候选外授权空输出，只写绑定报告与完整候选摘要的 `review.md`/`review.json`；未执行检查单列，不修改候选或发布状态，见 [Skill 入口](skills/lesson-review/SKILL.md)。
+
+修改 Toolkit 测试门禁时读 [Toolkit CI](docs/architecture/quality.md#toolkit-ci)；修改 Skill、共享教学语义或评估模型时用[独立手动回归](evals/README.md#手动-agent-回归)，只用固定输入和隔离输出，不指向正式课程仓库。文档变更检查本地链接、覆盖范围和 Issue 对应关系。
 
 运行单课闭环或批准内容时先读 [单课闭环 v1](spec/lesson-workflow-v1.md)：`lesson-run` 只写隔离副本，reviewer 必须由 OS 断网并限制写入；`lesson-approve` 仅课程所有者可对指定 Reviewed 摘要调用。两者均不改正式进度或发布。
 

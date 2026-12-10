@@ -11,7 +11,7 @@ R0–R3已完成；T11已完成MBI 02A V2单课无损隔离迁移：[Markdown候
 | R2 核心Skills | R1最小契约与工具可运行 | T04–T07：完整固定版本安装、author/review、独立上下文审查、基本评估集；不依赖UI、不发布正式Skill版本 |
 | R3 双项目Markdown验证 | R1/R2就绪，两项目分别授权隔离样板 | T08/T09各一节完整真实候选，T10专项验收全通过；具备继续日常Markdown内容生产的技术条件，不代表自动化已获授权 |
 | R4 迁移与完善 | R3门禁通过；每次迁移另有范围授权 | T11：保留知识/图解/实验/证据/来源/验收的语义映射，授权范围内迁移；进度/校验完善；不默许重写历史课 |
-| M1 Markdown 持续生产 | R3 门禁通过；不依赖 R5 或 LDS | [#18](https://github.com/linko-zhao/learning-toolkit/issues/18) 固定包与双项目隔离安装/回滚；[#19 单课闭环](../spec/lesson-workflow-v1.md) 通过独立审查与所有者批准分开推进 Markdown；#20 持续回归及两项目试生产独立验收。 |
+| M1 Markdown 持续生产 | R3 门禁通过；不依赖 R5 或 LDS | [#18](https://github.com/linko-zhao/learning-toolkit/issues/18) 固定包与双项目隔离安装/回滚；[#19 单课闭环](../spec/lesson-workflow-v1.md) 通过独立审查与所有者批准分开推进 Markdown；[#20 确定性 CI 与手动回归](architecture/quality.md#toolkit-ci) 提供工具链证据，不替代两项目试生产。 |
 | R5 HTML与UI接入 | Content Ready，所需LDS组件确实实现并固定，课程授权隔离预览 | T12–T15：renderer契约/最小IR、两Adapter、构建Skill、批量与独立HTML、浏览器/离线/确定性/领域回归；无正式发布 |
 | R6 正式集成维护 | R3能力稳定、R5构建通过，课程与发布分别明确授权 | T16：版本化发布、两项目正式固定安装/升级/回滚、持续评估、发布辅助；每日自动化另行批准，最终验收可追溯 |
 

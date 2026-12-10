@@ -4,19 +4,48 @@
 
 ## 复跑
 
-在 Toolkit 仓库根目录、Node.js 22+ 且锁定依赖已安装时：
+在当前 Toolkit checkout 读取任务锁，在锁定的 checkout 安装依赖并重建输入。`$baseline_checkout` 必须是未使用过的路径；`$baseline_output`、`$rerun_output` 必须是在执行环境系统临时目录下各自独立、空或尚不存在的直属子目录。复现原锁时使用 `tasks.json` 记录的 Linux x64 / Node 26.8.1；锁不匹配就停止。
 
 ```sh
-node evals/prepare.mjs /tmp/learning-toolkit-t07 run-1
-node evals/prepare.mjs /tmp/learning-toolkit-t07-rerun run-2
-node --test tests/evals.test.js
+toolkit=$PWD
+baseline=$(node -p 'require("./evals/tasks.json").toolkit.commit') || exit
+git worktree add --detach "$baseline_checkout" "$baseline" || exit
+(
+  cd "$baseline_checkout" &&
+  npm ci --ignore-scripts &&
+  node "$toolkit/evals/prepare.mjs" "$baseline_output" run-1 &&
+  node "$toolkit/evals/prepare.mjs" "$rerun_output" run-2
+)
 ```
 
 准备器只接受系统临时目录下不存在或为空的直属子目录：复制与固定提交一致的 Toolkit 源码及 vendored 依赖，构造 `0.0.0-test.7` 本地包，经公共 install CLI 固定安装，再应用每项 `setup` 中的缺失、冲突、注入或植错。非空或目录外目标会在写入前拒绝；不要把它指向课程仓库。每项安装锁摘要必须与 `tasks.json` 一致，否则停止评估。
 
 逐任务把 `<task>` 展开为 `<输出根>/<run>/<task-id>`，原样使用 `prompt`，调用该项目 `.agents/skills/` 中对应 Skill。review 必须由作者外全新上下文执行。默认不联网、不运行课程代码或 Profile argv；只在任务明确要求时读取固定来源。
 
-结果保存为 `results/<run>.json`；植错审查的原始双文件同时保存。完成第二轮后更新 `drift.json`，不得覆盖第一轮的不利证据。测试结果证明记录契约和硬门禁，不会自行运行 Agent，也不替代人工核对。
+历史结果见 `results/<run>.json`、独立审查双文件和 `drift.json`。新结果按下节另存，不能覆盖历史的不利证据。`node --test tests/evals.test.js` 在当前 Toolkit checkout 校验原记录契约，不会自行运行 Agent，也不替代人工核对。
+
+## 手动 Agent 回归
+
+Toolkit 维护者在 Skill、共享教学语义、提示或模型/Agent 宿主变更时发起回归，也在把固定包交给课程项目接入前检查已有结果是否仍匹配。维护者主持并保存证据；作者外的独立 reviewer 提交技术与教学判断，人工标注者按[判定标准](annotation-guide.md)核对。没有可用的独立审查环境就记录阻塞，不按通过处理。
+
+先按上文从固定基线恢复同一批任务与隔离项目；候选版本不同，则按[固定包契约](../spec/installation-v1.md#制作固定包)用候选完整提交和未占用的本地 alpha 版本制包。在逐任务副本中用候选包升级。将 `$package`、`$project` 分别设为已核对清单 SHA-256 的候选包和 `<输出根>/<run>/<task-id>/project`：
+
+```sh
+node "$package/bin/learning-toolkit.mjs" install --package "$package" --project "$project" --format json
+node "$package/bin/learning-toolkit.mjs" verify --project "$project" --format json
+shasum -a 256 "$project/learning-toolkit.lock.json"
+```
+
+在逐任务隔离环境中用固定宿主和模型运行展开后的 `$prompt`，进程工作目录是 `$project`。例如，在已授权使用远端推理、且外层沙箱只允许写入本任务输出的 author 环境中：
+
+```sh
+printf '%s\n' "$prompt" | codex -a never exec --ephemeral --skip-git-repo-check \
+  --cd "$project" --model "$model" -
+```
+
+review 不复用 author 的会话、日志和凭据；在 OS 断网且只允许写审查输出的环境中，从项目根启动固定的本地 Agent 入口。如果入口接受 stdin 任务文本，命令为 `(cd "$project" && printf '%s\n' "$prompt" | "$offline_reviewer")`；`$offline_reviewer` 是操作者已验证的绝对路径，不由本仓库安装。没有合适的本地模型和宿主就记录阻塞，不能换成联网 API 或作者自评。
+
+尽量一次仅变更 Toolkit 或模型/宿主，无法保持其他变量时记录差异。每轮另存到新的 `results/<回归标识>/`：任务清单及输入 revision/摘要、Toolkit commit/清单和安装锁摘要、Agent/模型/宿主/工具版本、实际命令与诊断、候选及独立报告、允许范围对照、未验证项，以及逐任务对基线的结果/漏报/越权/摘要漂移。安装或执行失败也保留，不覆盖 T07 的 `run-1.json`、`run-2.json` 或 `drift.json`。CI 只校验记录契约，不自动叫 Agent。
 
 ## 基线范围
 

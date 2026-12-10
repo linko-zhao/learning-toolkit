@@ -45,6 +45,14 @@ R3 各交付一节完整候选 Markdown 课程，非简化合成示例。现有�
 
 ## 工具测试与后期回归
 
+### Toolkit CI
+
+[`Toolkit contracts`](../../.github/workflows/toolkit-ci.yml) 在目标为 `main` 的 PR 和 `main` push 上报告同名状态。它用 Git 比较事件基准与本次检出的提交：PR 对比 base 与测试用合并提交，push 对比 before 与新 HEAD。工具、Skills、规范、依赖、测试、fixtures、评估记录或 CI 配置变化才安装与测试；仅改普通说明文档时输出明确跳过。基准对象不可用时运行测试，不按跳过处理。
+
+GitHub `ubuntu-24.04` runner 使用固定 Node 22.24.0、Action 提交与 npm 锁文件；安装禁止生命周期脚本。`npm test` 非零时检查失败。验收相关 PR 时须等该检查成功；要由 GitHub 强制阻止合并，`main` 规则必须将 `Toolkit contracts` 设为必需检查，不能把工作流失败等同于已有分支保护。按 PR/提交查看 Actions 的提交 SHA、版本与 TAP 日志；重跑保留运行尝试记录。
+
+确定性门禁只运行 Toolkit 测试和隔离 fixtures，不执行课程代码、不调用模型、不发布。Linux 不覆盖 macOS 的 `lesson-run` OS 权限测试；涉及它时在有 `sandbox-exec` 的 macOS 上单跑 `node --test tests/lesson-workflow.test.js`。Windows 不在此门禁内。触发和主持 [手动 Agent 回归](../../evals/README.md#手动-agent-回归) 是 Toolkit 维护者职责，不以 CI 绿灯或作者自评代替。
+
 T01已实际交付Source v1契约测试：有效/无效元数据与来源、未知版本、缺字段、执行证据采集字段、完整候选摘要及变更失效、项目扩展、重复JSON键/语义ID、真实02A/L01标题映射及GitHub原始渲染响应。2026-12-08在macOS arm64 / Node.js v24.13.0执行`npm test`，17项全部通过；其他平台未实测。测试默认离线，只验证契约，不执行课程模型、Go测试或浏览器，也不提供通用CLI。GitHub实测见[锚点验证](../../spec/github-render-verification.md)。
 
 R1的T02已实际交付Profile v1与只读进度契约测试：受限YAML、未知Profile版本、缺规范、Profile与课型规范冲突、路径及符号链接越界、Adapter白名单、MAR双权威冲突、无builder、前置未完成/循环、未知课型/扩展、跨项目内容、已发布内容状态冲突及双项目成功/失败路径零写入。公开测试边界为`loadProjectProfile(root)`和`readProjectProgress(profile, lessons)`；只验证只读诊断，不执行Profile argv，不提供CLI。2026-12-08在macOS arm64 / Node.js v24.13.0执行`npm test`，T01/T02合计36项全部通过；其他平台与课程仓库验收未执行。
