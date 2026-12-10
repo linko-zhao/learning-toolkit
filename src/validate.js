@@ -190,6 +190,11 @@ async function readLessonIndex(metadataPath) {
 }
 
 export async function validate({ profile: profileInput, lesson }) {
+  const { diagnostics } = await inspectContent(profileInput, lesson);
+  return { diagnostics };
+}
+
+export async function inspectContent(profileInput, lesson) {
   let profile;
   try {
     profile = await loadProjectProfile(profileInput);
@@ -203,15 +208,21 @@ export async function validate({ profile: profileInput, lesson }) {
   }
   const diagnostics = discovered.tooMany ? [diagnostic('TOO_MANY_LESSONS', lesson, 'Validation is limited to 1000 lessons.')] : [];
   const lessons = [];
-  for (const metadataPath of discovered.paths) {
-    if (discovered.selected && metadataPath !== discovered.selected) {
-      const indexEntry = await readLessonIndex(metadataPath);
-      if (indexEntry) lessons.push(indexEntry);
-      continue;
-    }
+  const checkedReady = new Set();
+  let selected;
+  async function inspect(metadataPath) {
     const result = await validateLesson(profile, metadataPath);
     diagnostics.push(...result.diagnostics);
-    lessons.push(...result.lessons);
+    if (!result.diagnostics.some(({ severity }) => severity === 'error') && result.lessons[0]?.metadata.status === 'content-ready') {
+      checkedReady.add(result.lessons[0].metadata.id);
+    }
+    return result.lessons[0];
+  }
+  for (const metadataPath of discovered.paths) {
+    const focused = metadataPath === discovered.selected;
+    const entry = discovered.selected && !focused ? await readLessonIndex(metadataPath) : await inspect(metadataPath);
+    if (focused) selected = entry;
+    if (entry) lessons.push(entry);
   }
   const byId = new Map();
   for (const lesson of lessons) {
@@ -219,10 +230,24 @@ export async function validate({ profile: profileInput, lesson }) {
     if (byId.has(lesson.metadata.id)) diagnostics.push(diagnostic('LESSON_ID_DUPLICATE', file, `Duplicate lesson ID: ${lesson.metadata.id}`));
     byId.set(lesson.metadata.id, lesson);
   }
-  const progress = await readProjectProgress(profile, lessons.map(({ metadata }) => metadata));
+  const relevant = new Set();
+  if (selected) {
+    const pending = [selected.metadata.id];
+    while (pending.length) {
+      const id = pending.pop();
+      if (relevant.has(id)) continue;
+      relevant.add(id);
+      const entry = byId.get(id);
+      if (!entry) continue;
+      pending.push(...entry.metadata.prerequisites);
+      if (entry !== selected && entry.metadata.status === 'content-ready') await inspect(entry.metadataPath);
+    }
+  }
+  const progress = await readProjectProgress(profile, lessons.map(({ metadata }) => metadata), checkedReady);
   const publishedIds = new Set(progress.published.map(({ id }) => id));
   const missingPrerequisites = new Set();
   for (const { metadata, metadataPath } of lessons) {
+    if (discovered.selected && !relevant.has(metadata.id)) continue;
     for (const prerequisite of metadata.prerequisites) {
       if (!byId.has(prerequisite) && !publishedIds.has(prerequisite)) {
         missingPrerequisites.add(prerequisite);
@@ -230,6 +255,10 @@ export async function validate({ profile: profileInput, lesson }) {
       }
     }
   }
-  const progressDiagnostics = progress.diagnostics.filter((item) => !(item.code === 'PREREQUISITE_INCOMPLETE' && missingPrerequisites.has(item.path.split('/').at(-1))));
-  return { diagnostics: sortDiagnostics([...diagnostics, ...progressDiagnostics.map(fromExisting)]) };
+  const progressDiagnostics = progress.diagnostics.filter((item) => {
+    if (item.code !== 'PREREQUISITE_INCOMPLETE') return true;
+    const [, id, , prerequisite] = item.path.split('/');
+    return !missingPrerequisites.has(prerequisite) && (!discovered.selected || relevant.has(id));
+  });
+  return { diagnostics: sortDiagnostics([...diagnostics, ...progressDiagnostics.map(fromExisting)]), selected };
 }

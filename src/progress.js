@@ -38,7 +38,7 @@ async function readMbiProgress(profile) {
   }
 }
 
-export async function readProjectProgress(profile, lessons = []) {
+export async function readProjectProgress(profile, lessons = [], contentReady = new Set()) {
   const result = profile.progress.adapter === 'mbi-published-lessons'
     ? await readMbiProgress(profile)
     : await readMarProgress(profile);
@@ -72,11 +72,11 @@ export async function readProjectProgress(profile, lessons = []) {
       ));
     }
     for (const prerequisite of lesson.prerequisites) {
-      if (!publishedIds.has(prerequisite)) {
+      if (!publishedIds.has(prerequisite) && !contentReady.has(prerequisite)) {
         result.diagnostics.push(diagnostic(
           'PREREQUISITE_INCOMPLETE',
           `lessons/${lesson.id}/prerequisites/${prerequisite}`,
-          `Prerequisite ${prerequisite} is not published`
+          `Prerequisite ${prerequisite} is neither published nor validated as Content Ready`
         ));
       }
     }

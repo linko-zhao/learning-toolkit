@@ -23,6 +23,7 @@
 | T15 | [#16 · lesson-render、批量构建与离线产物验收](https://github.com/linko-zhao/learning-toolkit/issues/16) | R5 | P1 | #14、#15 |
 | T16 | [#17 · 正式版本集成、持续维护与最终验收](https://github.com/linko-zhao/learning-toolkit/issues/17) | R6 | P1 | #11、#12、#16 |
 | M1 固定包 | [#18 · Markdown 内容生产固定预发布版本与安装验收](https://github.com/linko-zhao/learning-toolkit/issues/18) | M1 | P0 | #11 |
+| M1 单课闭环 | [#19 · 单课 Markdown 生产、独立审查与有限修订闭环](https://github.com/linko-zhao/learning-toolkit/issues/19) | M1 | P0 | #11；固定包验收用 #18 契约 |
 
 ## 推荐顺序与优先节点
 

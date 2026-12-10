@@ -37,6 +37,8 @@ Toolkit是Skill源码唯一维护源。推荐固定Release完整安装到课程 
 
 Codex项目级发现路径以官方当前支持为准；其他Agent若需不同路径，只由安装目标Adapter显式支持并测试，不声称所有宿主会自动识别 `.agents/skills/`。多版本重名Skill不得同时安装，避免发现优先级不确定。
 
+[#19 单课闭环](../../spec/lesson-workflow-v1.md) 使用同一安装的 Profile/Validator/Skills；worker 在 macOS 独立进程中运行，reviewer 网络与写入由 OS 限制。课程所有者单独创建原子批准记录；不改权威进度。
+
 ## 三类集成契约
 
 | 契约 | 所有者 | 输入/输出与约束 |

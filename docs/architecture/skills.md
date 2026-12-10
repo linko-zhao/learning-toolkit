@@ -40,6 +40,8 @@ Content Ready 不是 Skill 自己写一个状态就完成：须匹配候选摘�
 
 Skills 通过文件契约协作，不强制依赖自动调度/子Agent框架。author交付候选，外层调用者在新上下文运行review；普通Agent无法创建独立会话时给出人工调用入口。元数据发现与完整正文按需加载是Agent能力，不承诺所有宿主都支持同样目录和工具。
 
+[#19 单课闭环](../../spec/lesson-workflow-v1.md) 组合现有 Skills，不新增 Skill 或通用 Runtime。它为每轮启动独立进程，用 OS 限制 reviewer 网络与写入，结构成功才交给独立审查；只有必修项允许有限返修。
+
 工具依赖：可读取仓库/网络研究的一种Agent、锁定版本Node工具环境和包；review需独立会话。渲染期才要求实际浏览器。未具备的工具记录阻塞，不伪造结果。安装和升级契约见 [toolchain](toolchain-and-integration.md)。
 
 ## 测试/评估与失败处理

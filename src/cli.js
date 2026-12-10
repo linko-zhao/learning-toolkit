@@ -3,7 +3,7 @@ import { install, verifyInstalled } from './install.js';
 import { migrateHtml } from './migrate-html.js';
 
 function usage(message) {
-  return { diagnostics: [{ code: 'CLI_USAGE', severity: 'error', file: '<cli>', message, hint: 'Use validate --profile <project-root> --lesson <path>, install --package <package-root> --project <project-root>, verify --project <project-root> or migrate-html --root <input-root> --input <relative-file>.' }] };
+  return { diagnostics: [{ code: 'CLI_USAGE', severity: 'error', file: '<cli>', message, hint: 'Use validate, install, verify, migrate-html, lesson-run or lesson-approve; see README.md for arguments.' }] };
 }
 
 class CliUsage extends Error {}
@@ -40,8 +40,16 @@ export async function runCli(args) {
       const options = parseOptions(args.slice(1), ['--root', '--input', '--format']);
       if (!options.root || !options.input) throw new CliUsage('Required: --root and --input.');
       output = await migrateHtml(options.root, options.input);
+    } else if (args[0] === 'lesson-run') {
+      const options = parseOptions(args.slice(1), ['--project', '--plan', '--output', '--format']);
+      if (!options.project || !options.plan || !options.output) throw new CliUsage('Required: --project, --plan and --output.');
+      output = await (await import('./lesson-workflow.js')).runLesson(options);
+    } else if (args[0] === 'lesson-approve') {
+      const options = parseOptions(args.slice(1), ['--run', '--expect', '--approver', '--format']);
+      if (!options.run || !options.expect || !options.approver?.trim()) throw new CliUsage('Required: --run, --expect and --approver.');
+      output = await (await import('./lesson-workflow.js')).approveLesson(options);
     } else {
-      output = usage('Expected the validate, install, verify or migrate-html command.');
+      output = usage('Expected validate, install, verify, migrate-html, lesson-run or lesson-approve.');
       status = 2;
     }
     if (!status) status = output.diagnostics.some(({ severity }) => severity === 'error') ? 1 : 0;
@@ -49,7 +57,7 @@ export async function runCli(args) {
     if (error instanceof CliUsage) {
       output = usage(error.message);
     } else {
-      const code = { validate: 'VALIDATOR_ENVIRONMENT', 'migrate-html': 'MIGRATION_ENVIRONMENT' }[args[0]] ?? 'INSTALLER_ENVIRONMENT';
+      const code = { validate: 'VALIDATOR_ENVIRONMENT', 'migrate-html': 'MIGRATION_ENVIRONMENT', 'lesson-run': 'WORKFLOW_ENVIRONMENT', 'lesson-approve': 'WORKFLOW_ENVIRONMENT' }[args[0]] ?? 'INSTALLER_ENVIRONMENT';
       output = { diagnostics: [{ code, severity: 'error', file: '<environment>', message: error.message, hint: 'Check the Node.js version, paths and file permissions.' }] };
     }
     status = 2;

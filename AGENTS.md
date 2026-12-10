@@ -13,4 +13,6 @@ R3已完成；T01–T10已交付Source/Profile、校验、固定安装、author/
 
 `lesson-author` 接收显式项目根、一课 ID 和授权空输出目录；只写该课 Draft，失败按 [Skill 入口](skills/lesson-author/SKILL.md) 阻塞，只运行同安装根的 validate。`lesson-review` 必须来自独立全新上下文；接收显式项目根、一个候选、候选外授权空输出，只写绑定报告与完整候选摘要的 `review.md`/`review.json`；未执行检查单列，不修改候选或发布状态，见 [Skill 入口](skills/lesson-review/SKILL.md)。评估输入在隔离目录通过 `node evals/prepare.mjs <empty-output-root> [run-1|run-2]` 重建，不得指向正式课程仓库。文档变更检查本地链接、覆盖范围和 Issue 对应关系。
 
+运行单课闭环或批准内容时先读 [单课闭环 v1](spec/lesson-workflow-v1.md)：`lesson-run` 只写隔离副本，reviewer 必须由 OS 断网并限制写入；`lesson-approve` 仅课程所有者可对指定 Reviewed 摘要调用。两者均不改正式进度或发布。
+
 lesson-migrate 入口为 `skills/lesson-migrate/SKILL.md`；只接受一节课的显式授权、固定输入和隔离输出。`node bin/learning-toolkit.mjs migrate-html --root <input-root> --input <relative-file> --format json` 使用固定 parse5 只读转换片段；任何未保留能力必须报告，不能据此改正式进度或发布。逐课明确授权的无损迁移可把来源、依赖和 SHA-256 均固定的原交互课件作为不透明 `asset`，仅在隔离断网 Chromium 中执行该原页验收；不内嵌 Markdown，不扩展到其他 HTML、课程工程、探针或构建器。

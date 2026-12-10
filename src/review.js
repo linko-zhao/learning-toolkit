@@ -8,8 +8,18 @@ import { parseJson, JsonInputError } from './json.js';
 
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 
+export function candidateDigest({ metadata, bodyBuffer, sourcesBuffer, buffers }) {
+  const { status, review, ...contentMetadata } = metadata;
+  return {
+    metadata_sha256: sha256(canonicalize(contentMetadata)),
+    body_sha256: sha256(bodyBuffer),
+    sources_sha256: sha256(sourcesBuffer),
+    resources: Object.fromEntries(Object.entries(buffers).map(([id, value]) => [id, sha256(value)]))
+  };
+}
+
 export async function validateReview({ root, lesson, validate }) {
-  const { metadata, metadataPath, bodyBuffer, sourcesBuffer, buffers } = lesson;
+  const { metadata, metadataPath, sourcesBuffer } = lesson;
   if (!metadata.review || sourcesBuffer === undefined) return [];
   const location = path.relative(root, metadataPath).split(path.sep).join('/');
   const reference = path.relative(root, path.resolve(path.dirname(metadataPath), metadata.review));
@@ -39,14 +49,7 @@ export async function validateReview({ root, lesson, validate }) {
   if (sha256(reportBuffer) !== review.report_sha256) {
     return [diagnostic('REVIEW_REPORT_MISMATCH', reference, 'Review report digest does not match the recorded report bytes.')];
   }
-  const { status, review: _review, ...contentMetadata } = metadata;
-  const expected = {
-    metadata_sha256: sha256(canonicalize(contentMetadata)),
-    body_sha256: sha256(bodyBuffer),
-    sources_sha256: sha256(sourcesBuffer),
-    resources: Object.fromEntries(Object.entries(buffers).map(([id, value]) => [id, sha256(value)]))
-  };
-  if (canonicalize(review.candidate) !== canonicalize(expected)) {
+  if (canonicalize(review.candidate) !== canonicalize(candidateDigest(lesson))) {
     return [diagnostic('REVIEW_CANDIDATE_MISMATCH', reference, 'Review candidate digests do not match the current complete lesson source.')];
   }
   return [];

@@ -60,7 +60,7 @@ node bin/learning-toolkit.mjs validate \
   --format json
 ```
 
-`--lesson` 也接受课程目录。单课模式读取 Profile 全部内容根的 sibling 元数据作为编号/依赖索引，但不校验无关 sibling 的正文或资源。`--format json` 可省略；诊断始终写 stdout，退出码为 `0`（无 error）、`1`（内容/配置错误）、`2`（调用/环境错误）。诊断含稳定 `code/severity/file/message/hint`，可获得时含 `line/column`，按路径、位置和 code 排序。孤儿资源是 warning。
+`--lesson` 也接受课程目录。单课模式读取 Profile 全部内容根的 sibling 元数据作为编号/依赖索引；只对目标和它依赖的 Content Ready 源包校验正文、资源与审查摘要。`--format json` 可省略；诊断始终写 stdout，退出码为 `0`（无 error）、`1`（内容/配置错误）、`2`（调用/环境错误）。诊断含稳定 `code/severity/file/message/hint`，可获得时含 `line/column`，按路径、位置和 code 排序。孤儿资源是 warning。
 
 校验不执行 Profile argv、Markdown/HTML、模型或实验，不联网、不写入输入树。元数据/来源各限 1 MiB，正文限 5 MiB，单资源限 20 MiB，一次最多 1000 课，AST 深度限 100。路径同时做词法与 realpath 检查；Windows drive/UNC、编码逃逸和符号链接逃逸会被拒绝。支持 Node.js 22+；路径实现使用 Node 跨平台 API，但当前实测平台与未验证项以[质量记录](docs/architecture/quality.md)为准。
 
@@ -98,6 +98,10 @@ Profile 错误抛出 `ProfileError`，其 `diagnostics` 含稳定 `code/path/mes
 
 Skill 读取原规范、正文、完整来源和声明资源，运行同一安装根的只读 validate，经暂存目录同时交付 `review.md` 与绑定报告字节及完整候选摘要的 `review.json`。逐项结论含证据、位置、严重性和修复动作；硬错误不被平均分抵消，未运行检查单列。候选任何内容变化都会使旧报告失效。无独立上下文时阻塞，不修改候选、不提升状态、不批准发布。格式见 [Review Report v1](spec/review-report-v1.md)。
 
+## 单课生产与批准
+
+macOS 上，固定安装后的 `lesson-run --project <snapshot> --plan <json> --output <new-directory>` 在隔离副本执行 author、校验及独立离线 review，默认最多两轮修订。它只交付 Reviewed；课程所有者须另以 `lesson-approve --run <directory> --expect <result-sha256> --approver <owner>` 批准。批准后的 Markdown 可作为下一课的知识前置，不等待 HTML，工程证据仍须满足。计划、Codex 调用边界、OS 限制与失败处理见 [单课闭环 v1](spec/lesson-workflow-v1.md)。
+
 ## lesson-migrate
 
 [入口与迁移报告约定](skills/lesson-migrate/SKILL.md)：提供一课的显式历史输入授权、固定版本、项目根和隔离输出。生成 Draft 前逐项核对图、实验、附件、证据、来源和理解验收；不能保留的能力阻塞。无法等价转为 Markdown 的原交互，可在逐课明确授权下保留为来源、依赖和 SHA-256 均固定的原课件 `asset`，并在隔离断网 Chromium 中验收全部交互；不内嵌 Markdown，不实现通用 Renderer。交付需只读校验、独立审查、所需浏览器证据和人工语义对照，旧证据与发布记录不变。
@@ -127,4 +131,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前产品能力为上述 Node API、契约测试、只读课程校验与 HTML 片段转换、固定 Markdown 包制作/安装/检查及三项 Skill；尚无构建、发布或正式 Release。
+当前产品能力包括 Node API、只读内容校验与 HTML 片段转换、固定包制作/安装/检查、三项 Skill 及隔离的单课生产与本地批准；尚无构建、发布或正式 Release。

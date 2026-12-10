@@ -61,6 +61,10 @@ async function verifyLock(project, lock) {
       for (const field of ['manifest_version', 'release', 'tag', 'commit', 'source', 'package_sha256']) {
         if (installed[field] !== lock[field]) diagnostics.push(problem('INSTALL_MODIFIED', LOCK, `Lock ${field} does not match the installed manifest.`));
       }
+      if (!installed.files || Object.keys(installed.files).length !== Object.keys(lock.files).length ||
+          Object.entries(installed.files).some(([name, digest]) => lock.files[name] !== digest)) {
+        diagnostics.push(problem('INSTALL_MODIFIED', LOCK, 'Lock file digests do not match the installed manifest.'));
+      }
     } catch { diagnostics.push(problem('INSTALL_MODIFIED', `${TOOLKIT}/release.json`, 'Invalid installed release manifest.')); }
   }
   toolkitFiles.delete('release.json');
