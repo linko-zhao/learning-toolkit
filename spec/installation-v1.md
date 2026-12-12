@@ -51,3 +51,7 @@ node /path/to/package/bin/learning-toolkit.mjs verify --project /path/to/course 
 安装前验证包和现有安装。任何缺失、额外或修改的受管文件（含 `release.json`）都阻塞覆盖；先显式恢复原包或人工处理。项目级互斥锁串行化 install/verify，活动进程未退出时其他命令失败。切换前在项目内暂存并重新验证完整包，锁和事务日志均先写临时文件再原子发布。新锁切换后先写 committed 标记，再清理备份；普通失败立即恢复，进程中断后下一次命令按日志恢复未提交状态，或仅清理已提交事务。回滚用 alpha 安装器显式安装仍可信的旧包；新锁记录回滚前的版本及锁摘要，不是把历史锁字节复制回来。
 
 两个命令成功且无 error 退出 `0`，包/安装一致性错误退出 `1`，调用或环境错误退出 `2`。JSON 写 stdout。测试中的断网由拒绝网络 API 的 loader 强制，证明安装和已安装脚本不依赖网络；Codex 进程内的实际选择器/UI 发现未在本仓库自动验收。
+
+### 单课工作流兼容性
+
+升级安装包时，`lesson-run` 的旧 v1 计划继续使用 macOS Strict。使用 Standard 须显式迁移计划到 v2，核准项目 SHA、输入字节、两侧推理与工具权限，并更新 worker 的会话收据。Source、Profile、安装锁和批准记录的既有格式仍可读。见 [单课闭环](lesson-workflow-v1.md)。

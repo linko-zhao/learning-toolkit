@@ -41,7 +41,13 @@ export async function runCli(args) {
       if (!options.root || !options.input) throw new CliUsage('Required: --root and --input.');
       output = await migrateHtml(options.root, options.input);
     } else if (args[0] === 'lesson-run') {
-      const options = parseOptions(args.slice(1), ['--project', '--plan', '--output', '--format']);
+      if (args.length === 2 && args[1] === '--help') {
+        process.stdout.write('Usage: lesson-run --project <root> --plan <json> --output <new-directory> [--mode standard|strict] [--format json]\n' +
+          'Version 2 plans default to Standard. Version 1 plans always use Strict (macOS sandbox-exec).\n' +
+          'See spec/lesson-workflow-v1.md for pins, worker receipts and permission boundaries.\n');
+        return 0;
+      }
+      const options = parseOptions(args.slice(1), ['--project', '--plan', '--output', '--mode', '--format']);
       if (!options.project || !options.plan || !options.output) throw new CliUsage('Required: --project, --plan and --output.');
       output = await (await import('./lesson-workflow.js')).runLesson(options);
     } else if (args[0] === 'lesson-approve') {

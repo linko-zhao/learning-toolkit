@@ -15,6 +15,6 @@ R3已完成；T01–T10已交付Source/Profile、校验、固定安装、author/
 
 修改 Toolkit 测试门禁时读 [Toolkit CI](docs/architecture/quality.md#toolkit-ci)；修改 Skill、共享教学语义或评估模型时用[独立手动回归](evals/README.md#手动-agent-回归)，只用固定输入和隔离输出，不指向正式课程仓库。文档变更检查本地链接、覆盖范围和 Issue 对应关系。
 
-运行单课闭环或批准内容时先读 [单课闭环 v1](spec/lesson-workflow-v1.md)：`lesson-run` 只写隔离副本，reviewer 必须由 OS 断网并限制写入；`lesson-approve` 仅课程所有者可对指定 Reviewed 摘要调用。两者均不改正式进度或发布。
+运行单课闭环或批准内容时先读 [单课闭环 v1](spec/lesson-workflow-v1.md)：`lesson-run` 使用固定投影；v2 计划默认 Standard，远程推理和外部权限须分开授权；v1 计划保留 Strict，Reviewer 由 OS 断网并限制写入；`lesson-approve` 仅课程所有者可对指定 Reviewed 摘要调用。两者均不改正式进度或发布。
 
 lesson-migrate 入口为 `skills/lesson-migrate/SKILL.md`；只接受一节课的显式授权、固定输入和隔离输出。`node bin/learning-toolkit.mjs migrate-html --root <input-root> --input <relative-file> --format json` 使用固定 parse5 只读转换片段；任何未保留能力必须报告，不能据此改正式进度或发布。逐课明确授权的无损迁移可把来源、依赖和 SHA-256 均固定的原交互课件作为不透明 `asset`，仅在隔离断网 Chromium 中执行该原页验收；不内嵌 Markdown，不扩展到其他 HTML、课程工程、探针或构建器。

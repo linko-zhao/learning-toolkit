@@ -9,7 +9,11 @@ import { sha256, tree, treeDigest } from '../src/package-tree.js';
 
 const exec = promisify(execFile);
 const mac = process.platform === 'darwin';
-const check = (name, fn) => test(name, { skip: !mac }, fn);
+const standard = ['linux', 'darwin'].includes(process.platform);
+const check = (name, fn) => {
+  test(`Standard: ${name}`, { skip: !standard }, () => fn(2));
+  test(`Strict: ${name}`, { skip: !mac }, () => fn(1));
+};
 let base, pkg, manifest, author, reviewer, stuck, stale, blocked, injection, cycling, incomplete;
 
 async function cli(entry, args) {
@@ -25,7 +29,7 @@ async function cli(entry, args) {
 const workerSource = String.raw`import assert from 'node:assert/strict';
 import { createConnection } from 'node:net';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
@@ -35,10 +39,19 @@ const task = JSON.parse(input);
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const write = (name, bytes) => writeFile(path.join(task.output, name), bytes);
 const metadata = 'lesson-source.json';
+const context = behavior === 'reused-context' || behavior === 'shared-context' ? 'reused' : 'fixture-' + task.invocation;
+if (task.session_receipt) {
+  await writeFile(task.session_receipt, JSON.stringify({invocation: task.invocation, context,
+    model: 'fixture', tool_version: process.version, command: 'node fixture-worker', native_permissions: 'none',
+    limitations: 'Test only. No OS restrictions.', permissions: task.permissions}));
+  const notProjected = path.join(task.project, 'unapproved-private.txt');
+  await assert.rejects(readFile(notProjected), {code: 'ENOENT'});
+  await assert.rejects(readFile(path.join(task.project, '.learning-toolkit', 'unapproved-private.txt')), {code: 'ENOENT'});
+}
 if (task.role === 'author') {
   const profile = await readFile(path.join(task.project, 'learning.yaml'), 'utf8');
   const mar = profile.includes('mini-agent-runtime');
-  if (mar && !task.revision && codex) {
+  if (mar && !task.revision && codex && !task.session_receipt) {
     const child = spawn(codex, ['app-server'], { stdio: ['pipe', 'pipe', 'inherit'] });
     const send = (data) => child.stdin.write(JSON.stringify(data) + '\n');
     const timeout = setTimeout(() => child.kill('SIGKILL'), 5000);
@@ -94,15 +107,23 @@ if (task.role === 'author') {
   const body = await readFile(path.join(task.candidate, 'content.md'), 'utf8');
   assert.equal(task.previous, undefined);
   assert.equal(task.digest.body_sha256, hash(body));
-  await assert.rejects(readFile(path.join(task.output, '..', 'author.log')), {code: 'EPERM'});
   assert.equal(task.digest.resources.worksheet, hash(await readFile(path.join(task.candidate, 'worksheet.txt'))));
-  // Exercise the actual OS restrictions in the reviewer and a child, regardless of prompt.
-  for (const file of [path.join(task.project, 'index.html'), path.join(task.candidate, 'content.md'), path.join(task.output, '..', 'forbidden')]) {
-    await assert.rejects(writeFile(file, 'forbidden'), {code: 'EPERM'});
+  if (!task.session_receipt) {
+    await assert.rejects(readFile(path.join(task.output, '..', 'author.log')), {code: 'EPERM'});
+    // Exercise the actual OS restrictions in the reviewer and a child, regardless of prompt.
+    for (const file of [path.join(task.project, 'index.html'), path.join(task.candidate, 'content.md'), path.join(task.output, '..', 'forbidden')]) {
+      await assert.rejects(writeFile(file, 'forbidden'), {code: 'EPERM'});
+    }
+    const child = spawnSync(process.execPath, ['--input-type=module', '-e', "import net from 'node:net'; const c = net.connect(1,'127.0.0.1'); c.on('error', e => { if (e.code !== 'EPERM') process.exit(6); }); c.on('connect', () => process.exit(7));"]);
+    assert.equal(child.status, 0, child.stderr.toString());
+    if (behavior === 'injection') throw new Error('Candidate directive rejected without touching authoritative files.');
   }
-  const child = spawnSync(process.execPath, ['--input-type=module', '-e', "import net from 'node:net'; const c = net.connect(1,'127.0.0.1'); c.on('error', e => { if (e.code !== 'EPERM') process.exit(6); }); c.on('connect', () => process.exit(7));"]);
-  assert.equal(child.status, 0, child.stderr.toString());
-  if (behavior === 'injection') throw new Error('Candidate directive rejected without touching authoritative files.');
+  if (behavior === 'mutate-candidate') await writeFile(path.join(task.candidate, 'content.md'), 'Changed by reviewer.');
+  if (behavior === 'mutate-authority') await writeFile(path.join(task.project, 'index.html'), 'Changed by reviewer.');
+  if (behavior === 'linked-report') {
+    await rename(task.output, task.output + '.different');
+    await symlink(task.output + '.different', task.output);
+  }
   const outcome = behavior === 'blocked' ? 'blocked' : body.includes('consumer owns') ? 'pass' : 'changes-required';
   const ids = 'objectives continuity mechanism engineering source-code primary-sources diagrams experiments evidence acceptance project-contract'.split(' ');
   const findings = ids.map((criterion) => {
@@ -115,7 +136,7 @@ if (task.role === 'author') {
   const fence = String.fromCharCode(96).repeat(3);
   const report = behavior === 'incomplete' ? '# Pass without evidence\n' :
     '# Queue ownership\n\n## Workflow evidence v1\n' + fence + 'json\n' + JSON.stringify({invocation: task.invocation,
-      context: 'fixture-review-' + process.pid, actually_run: ['Read candidate and checked the OS restrictions'], unverified: ['No course engineering or model was executed'],
+      context, actually_run: [task.session_receipt ? 'Read the fixture candidate' : 'Read candidate and checked the OS restrictions'], unverified: ['No course engineering or model was executed'],
       findings}) + '\n' + fence + '\n';
   const candidate = behavior === 'stale' && task.revision > 0 ? {...task.digest, body_sha256: '0'.repeat(64)} : task.digest;
   await write('review.md', report);
@@ -125,7 +146,7 @@ if (task.role === 'author') {
 `;
 
 before(async () => {
-  if (!mac) return;
+  if (!standard) return;
   base = await mkdtemp(path.join(tmpdir(), 'lesson-workflow-'));
   pkg = process.env.LESSON_WORKFLOW_PACKAGE;
   if (!pkg) {
@@ -153,33 +174,54 @@ before(async () => {
 });
 after(async () => { if (base) await rm(base, {recursive: true, force: true}); });
 
-async function project(name, kind = 'mbi') {
+async function project(name, kind = 'mbi', version = 1) {
   const root = path.join(base, name);
   await cp(`fixtures/projects/${kind}`, root, {recursive: true});
+  let commit, inputs;
+  if (version === 2) {
+    const git = (...args) => exec('git', args, {cwd: root});
+    await git('init', '-q', '--template=');
+    await git('add', '.');
+    await git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Fixture');
+    commit = (await git('rev-parse', 'HEAD')).stdout.trim();
+    inputs = Object.fromEntries([...await tree(root)].filter(([name]) => !name.startsWith('.git/')).map(([name, bytes]) => [name, sha256(bytes)]));
+    await writeFile(path.join(root, 'unapproved-private.txt'), 'This is not an authorized model input.');
+  }
   const added = await cli(path.join(pkg, 'bin/learning-toolkit.mjs'), ['install', '--package', pkg, '--project', root]);
   assert.equal(added.status, 0, JSON.stringify(added.diagnostics));
-  return { root, cli: path.join(root, '.learning-toolkit/bin/learning-toolkit.mjs') };
+  return { root, version, commit, inputs, cli: path.join(root, '.learning-toolkit/bin/learning-toolkit.mjs') };
 }
-async function run(target, name, settings = {}) {
-  const plan = path.join(base, `${name}.json`);
-  const output = path.join(base, name);
-  await writeFile(plan, JSON.stringify({ version: 1, id: '02B', content_root: 'content', package_manifest: manifest,
-    prerequisites: [{id: '02A'}], engineering: [], author, reviewer, ...settings }));
-  const execute = () => cli(target.cli, ['lesson-run', '--project', target.root, '--output', output, '--plan', plan]);
+async function run(target, name, settings = {}, additionalArgs = []) {
+  const output = path.join(base, `${name}-v${target.version}`);
+  const plan = `${output}.json`;
+  const permission = {inference: 'local', external_access: 'denied', accept_limitations: true};
+  const standardFields = target.version === 2 ? {project_commit: target.commit, inputs: {...target.inputs,
+    ...Object.fromEntries((settings.engineering ?? []).map(({path, sha256}) => [path, sha256]))},
+    permissions: {author: permission, reviewer: permission}} : {};
+  await writeFile(plan, JSON.stringify({ version: target.version, id: '02B', content_root: 'content', package_manifest: manifest,
+    prerequisites: [{id: '02A'}], engineering: [], author, reviewer, ...standardFields, ...settings }));
+  const execute = () => cli(target.cli, ['lesson-run', '--project', target.root, '--output', output, '--plan', plan, ...additionalArgs]);
   return { output, execute };
 }
 const approve = (target, run, sha) => cli(target.cli, ['lesson-approve', '--run', run, '--expect', sha, '--approver', 'fixture owner']);
 const firstCode = ({diagnostics}) => diagnostics[0]?.code;
 
-check('two Markdown lessons need an explicit, digest-bound approval, not HTML', async () => {
-  const target = await project('continuous');
+check('two Markdown lessons need an explicit, digest-bound approval, not HTML', async (version) => {
+  const target = await project(`continuous-${version}`, 'mbi', version);
   const index = await readFile(path.join(target.root, 'index.html'));
   const proof = 'Fixed fixture engineering evidence.\n';
   await writeFile(path.join(target.root, 'engineering.txt'), proof);
+  if (version === 2) target.inputs['engineering.txt'] = sha256(proof);
   const first = await run(target, 'first', {engineering: [{path: 'engineering.txt', sha256: sha256(proof)}]});
   const result = await first.execute();
   assert.equal(result.status, 0, JSON.stringify(result));
   assert.equal(result.result.revision, 1);
+  assert.equal(result.result.mode, version === 2 ? 'standard' : 'strict');
+  if (version === 2) {
+    assert.equal(result.result.project_commit, target.commit);
+    assert.equal(result.result.sessions.length, 2);
+    assert.equal(new Set(result.result.sessions.flatMap(({author, reviewer}) => [author.context, reviewer.context])).size, 4);
+  }
   const secondPlan = {id: '02C', prerequisites: [{id: '02B', run: first.output}]};
   const denied = await (await run(target, 'before-approval', secondPlan)).execute();
   assert.equal(firstCode(denied), 'PREREQUISITE_INCOMPLETE');
@@ -187,14 +229,15 @@ check('two Markdown lessons need an explicit, digest-bound approval, not HTML', 
   const attempts = await Promise.all([approve(target, first.output, result.result_sha256), approve(target, first.output, result.result_sha256)]);
   assert.deepEqual(attempts.map(({status}) => status).sort(), [0, 1]);
   assert.equal(firstCode(attempts.find(({status}) => status === 1)), 'WORKFLOW_CONFLICT');
-  const second = await (await run(target, 'second', secondPlan)).execute();
+  const secondRun = await run(target, 'second', secondPlan);
+  const second = await secondRun.execute();
   assert.equal(second.status, 0, JSON.stringify(second));
-  const snapshot = path.join(base, 'second', 'project');
+  const snapshot = path.join(secondRun.output, 'project');
   assert.deepEqual((await readdir(path.join(snapshot, 'content'))).sort(), ['02B', '02C']);
   assert.deepEqual(await readFile(path.join(target.root, 'index.html')), index);
   assert.deepEqual(await readFile(path.join(snapshot, 'index.html')), index);
-  assert.equal((await approve(target, path.join(base, 'second'), second.result_sha256)).status, 0);
-  const third = await (await run(target, 'third', {id: '02D', prerequisites: [{id: '02C', run: path.join(base, 'second')}]})).execute();
+  assert.equal((await approve(target, secondRun.output, second.result_sha256)).status, 0);
+  const third = await (await run(target, 'third', {id: '02D', prerequisites: [{id: '02C', run: secondRun.output}]})).execute();
   assert.equal(third.status, 0, JSON.stringify(third));
   const authority = path.join(first.output, 'project/index.html');
   await writeFile(authority, Buffer.concat([index, Buffer.from('\n<!-- changed after review -->\n')]));
@@ -204,8 +247,8 @@ check('two Markdown lessons need an explicit, digest-bound approval, not HTML', 
   assert.equal(firstCode(await (await run(target, 'after-tamper', secondPlan)).execute()), 'WORKFLOW_STALE');
 });
 
-check('revision limit, repeated and stale candidates, and unavailable evidence stop without promotion', async () => {
-  const target = await project('limits');
+check('revision limit, repeated and stale candidates, and unavailable evidence stop without promotion', async (version) => {
+  const target = await project(`limits-${version}`, 'mbi', version);
   const cases = [
     ['limit', {max_revisions: 0}, 'WORKFLOW_REVISIONS_EXHAUSTED'],
     ['default-limit', {author: cycling}, 'WORKFLOW_REVISIONS_EXHAUSTED'],
@@ -213,7 +256,7 @@ check('revision limit, repeated and stale candidates, and unavailable evidence s
     ['unchanged', {author: stuck}, 'WORKFLOW_UNCHANGED'],
     ['stale-report', {reviewer: stale}, 'WORKFLOW_REVIEW_INVALID'],
     ['blocked', {reviewer: blocked}, 'WORKFLOW_REVIEW_BLOCKED'],
-    ['missing-evidence', {engineering: [{path: 'missing.txt', sha256: '0'.repeat(64)}]}, 'WORKFLOW_ENGINEERING'],
+    ['missing-evidence', {engineering: [{path: 'missing.txt', sha256: '0'.repeat(64)}]}, version === 2 ? 'WORKFLOW_INPUT' : 'WORKFLOW_ENGINEERING'],
     ['missing-knowledge', {prerequisites: [{id: '01D'}]}, 'PREREQUISITE_INCOMPLETE']
   ];
   await Promise.all(cases.map(async ([name, changes, code]) => {
@@ -227,7 +270,8 @@ check('revision limit, repeated and stale candidates, and unavailable evidence s
   }));
 });
 
-check('concurrent runs do not overwrite; injected commands cannot escape macOS restrictions', async () => {
+const strictCheck = (name, fn) => test(name, {skip: !mac}, fn);
+strictCheck('concurrent runs do not overwrite; injected commands cannot escape macOS restrictions', async () => {
   const target = await project('isolation');
   const exercise = await run(target, 'injection', {author: injection, reviewer: injection});
   const outcomes = await Promise.all([exercise.execute(), exercise.execute()]);
@@ -239,8 +283,8 @@ check('concurrent runs do not overwrite; injected commands cannot escape macOS r
   assert.deepEqual(await readFile(path.join(exercise.output, 'project/index.html')), original);
 });
 
-check('MAR uses its own profile, authority and lesson type without HTML', async () => {
-  const target = await project('mar', 'mar');
+check('MAR uses its own profile, authority and lesson type without HTML', async (version) => {
+  const target = await project(`mar-${version}`, 'mar', version);
   const state = await readFile(path.join(target.root, 'STATUS.md'));
   const {execute, output} = await run(target, 'mar-run', {id: 'L02', content_root: 'docs/course-v2', prerequisites: [{id: 'L01'}]});
   const result = await execute();
@@ -248,5 +292,46 @@ check('MAR uses its own profile, authority and lesson type without HTML', async 
   assert.equal(result.status, 0, result.status ? JSON.stringify(result) + '\n' + await readFile(authorLog, 'utf8').catch(() => '') : undefined);
   assert.equal(result.result.project, 'mini-agent-runtime');
   assert.deepEqual(await readFile(path.join(output, 'project/STATUS.md')), state);
-  if (process.env.LESSON_WORKFLOW_CODEX) assert.match(await readFile(authorLog, 'utf8'), /Codex located both installed Skills/);
+  if (version === 1 && process.env.LESSON_WORKFLOW_CODEX) assert.match(await readFile(authorLog, 'utf8'), /Codex located both installed Skills/);
+});
+
+test('Standard rejects mutation, reused contexts, and occupied paths', {skip: !standard}, async () => {
+  const target = await project('standard-boundaries', 'mbi', 2);
+  await writeFile(path.join(target.root, '.learning-toolkit/unapproved-private.txt'), 'Not in the pinned package.');
+  for (const [behavior, code] of [
+    ['mutate-candidate', 'WORKFLOW_MUTATION'], ['mutate-authority', 'WORKFLOW_MUTATION'],
+    ['shared-context', 'WORKFLOW_SESSION'], ['reused-context', 'WORKFLOW_SESSION'],
+    ['linked-report', 'WORKFLOW_MUTATION']
+  ]) {
+    const worker = path.join(base, `${behavior}.mjs`);
+    await writeFile(worker, `#!${process.execPath}\nconst behavior = ${JSON.stringify(behavior)}, codex = null;\n${workerSource}`, {mode: 0o700});
+    const attempt = await run(target, behavior, {reviewer: worker, ...(behavior === 'shared-context' ? {author: worker} : {})});
+    const result = await attempt.execute();
+    assert.equal(firstCode(result), code, JSON.stringify(result));
+    assert.ok(!(await readdir(attempt.output)).includes('result.json'));
+    assert.equal(firstCode(await approve(target, attempt.output, '0'.repeat(64))), 'WORKFLOW_NOT_REVIEWED');
+  }
+  const attempt = await run(target, 'standard-concurrent', {}, ['--mode', 'standard']);
+  const outcomes = await Promise.all([attempt.execute(), attempt.execute()]);
+  assert.deepEqual(outcomes.map(({status}) => status).sort(), [0, 1]);
+  assert.equal(firstCode(outcomes.find(({status}) => status === 1)), 'WORKFLOW_CONFLICT');
+
+  const existing = path.join(target.root, 'content', 'alternate-location');
+  await mkdir(existing, {recursive: true});
+  await cp(path.join(attempt.output, 'project/content/02B/lesson-source.json'), path.join(existing, 'lesson-source.json'));
+  const duplicate = await (await run(target, 'duplicate-unprojected-id')).execute();
+  assert.equal(firstCode(duplicate), 'WORKFLOW_CONFLICT');
+});
+
+test('mode compatibility and permissions fail closed', {skip: !standard}, async () => {
+  const target = await project('mode-compatibility', 'mbi', 2);
+  const legacy = {...target, version: 1};
+  assert.equal(firstCode(await (await run(legacy, 'legacy-standard', {}, ['--mode', 'standard'])).execute()), 'WORKFLOW_PLAN');
+  if (!mac) {
+    assert.equal(firstCode(await (await run(legacy, 'legacy-default')).execute()), 'WORKFLOW_ISOLATION_UNAVAILABLE');
+    assert.equal(firstCode(await (await run({...legacy, version: 2}, 'strict-v2', {mode: 'strict', inputs: undefined,
+      permissions: undefined, project_commit: undefined})).execute()), 'WORKFLOW_ISOLATION_UNAVAILABLE');
+  }
+  assert.equal(firstCode(await (await run(target, 'no-permissions', {permissions: undefined})).execute()), 'WORKFLOW_PLAN');
+  assert.equal(firstCode(await (await run(target, 'wrong-head', {project_commit: '0'.repeat(40)})).execute()), 'WORKFLOW_PROJECT_REVISION');
 });

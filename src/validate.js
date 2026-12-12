@@ -189,6 +189,25 @@ async function readLessonIndex(metadataPath) {
   }
 }
 
+// Used by a projected workflow to check the original workspace without reading other lessons' bodies.
+export async function findExistingLesson(profile, id) {
+  let scanned = 0;
+  for (const reference of profile.content.roots) {
+    const root = await realpath(path.join(profile.root, reference)).catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (!root) continue;
+    if (!isInside(profile.root, root)) return { unsafe: true };
+    const { paths, tooMany } = await scanDirectory(root, profile.content.metadata);
+    scanned += paths.length;
+    if (tooMany || scanned > 1000) return { unsafe: true };
+    for (const file of paths) {
+      if ((await readLessonIndex(file))?.metadata.id === id) return { existing: path.relative(profile.root, file) };
+    }
+  }
+  return {};
+}
+
 export async function validate({ profile: profileInput, lesson }) {
   const { diagnostics } = await inspectContent(profileInput, lesson);
   return { diagnostics };
