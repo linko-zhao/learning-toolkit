@@ -19,6 +19,8 @@ Require all of these before reviewing:
 
 Do not infer independence from a changed role or reviewer name. If a separate context is unavailable or cannot be confirmed, return **blocked** and do not relabel an author/self review as independent. Never write inside the candidate or to course progress, indexes, status, release, or generated HTML.
 
+For Standard, use a fresh Agent session with native read-only access where available. Use the current candidate and authorized fixed inputs. Keep author sessions, logs, and receipts out of the review context. Bind the workflow evidence to the actual session ID and current invocation. The trusted wrapper may write the report pair when the Agent runs read-only. See `spec/lesson-workflow-v1.md` in the fixed Toolkit installation.
+
 ## 1. Bind the inputs
 
 1. Validate the Profile through the installed read-only API and confirm the validator's locked dependencies load. From the explicit project root, run:

@@ -18,6 +18,8 @@ Require all of these before writing:
 
 Do not infer the project from the current directory, select several lessons, overwrite an existing package, or write to a formal course/index/status/release location without separate course-repository authorization. An absent UI or renderer is normal for `generation.mode: markdown-only`.
 
+Use a fresh Agent session for each Standard invocation. Use only the pinned project projection and the explicit prior review for revisions. Follow the operator’s separate inference and external-access grants, and leave the session receipt to the trusted worker. See `spec/lesson-workflow-v1.md` in the fixed Toolkit installation.
+
 ## 1. Preflight
 
 1. Before reading Profile references, validate the Profile through the installed read-only API and confirm the validator's locked dependencies load. From the explicit project root, run:

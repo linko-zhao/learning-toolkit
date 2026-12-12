@@ -92,7 +92,7 @@ Skill 读取原规范、正文、完整来源和声明资源，运行同一安�
 
 ## 单课生产与批准
 
-macOS 上，固定安装后的 `lesson-run --project <snapshot> --plan <json> --output <new-directory>` 在隔离副本执行 author、校验及独立离线 review，默认最多两轮修订。它只交付 Reviewed；课程所有者须另以 `lesson-approve --run <directory> --expect <result-sha256> --approver <owner>` 批准。批准后的 Markdown 可作为下一课的知识前置，不等待 HTML，工程证据仍须满足。计划、Codex 调用边界、OS 限制与失败处理见 [单课闭环 v1](spec/lesson-workflow-v1.md)。
+固定安装后的 `lesson-run --project <root> --plan <json> --output <new-directory>` 执行 author、校验及独立 review，默认最多两轮修订。v2 计划默认 Standard，在 macOS 或 Linux/WSL 的现有工作区固定输入，可使用操作者授权的远程推理。旧 v1 计划仍走 macOS Strict；需要 OS 写入及网络限制时用 `--mode strict`。它只交付 Reviewed；课程所有者须另以 `lesson-approve --run <directory> --expect <result-sha256> --approver <owner>` 批准。批准后的 Markdown 可作为下一课的知识前置，不等待 HTML，工程证据仍须满足。计划、Codex 调用边界、OS 限制与失败处理见 [单课闭环 v1](spec/lesson-workflow-v1.md)。
 
 ## lesson-migrate
 

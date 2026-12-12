@@ -1,6 +1,6 @@
 # 工具链、分发与设计系统集成
 
-状态：T04 固定安装器、T05 lesson-author 与 T06 lesson-review 已实现；M1 #18 支持本地固定 Markdown 预发布包，兼容旧验证包。尚无正式 Release 或 Renderer。安装契约见 [固定安装包与锁](../../spec/installation-v1.md)，依据见 [内容工具调研](../research/content-toolchain.md)、[Skills调研](../research/skill-ecosystem.md)、[现有构建链审计](../research/repository-audit.md)。
+状态：T04 固定安装器、T05 lesson-author 与 T06 lesson-review 已实现；M1 #18 支持本地固定 Markdown 预发布包，兼容旧验证包。尚无正式 Release 或 Renderer。单课计划 v2 默认使用 Standard；旧 v1 固定调用保留 Strict，迁移和审计字段见 [单课闭环](../../spec/lesson-workflow-v1.md)。安装契约见 [固定安装包与锁](../../spec/installation-v1.md)，依据见 [内容工具调研](../research/content-toolchain.md)、[Skills调研](../research/skill-ecosystem.md)、[现有构建链审计](../research/repository-audit.md)。
 
 ## R1最小工具：一个包，不建平台
 
@@ -37,7 +37,7 @@ Toolkit是Skill源码唯一维护源。推荐固定Release完整安装到课程 
 
 Codex项目级发现路径以官方当前支持为准；其他Agent若需不同路径，只由安装目标Adapter显式支持并测试，不声称所有宿主会自动识别 `.agents/skills/`。多版本重名Skill不得同时安装，避免发现优先级不确定。
 
-[#19 单课闭环](../../spec/lesson-workflow-v1.md) 使用同一安装的 Profile/Validator/Skills；worker 在 macOS 独立进程中运行，reviewer 网络与写入由 OS 限制。课程所有者单独创建原子批准记录；不改权威进度。
+[#19 单课闭环](../../spec/lesson-workflow-v1.md) 使用同一安装的 Profile/Validator/Skills；Standard 在 macOS/Linux/WSL 调用独立会话，按计划授权和记录实际权限；Strict 在 macOS 由 OS 限制 reviewer 网络与写入。课程所有者单独创建原子批准记录；不改权威进度。
 
 ## 三类集成契约
 
