@@ -58,7 +58,7 @@ Mermaid源优先本地 `.mmd` + Markdown围栏或图片预览；若保留预览S
 
 前四项是内容状态，后两项是产物/发布记录，不用一个字段覆盖历史。正文/资源变化使旧review与build摘要失配，当前内容退回Draft；旧已发布产物及其历史记录保留，不改写成未发布。Profile读取现有权威进度（MBI index manifest、MAR STATUS/课程发布记录），检测矛盾但不自动回写。样板从不自动计入正式进度。
 
-[#19 单课闭环](../../spec/lesson-workflow-v1.md)只在隔离快照投影批准后的 Markdown 前置；未获所有者批准的 Reviewed 不计为 Content Ready。通用校验可检查前置源包和独立审查摘要，不能代替所有者授权。工程证据仍需项目门禁，不以无 HTML 为由阻塞。
+[单课闭环](../../spec/lesson-workflow-v1.md)要求未发布的 Markdown 前置绑定所有者批准。宿主路径核对工作区中经项目任务放入的已批准源码，兼容 Worker 路径只在隔离副本投影。通用校验不能代替所有者授权。工程证据仍需项目门禁，不以无 HTML 为由阻塞。
 
 ## Profile v1 最小 Interface
 

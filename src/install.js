@@ -268,6 +268,18 @@ async function verifyUnlocked({ project }) {
   return { diagnostics: current.diagnostics, installation: { release: current.lock.release, commit: current.lock.commit, package_sha256: current.lock.package_sha256 } };
 }
 
+export async function inspectInstalled(options) {
+  const pending = async () => (await readdir(options.project)).find((name) =>
+    name === '.learning-toolkit-operation.lock' || name.startsWith('.learning-toolkit-transaction-'));
+  const recoveryNeeded = (name) => ({ diagnostics: [problem('INSTALL_IN_PROGRESS', name,
+    'Complete installation or run verify explicitly to recover before checking a lesson.')] });
+  const before = await pending();
+  if (before) return recoveryNeeded(before);
+  const result = await verifyUnlocked(options);
+  const after = await pending();
+  return after ? recoveryNeeded(after) : result;
+}
+
 export async function verifyInstalled(options) {
   const operation = await acquireOperation(options.project);
   try {

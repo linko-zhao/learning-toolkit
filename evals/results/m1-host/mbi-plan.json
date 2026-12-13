@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "id": "02C",
+  "content_root": "content",
+  "package_manifest": "592f68182751b66fcd0b145ea939e858a56578c37d8fd9f42ee911bf59ab5d2d",
+  "project_commit": "08876b72398a656750faec1f05589bce21e567e2ce08f79d03eea64485ab908d",
+  "inputs": {
+    "learning.yaml": "5e8249e43d3d86e3d6a134b021c0c7c396c9c79d8e13b74b9408f07b53135b6b",
+    "AGENT.md": "f65db0c85801622955085259c032824df3d74747538a000eae5c31544f9fc630",
+    "curriculum-roadmap.md": "d0e78d766bc60115c56801312acccb6dda05d3de06e988c5d996af099d16e608",
+    "curriculum-spec.md": "c76346743a2f72b6071ca42f23d0e2422b634f9556e22c56e92cddcd96d58660",
+    "knowledge-map.md": "d22c8c99abb47671ba1ad6f04d81276a9fd80eee77e55fc1f77c8f62461c9ad8",
+    "lesson-spec.md": "0e1dc51924ca5f8e97f7cb4de80b506678ff3e27a21ec6f6230dcc020c2bdd0c",
+    "research-sources.md": "f0c3d877360e19904a36fa3c940d46f676f054ca77dd4593e6433eb0cc561ff8",
+    "extensions/mbi.schema.json": "9d86069fac78262e7a78fcf2a20b359ce3660818d3b9c5fa19703e059b776466",
+    "index.html": "f83efa3f942ea0cd19dfe72ca7fdd01589e0de554994ef9350b18121943941b0",
+    "docs/markdown/02b-acceptance.md": "5601bcbedd685260b4fbb01281c1ff02b691edfb32df07573fde802b55ae4ec5"
+  },
+  "permissions": {
+    "author": {
+      "inference": "https://chatgpt.com",
+      "external_access": "denied",
+      "accept_limitations": true
+    },
+    "reviewer": {
+      "inference": "https://chatgpt.com",
+      "external_access": "denied",
+      "accept_limitations": true
+    }
+  },
+  "prerequisites": [
+    {
+      "id": "02B",
+      "owner_approval": {
+        "path": "docs/markdown/02b-acceptance.md",
+        "approver": "linko-zhao",
+        "review_sha256": "5d96e4f3aad30766aaa1edb1dad1040adf295686049673c0911a173c09838b6e"
+      }
+    }
+  ],
+  "engineering": []
+}

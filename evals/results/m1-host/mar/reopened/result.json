@@ -1,0 +1,64 @@
+{
+  "mode": "host",
+  "version": 1,
+  "project": "mini-agent-runtime",
+  "id": "L02",
+  "candidate": "docs/course-v2/toolkit-profile/L02",
+  "review_level": "standard",
+  "run_sha256": "2114722411bdbd0814cc9a0b8cd1ac035ed99cd4bf7275208443bd04b256a1b4",
+  "digest": {
+    "metadata_sha256": "33e23c965548a3f650ae8643fbc57fc798ec428c8e53c6070ab7532aac50d441",
+    "body_sha256": "6d24443c7ff22bb39081b018f5489a1f81ea0fe802842e665ecf5ab721b0faed",
+    "sources_sha256": "7ce1aadc676bdef71ebfb6d6f90e0ce61fd3738c80043d077ac5845298c1df36",
+    "resources": {
+      "scenario-tests": "d5b631fd992c16a853255306ab81bf4092928f40bffa928cbb32055a9c5766d1",
+      "gate-a": "4b963f0dccbe621215e673fee7cf507be48ad12a3cdeebf75a3b291e40c821d1",
+      "test-reading": "d5b631fd992c16a853255306ab81bf4092928f40bffa928cbb32055a9c5766d1"
+    }
+  },
+  "revision": 0,
+  "prerequisites": [
+    {
+      "id": "L01"
+    }
+  ],
+  "engineering": [
+    {
+      "path": "internal/model/model.go",
+      "sha256": "bcd0f91cac766dc16f23ad53fe34392109631a0ac1ee2d59a482c569fadb76c0"
+    },
+    {
+      "path": "internal/runtime/driver.go",
+      "sha256": "eef9c906af81461a7e90d5c31be270ede585d881933dd2cc267a0f690e35593c"
+    },
+    {
+      "path": "internal/runtime/protocol.go",
+      "sha256": "0c593dc6c3f965a33c8a997c2e5e2c05caa8ef0a7a555fc144d5a4cf3de495c1"
+    },
+    {
+      "path": "integration/runtime_test.go",
+      "sha256": "d5b631fd992c16a853255306ab81bf4092928f40bffa928cbb32055a9c5766d1"
+    },
+    {
+      "path": "docs/architecture/engineering/examples/r0-accepted.json",
+      "sha256": "1fc7a896bec317cf428463110747c6d53aebc15f25ad9da36a5225ea60eb583d"
+    },
+    {
+      "path": "docs/architecture/stages/R0-Acceptance.md",
+      "sha256": "4b963f0dccbe621215e673fee7cf507be48ad12a3cdeebf75a3b291e40c821d1"
+    },
+    {
+      "path": "docs/course-v2/l02-candidate/REVIEW.md",
+      "sha256": "741b01a66afc5c45428d36a8dc814d0f8d7f016a06b91969513def76014ab515"
+    }
+  ],
+  "status": "reviewed",
+  "reviews": [
+    {
+      "invocation": "07fae4e0-b3eb-40b2-9a44-44fb7c12deb3",
+      "context": "omp:MarL02FinalReview",
+      "outcome": "pass",
+      "sha256": "90508d5ab09b61615bd711926267426dd588c4b667a05afa0607eefc1bde96f3"
+    }
+  ]
+}

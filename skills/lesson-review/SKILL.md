@@ -19,7 +19,7 @@ Require all of these before reviewing:
 
 Do not infer independence from a changed role or reviewer name. If a separate context is unavailable or cannot be confirmed, return **blocked** and do not relabel an author/self review as independent. Never write inside the candidate or to course progress, indexes, status, release, or generated HTML.
 
-For Standard, use a fresh Agent session with native read-only access where available. Use the current candidate and authorized fixed inputs. Keep author sessions, logs, and receipts out of the review context. Bind the workflow evidence to the actual session ID and current invocation. The trusted wrapper may write the report pair when the Agent runs read-only. See `spec/lesson-workflow-v1.md` in the fixed Toolkit installation.
+Use a fresh native child agent without inherited conversation, a separate session, or an independent human. Read only the authorized fixed inputs and current candidate, not author history, logs, or self-assessment. Prefer native read-only access; when the reviewer cannot write, the trusted caller saves the exact report pair to the designated output. For a `lesson-check` or `lesson-run` handoff, use the Workflow evidence block in the installed `.learning-toolkit/spec/lesson-workflow-v1.md`, binding the given invocation to the actual independent context. Record actual model/tool versions, permissions and limitations; a role change or logical restriction is not OS isolation.
 
 ## 1. Bind the inputs
 
@@ -44,7 +44,7 @@ For Standard, use a fresh Agent session with native read-only access where avail
 
 ## 2. Review every hard dimension
 
-Inspect every criterion in the report contract and all project-specific requirements. Cite exact body headings/lines, metadata/source IDs, resource paths, source revisions and original code/document locations. Check both presence and correctness; heading, section, word, or source counts are not scores and cannot establish quality.
+For Standard or the primary Deep review, assess every shared criterion and the project-specific requirements together. For an explicit supplemental Deep assignment, assess only its named scope; the primary review still covers every hard dimension. Cite exact body headings/lines, metadata/source IDs, resource paths, source revisions and original code/document locations. Check both presence and correctness; heading, section, word, or source counts are not scores.
 
 Classify each finding as `pass`, `blocker`, `required`, `suggestion`, or `unverified`. `blocker` and core `unverified` findings make the overall outcome `blocked`; any `required` finding otherwise makes it `changes-required`; otherwise it is `pass`, even with suggestions. Never average away a hard failure. Record checks not run as `unverified`, never as passes or failures.
 

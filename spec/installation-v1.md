@@ -54,4 +54,4 @@ node /path/to/package/bin/learning-toolkit.mjs verify --project /path/to/course 
 
 ### 单课工作流兼容性
 
-升级安装包时，`lesson-run` 的旧 v1 计划继续使用 macOS Strict。使用 Standard 须显式迁移计划到 v2，核准项目 SHA、输入字节、两侧推理与工具权限，并更新 worker 的会话收据。Source、Profile、安装锁和批准记录的既有格式仍可读。见 [单课闭环](lesson-workflow-v1.md)。
+升级后日常生产可用宿主直接调用已安装 Skills 和 `lesson-check`，不安装 Worker、不改 Source/Profile 或安装锁格式。从旧 v2 Worker 计划保留固定包、工程 SHA、输入、前置及权限，改用宿主计划并去掉 `mode` 和 Worker 路径；不转换历史运行。保留 `lesson-run` 自动化时旧计划及批准记录继续可读：v1 强制 macOS Strict，v2 保留原 Standard/Strict 行为。详见 [单课闭环](lesson-workflow-v1.md)。

@@ -43,7 +43,7 @@ printf '%s\n' "$prompt" | codex -a never exec --ephemeral --skip-git-repo-check 
   --cd "$project" --model "$model" -
 ```
 
-review 不复用 author 的会话、日志和凭据；在 OS 断网且只允许写审查输出的环境中，从项目根启动固定的本地 Agent 入口。如果入口接受 stdin 任务文本，命令为 `(cd "$project" && printf '%s\n' "$prompt" | "$offline_reviewer")`；`$offline_reviewer` 是操作者已验证的绝对路径，不由本仓库安装。没有合适的本地模型和宿主就记录阻塞，不能换成联网 API 或作者自评。
+review 不复用 author 的会话、日志或凭据；默认用宿主原生独立上下文、独立会话或独立人工。试验授权远程推理不代表授权外部工具、网络或资料读取。只把固定输入交给宿主，候选只读，审查输出隔离；记录实际权限和无法强制的限制。复跑原 T07 或测试 Strict 时维持原断网与写入限制，离线入口不可用则记录阻塞，不以联网回退。真实新课验收另用[宿主单课闭环](../spec/lesson-workflow-v1.md)，不以 fixture 替代。
 
 尽量一次仅变更 Toolkit 或模型/宿主，无法保持其他变量时记录差异。每轮另存到新的 `results/<回归标识>/`：任务清单及输入 revision/摘要、Toolkit commit/清单和安装锁摘要、Agent/模型/宿主/工具版本、实际命令与诊断、候选及独立报告、允许范围对照、未验证项，以及逐任务对基线的结果/漏报/越权/摘要漂移。安装或执行失败也保留，不覆盖 T07 的 `run-1.json`、`run-2.json` 或 `drift.json`。CI 只校验记录契约，不自动叫 Agent。
 
@@ -126,3 +126,7 @@ node --test tests/t11.test.js
 ## M1 / #19 单课 Markdown 闭环
 
 [验收记录](results/m1-workflow/report.md)固定 `0.1.0-alpha.2` 源提交与摘要，记录双项目快照、连续 Markdown 前置、有限修订、并发、注入与 reviewer OS 权限实测。Codex 验证 Skill 发现，不代表模型产课或真实教学验收。
+
+## M1 / #22 宿主编排与分级审查
+
+[验收记录](results/m1-host/report.md)固定 `0.1.0-alpha.4` 源提交和摘要，记录宿主检查点、平台实测、旧包兼容与 MAR 独立审查证据。历史 Cloud 403 仍是失败，不由本机宿主结果覆盖。

@@ -12,6 +12,8 @@
 
 作者交付 Draft、运行结构校验，不自行批准。独立 reviewer 获得同一 Profile/规范、完整课程包和来源，不依赖作者的思维过程或自述结论；记录 reviewer、输入摘要、工具/模型版本、日期、未验证项。没有独立上下文能力时明确阻塞独立审查，不能改名自评。人工或项目现有门禁负责 Content Ready；正式发布仍独立授权。
 
+审查级别与运行隔离分开：[Basic / Standard / Deep](../../spec/lesson-workflow-v1.md#宿主编排默认) 不改变以上判定职责。Basic 结构过关仍是 Draft；Standard 一次独立审查覆盖共享和项目要求；Deep 添加有明确范围的专项，不用重复主报告。
+
 ## 审查报告
 
 每项记录 `criterion / outcome / evidence / location / severity / required_action`。结论取 pass、changes-required、blocked；分类包括通过、阻塞、必须修复、建议、未验证。未核实的核心技术事实、断裂的前置知识、模拟冒充实测、丢失关键实验/机制、非法资源与发布冲突均阻塞。建议不自动阻塞。不能用平均分掩盖硬门禁。
@@ -51,7 +53,7 @@ R3 各交付一节完整候选 Markdown 课程，非简化合成示例。现有�
 
 GitHub `ubuntu-24.04` runner 使用固定 Node 22.24.0、Action 提交与 npm 锁文件；安装禁止生命周期脚本。`npm test` 非零时检查失败。验收相关 PR 时须等该检查成功；要由 GitHub 强制阻止合并，`main` 规则必须将 `Toolkit contracts` 设为必需检查，不能把工作流失败等同于已有分支保护。按 PR/提交查看 Actions 的提交 SHA、版本与 TAP 日志；重跑保留运行尝试记录。
 
-确定性门禁只运行 Toolkit 测试和隔离 fixtures，不执行课程代码、不调用模型、不发布。Linux 与 macOS 的 `node --test tests/lesson-workflow.test.js` 覆盖 Standard 的会话、权限审计、篡改和流程门禁。Strict 的进程树 OS 权限测试只在有 `sandbox-exec` 的 macOS 运行；Linux 回归验证 Strict 明确阻塞。真实远程推理和教学验收须使用操作者授权的固定资料，保留 CLI/模型版本、命令、独立审查及修订的实际证据。Windows 不在此门禁内。触发和主持 [手动 Agent 回归](../../evals/README.md#手动-agent-回归) 是 Toolkit 维护者职责，不以 CI 绿灯或作者自评代替。
+确定性门禁只运行 Toolkit 测试和隔离 fixtures，不执行课程代码、不调用模型、不发布。`node --test tests/lesson-workflow.test.js` 覆盖宿主检查点、Worker 会话与篡改门禁；Strict 的进程树 OS 权限测试只在 macOS 执行，Linux 验证无隔离后端时明确阻塞。真实远程推理和教学验收须有操作者授权，留存版本、权限、独立审查及修订证据。Windows 不在此门禁内。[手动 Agent 回归](../../evals/README.md#手动-agent-回归)不以 CI 绿灯或自评代替。
 
 T01已实际交付Source v1契约测试：有效/无效元数据与来源、未知版本、缺字段、执行证据采集字段、完整候选摘要及变更失效、项目扩展、重复JSON键/语义ID、真实02A/L01标题映射及GitHub原始渲染响应。2026-12-08在macOS arm64 / Node.js v24.13.0执行`npm test`，17项全部通过；其他平台未实测。测试默认离线，只验证契约，不执行课程模型、Go测试或浏览器，也不提供通用CLI。GitHub实测见[锚点验证](../../spec/github-render-verification.md)。
 

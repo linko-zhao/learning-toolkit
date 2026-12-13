@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "project": "mini-agent-runtime",
+  "id": "L02",
+  "type": "运行机制型",
+  "title": "消息角色、CallID 与完整工具组",
+  "objectives": ["手推第二轮消息并解释角色和 CallID 的归属", "用错 ID、半组和读取失败推断接纳历史、尝试计数与终止"] ,
+  "prerequisites": ["L01"],
+  "body": "content.md",
+  "sections": [
+    {"id":"question","heading":"从一条未完成的建议出发","kind":"orientation"},
+    {"id":"experiment","heading":"纸上实验：改变一处响应","kind":"experiment"},
+    {"id":"design","heading":"从约束推导消息组","kind":"mechanism"},
+    {"id":"walkthrough","heading":"一次 Run：在途、尝试、接纳","kind":"mechanism"},
+    {"id":"acceptance","heading":"理解验收：先回答再核对","kind":"acceptance"},
+    {"id":"answers","heading":"参考答案与证据边界","kind":"acceptance"}
+  ],
+  "resources": [
+    {"id":"scenario-tests","kind":"experiment","path":"integration/runtime_test.go","description":"R0-X01A 和 R0-X02 的固定测试；纸上推演不运行测试。","source_ids":["integration-tests","driver","protocol"],"parameters":{"question":"Agent 安全规范要求什么？","call_id":"c1","document_id":"security-policy","cases":"合法读取、assistant 预填 wrong、reader 返回错误"},"scenarios":["R0-X01A","R0-X02"],"expected_observations":["合法读取：第二轮三条消息，正常完成 2/1", "预填结果字段：protocol，1/0，仅 user", "读取报错推演：tool failure，1/1，仅 user"],"run_level":"纸上推演，未运行 Go","version":"78be98ad43752c007767bf1e66d4d8bd3e09ab59"},
+    {"id":"gate-a","kind":"evidence","path":"docs/architecture/stages/R0-Acceptance.md","description":"R0 Gate A 的历史行为与环境记录，不是本次运行。","source_ids":["acceptance-record"],"classification":"source-confirmed"},
+    {"id":"test-reading","kind":"evidence","path":"integration/runtime_test.go","description":"对固定场景测试的只读观察。","source_ids":["integration-tests"],"classification":"test-read"}
+  ],
+  "sources": "sources.json",
+  "acceptance": ["acceptance"],
+  "status": "draft",
+  "extensions": {}
+}
