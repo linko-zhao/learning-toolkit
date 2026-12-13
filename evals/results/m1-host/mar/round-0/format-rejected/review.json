@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "report": "review.md",
+  "report_sha256": "7c0ff81aa20880e6afc3b6ddc2ca34f50c778d1d87ad0da79753b914125fe18f",
+  "reviewer": "omp:MarL02Review / openai-codex/gpt-6.1-terra",
+  "reviewed_at": "2026-12-13T02:46:19.182Z",
+  "outcome": "changes-required",
+  "candidate": {
+    "metadata_sha256": "59913dbd653c79f001d463f0d8a4ac3464cc2dfc8a6b733e7c857e0e70261b66",
+    "body_sha256": "7c5532a892020fb58bd1a9557c6691d83d4f29b9bf0fe934fbd7946817f64e8f",
+    "sources_sha256": "7ce1aadc676bdef71ebfb6d6f90e0ce61fd3738c80043d077ac5845298c1df36",
+    "resources": {
+      "scenario-tests": "d5b631fd992c16a853255306ab81bf4092928f40bffa928cbb32055a9c5766d1",
+      "gate-a": "4b963f0dccbe621215e673fee7cf507be48ad12a3cdeebf75a3b291e40c821d1",
+      "test-reading": "d5b631fd992c16a853255306ab81bf4092928f40bffa928cbb32055a9c5766d1"
+    }
+  }
+}

@@ -126,3 +126,7 @@ node --test tests/t11.test.js
 ## M1 / #19 单课 Markdown 闭环
 
 [验收记录](results/m1-workflow/report.md)固定 `0.1.0-alpha.2` 源提交与摘要，记录双项目快照、连续 Markdown 前置、有限修订、并发、注入与 reviewer OS 权限实测。Codex 验证 Skill 发现，不代表模型产课或真实教学验收。
+
+## M1 / #22 宿主编排与分级审查
+
+[验收记录](results/m1-host/report.md)固定 `0.1.0-alpha.4` 源提交和摘要，记录宿主检查点、平台实测、旧包兼容与 MAR 独立审查证据。历史 Cloud 403 仍是失败，不由本机宿主结果覆盖。

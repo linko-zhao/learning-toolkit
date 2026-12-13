@@ -1,0 +1,11 @@
+{
+  "diagnostics": [
+    {
+      "code": "WORKFLOW_REVIEW_INVALID",
+      "severity": "error",
+      "file": "<workflow>",
+      "message": "Review evidence or provenance is incomplete or not bound to this invocation.",
+      "hint": "Correct the reported input and validate again."
+    }
+  ]
+}
