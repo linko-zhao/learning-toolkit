@@ -40,7 +40,7 @@ Content Ready 不是 Skill 自己写一个状态就完成：须匹配候选摘�
 
 Skills 通过文件契约协作，不强制依赖自动调度/子Agent框架。author交付候选，外层调用者在新上下文运行review；普通Agent无法创建独立会话时给出人工调用入口。元数据发现与完整正文按需加载是Agent能力，不承诺所有宿主都支持同样目录和工具。
 
-[#19 单课闭环](../../spec/lesson-workflow-v1.md) 组合现有 Skills，不新增 Skill 或通用 Runtime。它为每轮启动独立进程，结构校验成功才交给独立审查。Standard 由可信 worker 在独立新会话出具模型与权限记录，runner 检测受保护路径的改动。Strict 由 OS 限制 Reviewer 网络与写入。只有必修项允许有限返修。
+[单课闭环](../../spec/lesson-workflow-v1.md) 默认由宿主调用已安装 Skills；`lesson-check` 仅校验输入、候选和报告，不创建会话。Standard 合并通用教学与项目专业要求，Deep 才加专项。兼容的 `lesson-run` 仍可启动可信 Worker；Strict 的 OS 网络与写入门禁独立于审查级别。
 
 工具依赖：可读取仓库/网络研究的一种Agent、锁定版本Node工具环境和包；review需独立会话。渲染期才要求实际浏览器。未具备的工具记录阻塞，不伪造结果。安装和升级契约见 [toolchain](toolchain-and-integration.md)。
 

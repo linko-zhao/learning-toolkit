@@ -82,7 +82,7 @@ Profile 错误抛出 `ProfileError`，其 `diagnostics` 含稳定 `code/path/mes
 
 入口为 `skills/lesson-author/SKILL.md`；固定安装后由课程项目的 `.agents/skills/lesson-author/` 发现。向 Agent 提供显式项目根、唯一课程 ID 和获授权的空输出目录。Skill 读取 Profile 指向的当前规范与进度，研究固定来源，只生成一节 Draft，并用同一安装根的只读 CLI 校验。
 
-缺少规范/固定源码、配置冲突、前置未完成或工具缺失会阻塞。没有 UI/builder 不妨碍 Markdown-only 生产；不会执行课程代码、生成 HTML、更新进度或发布。交付仍需独立 lesson-review，不以作者自评代替。
+缺少规范/固定源码、配置冲突、前置未完成或工具缺失会阻塞。没有 UI/builder 不妨碍 Markdown-only 生产；不会执行课程代码、生成 HTML、更新进度或发布。新课与实质修订仍需独立审查，不以作者自评代替。
 
 ## lesson-review
 
@@ -92,7 +92,9 @@ Skill 读取原规范、正文、完整来源和声明资源，运行同一安�
 
 ## 单课生产与批准
 
-固定安装后的 `lesson-run --project <root> --plan <json> --output <new-directory>` 执行 author、校验及独立 review，默认最多两轮修订。v2 计划默认 Standard，在 macOS 或 Linux/WSL 的现有工作区固定输入，可使用操作者授权的远程推理。旧 v1 计划仍走 macOS Strict；需要 OS 写入及网络限制时用 `--mode strict`。它只交付 Reviewed；课程所有者须另以 `lesson-approve --run <directory> --expect <result-sha256> --approver <owner>` 批准。批准后的 Markdown 可作为下一课的知识前置，不等待 HTML，工程证据仍须满足。计划、Codex 调用边界、OS 限制与失败处理见 [单课闭环 v1](spec/lesson-workflow-v1.md)。
+在可信本机项目工作区，默认由 Codex 或兼容宿主直接调用已安装的 `lesson-author`、Validator 和独立 `lesson-review`；用 `lesson-check` 固定输入、绑定候选和收取报告，不启动 Worker 或模型。**Basic** 仅用于已有 Draft 的非语义编辑，不晋升状态；**Standard** 是新课默认，一份报告覆盖共享教学与项目专业门禁；**Deep** 再加项目指定的独立专项审查。没有独立上下文时可交独立人工审查，否则阻塞。
+
+课程所有者核对实际证据后，以 `lesson-approve --run <directory> --expect <result-sha256> --approver <owner>` 绑定批准；不自动修改课程或发布状态。`lesson-run` 保留为可选自动化入口，旧 v1 仍使用 macOS Strict，不回退。见 [单课闭环 v1：宿主示例、权限与兼容](spec/lesson-workflow-v1.md)。
 
 ## lesson-migrate
 
@@ -123,4 +125,4 @@ Toolkit共享研究/写作/独立审查流程、课程源规范、Profile与只�
 
 R1内容/Profile/最小校验 → R2核心Skills与完整固定安装 → R3各一节真实隔离样板与 **Markdown-only专项验收（T10）**。通过后即具备恢复日常Markdown课程生产的技术条件，无需等待设计系统；正式发布和自动化恢复仍由课程仓库独立授权。
 
-当前产品能力包括 Node API、只读内容校验与 HTML 片段转换、固定包制作/安装/检查、三项 Skill 及隔离的单课生产与本地批准；尚无构建、发布或正式 Release。
+当前产品能力包括 Node API、只读内容校验与 HTML 片段转换、固定包制作/安装/检查、三项 Skill、宿主单课检查点与本地批准；尚无构建、发布或正式 Release。

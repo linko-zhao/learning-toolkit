@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { constants } from 'node:fs';
-import { access, cp, link, lstat, mkdir, mkdtemp, open, readFile, readdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { access, cp, link, lstat, mkdir, mkdtemp, open, readFile, readdir, realpath, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -9,7 +9,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { exists, isFullCommit, sha256, safeRelative } from './package-tree.js';
 import { resolveInside, realpathInside } from './paths.js';
 import { diagnostic } from './diagnostics.js';
-import { verifyInstalled } from './install.js';
+import { inspectInstalled, verifyInstalled } from './install.js';
 import { decodeUtf8, parseJson } from './json.js';
 import { loadProjectProfile, readProjectProgress } from './profile.js';
 import { findExistingLesson, inspectContent } from './validate.js';
@@ -241,7 +241,7 @@ const dimensions = ['objectives', 'continuity', 'mechanism', 'engineering', 'sou
   'diagrams', 'experiments', 'evidence', 'acceptance', 'project-contract'];
 const text = (value) => typeof value === 'string' && Boolean(value.trim());
 
-function reviewEvidence(report, invocation, outcome, session) {
+function reviewEvidence(report, invocation, outcome, session, scope) {
   const block = report.match(/^## Workflow evidence v1\r?\n```json\r?\n([\s\S]*?)\r?\n```\s*$/m);
   if (!block) return false;
   let evidence;
@@ -260,10 +260,10 @@ function reviewEvidence(report, invocation, outcome, session) {
     required ||= item.outcome === 'required';
   }
   return (blocked ? 'blocked' : required ? 'changes-required' : 'pass') === outcome &&
-    (blocked || dimensions.every((criterion) => found.has(criterion)));
+    (blocked || (scope === undefined ? dimensions.every((criterion) => found.has(criterion)) : found.has(scope))) && evidence;
 }
 
-async function inspectReviewed(run, expected) {
+async function readReviewedResult(run, expected) {
   requireGate(!await exists(path.join(run, 'failure.json')), 'WORKFLOW_NOT_REVIEWED', 'A failed run cannot be approved.');
   const resultBytes = await readRegular(path.join(run, 'result.json')).catch((error) => {
     if (error.code !== 'ENOENT') throw error;
@@ -272,6 +272,31 @@ async function inspectReviewed(run, expected) {
   requireGate(sha256(resultBytes) === expected, 'WORKFLOW_STALE', 'The Reviewed result SHA-256 no longer matches.');
   const result = parseJson(decodeUtf8(resultBytes), 'result.json').value;
   requireGate(result.status === 'reviewed' && safeRelative(result.candidate), 'WORKFLOW_NOT_REVIEWED', 'No Reviewed result.');
+  return result;
+}
+
+async function inspectReviewed(run, expected) {
+  const result = await readReviewedResult(run, expected);
+  if (result.mode === 'host') {
+    const bytes = await readRegular(path.join(run, 'run.json'), 4 * mib);
+    requireGate(sha256(bytes) === result.run_sha256, 'WORKFLOW_STALE', 'Host preflight record changed.');
+    const state = parseJson(decodeUtf8(bytes), 'run.json').value;
+    const profile = await hostWorkspace(state, true);
+    const { digest } = await hostDraft(state, profile);
+    requireGate(same(digest, result.digest), 'WORKFLOW_STALE', 'Candidate changed after review.');
+    const round = await readJson(path.join(run, `round-${result.revision}.json`));
+    requireGate(state.plan.review_level !== 'basic' && state.plan.review_level === result.review_level &&
+      state.course === result.project && state.plan.id === result.id && state.candidate === result.candidate &&
+      result.reviews.length === 1 + (state.plan.extra_reviews?.length ?? 0) &&
+      result.reviews.every(({ invocation, outcome }, index) => outcome === 'pass' && invocation === round.reviews[index]?.invocation) &&
+      new Set([round.author, ...result.reviews.map(({ context }) => context)]).size === result.reviews.length + 1,
+    'WORKFLOW_NOT_REVIEWED', 'Host result does not contain the required independent passing reviews.');
+    for (const [index, accepted] of result.reviews.entries()) {
+      const current = await hostReport(hostReviewPath(run, result.revision, index), accepted.invocation, digest, state.plan.extra_reviews?.[index - 1]);
+      requireGate(same(current, accepted), 'WORKFLOW_STALE', 'Independent review changed after handoff.');
+    }
+    return { result };
+  }
   const profile = await loadProjectProfile(path.join(run, 'project'));
   requireGate(same(await authority(profile), result.authority), 'WORKFLOW_STALE', 'Profile, rubric or progress changed after review.');
   const candidate = await realpathInside(profile.root, result.candidate);
@@ -304,6 +329,7 @@ async function importPrerequisites(profile, prerequisites, published) {
       throw new Blocked('PREREQUISITE_INCOMPLETE', `No Content Ready approval: ${item.id}`);
     });
     const { result, candidate, lesson } = await inspectReviewed(item.run, approval.result_sha256);
+    requireGate(lesson, 'PREREQUISITE_INCOMPLETE', 'Host approvals are consumed in the host workflow, not imported into worker projections.');
     requireGate(approval.version === 1 && approval.status === 'content-ready' && text(approval.approver) &&
       approval.project === result.project && approval.id === result.id &&
       result.project === profile.project && result.id === item.id,
@@ -329,33 +355,43 @@ async function importPrerequisites(profile, prerequisites, published) {
   for (const item of prerequisites) await visit(item);
 }
 
-function checkPlan(plan, cliMode) {
-  const mode = cliMode ?? plan?.mode ?? (plan?.version === 1 ? 'strict' : 'standard');
-  requireGate(['strict', 'standard'].includes(mode) && (plan?.mode === undefined || plan.mode === mode) &&
-    (plan?.version !== 1 || mode === 'strict'), 'WORKFLOW_PLAN',
-  'Use a v2 plan for Standard; legacy v1 plans always use Strict. Explicit mode selections must agree.');
-  requireGate([1, 2].includes(plan?.version) && typeof plan.id === 'string' && id.test(plan.id) &&
+function checkPlanInputs(plan) {
+  requireGate(typeof plan.id === 'string' && id.test(plan.id) &&
     safeRelative(plan.content_root) && typeof plan.package_manifest === 'string' && hash.test(plan.package_manifest) &&
-    typeof plan.author === 'string' && path.isAbsolute(plan.author) && typeof plan.reviewer === 'string' && path.isAbsolute(plan.reviewer) &&
-    (plan.author_network === undefined || typeof plan.author_network === 'boolean') &&
     (plan.max_revisions === undefined || (Number.isSafeInteger(plan.max_revisions) && plan.max_revisions >= 0)) &&
     Array.isArray(plan.prerequisites) && plan.prerequisites.every((item) => item && typeof item.id === 'string' && id.test(item.id) && item.id !== plan.id &&
       (item.run === undefined || (typeof item.run === 'string' && path.isAbsolute(item.run)))) &&
     new Set(plan.prerequisites.map((item) => item.id)).size === plan.prerequisites.length &&
     Array.isArray(plan.engineering) && plan.engineering.every((item) => item && safeRelative(item.path) && typeof item.sha256 === 'string' && hash.test(item.sha256)),
   'WORKFLOW_PLAN', 'Invalid operator plan; see spec/lesson-workflow-v1.md.');
+}
+
+function checkInputPins(plan, reviewerRequired = true) {
+  const validPermissions = (permission) => permission?.accept_limitations === true &&
+    (permission.inference === 'local' || (typeof permission.inference === 'string' &&
+      /^https:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?$/.test(permission.inference))) &&
+    ['denied', 'authorized'].includes(permission.external_access) &&
+    (permission.external_access === 'denied' || text(permission.external_scope));
+  requireGate(plan.author_network === undefined && isFullCommit(plan.project_commit) && plan.inputs &&
+    Object.getPrototypeOf(plan.inputs) === Object.prototype && Object.hasOwn(plan.inputs, 'learning.yaml') &&
+    Object.entries(plan.inputs).every(([name, digest]) => inputPath(name) && typeof digest === 'string' && hash.test(digest)) &&
+    plan.engineering.every(({path: name, sha256: digest}) => plan.inputs[name] === digest) &&
+    validPermissions(plan.permissions?.author) && (!reviewerRequired || validPermissions(plan.permissions?.reviewer)),
+  'WORKFLOW_PLAN', 'Require project and input pins and explicit permissions for each active role.');
+}
+
+function checkPlan(plan, cliMode) {
+  const mode = cliMode ?? plan?.mode ?? (plan?.version === 1 ? 'strict' : 'standard');
+  requireGate(['strict', 'standard'].includes(mode) && (plan?.mode === undefined || plan.mode === mode) &&
+    (plan?.version !== 1 || mode === 'strict'), 'WORKFLOW_PLAN',
+  'Use a v2 plan for Standard; legacy v1 plans always use Strict. Explicit mode selections must agree.');
+  requireGate([1, 2].includes(plan?.version) &&
+    typeof plan.author === 'string' && path.isAbsolute(plan.author) && typeof plan.reviewer === 'string' && path.isAbsolute(plan.reviewer) &&
+    (plan.author_network === undefined || typeof plan.author_network === 'boolean'),
+  'WORKFLOW_PLAN', 'Invalid worker plan; see spec/lesson-workflow-v1.md.');
+  checkPlanInputs(plan);
   if (mode === 'standard') {
-    const validPermissions = (permission) => permission?.accept_limitations === true &&
-      (permission.inference === 'local' || (typeof permission.inference === 'string' &&
-        /^https:\/\/[a-zA-Z0-9.-]+(?::[0-9]+)?$/.test(permission.inference))) &&
-      ['denied', 'authorized'].includes(permission.external_access) &&
-      (permission.external_access === 'denied' || text(permission.external_scope));
-    requireGate(plan.author_network === undefined && isFullCommit(plan.project_commit) && plan.inputs &&
-      Object.getPrototypeOf(plan.inputs) === Object.prototype && Object.hasOwn(plan.inputs, 'learning.yaml') &&
-      Object.entries(plan.inputs).every(([name, digest]) => inputPath(name) && typeof digest === 'string' && hash.test(digest)) &&
-      plan.engineering.every(({path: name, sha256: digest}) => plan.inputs[name] === digest) &&
-      validPermissions(plan.permissions?.author) && validPermissions(plan.permissions?.reviewer),
-    'WORKFLOW_PLAN', 'Standard requires project and input pins and explicit permissions for both roles.');
+    checkInputPins(plan);
   } else {
     requireGate(plan.permissions === undefined && plan.inputs === undefined && plan.project_commit === undefined, 'WORKFLOW_PLAN',
       'Standard input and permission fields cannot be used with Strict.');
@@ -571,4 +607,262 @@ export function approveLesson({ run, expect, approver }) {
     await record(path.join(root, 'content-ready.json'), approval);
     return { diagnostics: [], approval };
   });
+}
+
+const hostReviewPath = (run, revision, index) => path.join(run, `round-${revision}-review-${index}`);
+
+async function hostReport(directory, invocation, digest, scope) {
+  const [report, bytes] = await (async () => {
+    requireGate(await realpath(directory) === directory && (await lstat(directory)).isDirectory() &&
+      (await readdir(directory)).length === 2 && !await exists(`${directory}.staging`),
+    'WORKFLOW_REVIEW_INVALID', 'Review output must contain only the report pair.');
+    return Promise.all(['review.md', 'review.json'].map((name) => readRegular(path.join(directory, name))));
+  })().catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+    throw new Blocked('WORKFLOW_REVIEW_INVALID', 'Independent review did not deliver both report files.');
+  });
+  const review = parseJson(decodeUtf8(bytes), 'review.json').value;
+  requireGate(validateRecord(review) && review.report === 'review.md' && sha256(report) === review.report_sha256 &&
+    same(digest, review.candidate), 'WORKFLOW_REVIEW_INVALID', 'Review pair does not bind this candidate.');
+  const evidence = reviewEvidence(decodeUtf8(report), invocation, review.outcome, null, scope);
+  requireGate(evidence && ['model', 'tool_version', 'native_permissions', 'limitations'].every((key) => text(evidence.provenance?.[key])),
+    'WORKFLOW_REVIEW_INVALID', 'Review evidence or provenance is incomplete or not bound to this invocation.');
+  return { invocation, context: evidence.context, outcome: review.outcome, sha256: sha256(bytes) };
+}
+
+async function hostPrerequisites(profile, plan, published) {
+  const checked = new Map();
+  const pending = new Set();
+  async function visit({ id, run, owner_approval: owner }) {
+    if (published.has(id)) return;
+    requireGate((run || owner) && !pending.has(id), 'PREREQUISITE_INCOMPLETE', `Missing or cyclic owner approval for ${id}.`);
+    const { existing } = await findExistingLesson(profile, id);
+    requireGate(existing, 'PREREQUISITE_INCOMPLETE', `Place the approved ${id} source and primary review in the workspace first.`);
+    const lesson = await checkedLesson(profile, path.join(profile.root, existing));
+    requireGate(lesson.metadata.status === 'content-ready', 'PREREQUISITE_INCOMPLETE', `${id} is not Content Ready.`);
+    const reviewSha = sha256(await readRegular(path.resolve(path.dirname(lesson.metadataPath), lesson.metadata.review)));
+    if (owner) {
+      requireGate(Object.hasOwn(plan.inputs, owner.path) && reviewSha === owner.review_sha256 &&
+        lesson.metadata.prerequisites.every((id) => published.has(id)),
+      'PREREQUISITE_INCOMPLETE', `Legacy ${id} needs its pinned owner decision, matching review and published predecessors.`);
+      for (const { result } of lesson.metadata.resources) {
+        if (result) requireGate(Object.hasOwn(plan.inputs, result), 'WORKFLOW_INPUT', `Pin legacy execution record: ${result}`);
+      }
+      return;
+    }
+    run = await realpath(run).catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+      throw new Blocked('PREREQUISITE_INCOMPLETE', `Approval directory is missing for ${id}.`);
+    });
+    const approval = await readJson(path.join(run, 'content-ready.json')).catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+      throw new Blocked('PREREQUISITE_INCOMPLETE', `No Content Ready approval for ${id}.`);
+    });
+    const result = await readReviewedResult(run, approval.result_sha256);
+    requireGate(approval.version === 1 && approval.status === 'content-ready' && text(approval.approver) &&
+      approval.id === id && result.id === id && approval.project === profile.project && result.project === profile.project,
+    'PREREQUISITE_INCOMPLETE', `Approval does not belong to ${id}.`);
+    if (checked.has(id)) {
+      requireGate(checked.get(id) === approval.result_sha256, 'WORKFLOW_CONFLICT', `Conflicting approvals for ${id}.`);
+      return;
+    }
+    let earlierPins = result.inputs;
+    if (result.mode === 'host') {
+      const bytes = await readRegular(path.join(run, 'run.json'), 4 * mib);
+      requireGate(sha256(bytes) === result.run_sha256, 'WORKFLOW_STALE', `The preflight for approved ${id} changed.`);
+      const { plan: prior } = parseJson(decodeUtf8(bytes), 'run.json').value;
+      earlierPins = prior.inputs;
+      for (const [index, accepted] of result.reviews.entries()) {
+        const current = await hostReport(hostReviewPath(run, result.revision, index), accepted.invocation, result.digest, prior.extra_reviews?.[index - 1]);
+        requireGate(same(current, accepted), 'WORKFLOW_STALE', `The independent reports for approved ${id} changed.`);
+      }
+    }
+    pending.add(id);
+    for (const prerequisite of result.prerequisites) await visit(prerequisite);
+    pending.delete(id);
+    requireGate(same(candidateDigest(lesson), result.digest) && reviewSha ===
+      (result.mode === 'host' ? result.reviews[0].sha256 : result.review_sha256),
+    'PREREQUISITE_INCOMPLETE', `The workspace source and primary review must match the approved ${id}.`);
+    for (const { result: file } of lesson.metadata.resources) {
+      if (!file) continue;
+      const expected = earlierPins?.[file] ?? plan.inputs[file];
+      requireGate(expected, 'WORKFLOW_INPUT', `Missing pin for approved execution record: ${file}`);
+      await pinnedBytes(profile.root, file, expected, 'WORKFLOW_INPUT');
+    }
+    await engineering(profile.root, result.engineering);
+    checked.set(id, approval.result_sha256);
+  }
+  for (const item of plan.prerequisites) await visit(item);
+}
+
+async function hostWorkspace({ project, plan, installation_lock: lock }, verify = false) {
+  requireGate(await projectHead(project) === plan.project_commit, 'WORKFLOW_PROJECT_REVISION', 'Project HEAD differs from the operator pin.');
+  for (const [name, expected] of Object.entries(plan.inputs)) await pinnedBytes(project, name, expected, 'WORKFLOW_INPUT');
+  if (verify) {
+    const { diagnostics } = await inspectInstalled({ project });
+    if (invalid(diagnostics)) throw Object.assign(new Error('Fixed installation verification failed.'), { diagnostics });
+  }
+  await pinnedBytes(project, 'learning-toolkit.lock.json', lock, 'WORKFLOW_PACKAGE');
+  await pinnedBytes(project, '.learning-toolkit/release.json', plan.package_manifest, 'WORKFLOW_PACKAGE');
+  requireGate(sha256(await readRegular(new URL('../release.json', import.meta.url))) === plan.package_manifest,
+    'WORKFLOW_PACKAGE', 'Run the checkpoints from the same pinned Toolkit installation.');
+  const profile = await loadProjectProfile(project);
+  requireGate(profile.generation.mode === 'markdown-only' && profile.content.roots.includes(plan.content_root),
+    'WORKFLOW_PLAN', 'Require a declared Markdown-only content root.');
+  requireGate(Object.entries(await authority(profile)).every(([name, digest]) => plan.inputs[name] === digest),
+    'WORKFLOW_INPUT', 'Every authority file must be pinned.');
+  const progress = await readProjectProgress(profile);
+  requireGate(!progress.diagnostics.length, 'WORKFLOW_PROGRESS', JSON.stringify(progress.diagnostics));
+  const published = new Set(progress.published.map(({ id }) => id));
+  requireGate(!published.has(plan.id), 'WORKFLOW_PROGRESS', 'Target lesson is already published.');
+  await hostPrerequisites(profile, plan, published);
+  return profile;
+}
+
+async function hostDraft({ plan, candidate }, profile) {
+  const directory = path.join(profile.root, candidate);
+  requireGate(await realpath(directory).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+  }) === directory, 'WORKFLOW_DRAFT', 'The expected Draft directory is missing or linked.');
+  const inventory = await protectedTree(directory, []);
+  const metadataFile = path.join(directory, profile.content.metadata);
+  requireGate(Object.hasOwn(inventory, metadataFile) && (await lstat(metadataFile)).isFile(),
+    'WORKFLOW_DRAFT', 'The expected Draft metadata is missing.');
+  const lesson = await checkedLesson(profile, metadataFile);
+  const { metadata } = lesson;
+  requireGate(metadata.id === plan.id && metadata.status === 'draft' && !Object.hasOwn(metadata, 'review') &&
+    same([...metadata.prerequisites].sort(), plan.prerequisites.map(({ id }) => id).sort()),
+  'WORKFLOW_DRAFT', 'Require the requested Draft and exactly the approved knowledge prerequisites.');
+  for (const resource of metadata.resources) {
+    requireGate((resource.path.startsWith(`${candidate}/`) || Object.hasOwn(plan.inputs, resource.path)) &&
+      (!resource.result || Object.hasOwn(plan.inputs, resource.result)),
+    'WORKFLOW_INPUT', `Pin all workspace resources outside the Draft and all execution records: ${resource.id}`);
+  }
+  return { digest: candidateDigest(lesson), inventory };
+}
+
+async function startHost({ project, plan: planFile, output }) {
+  const plan = await readJson(path.resolve(planFile));
+  requireGate(plan?.version === 1 && plan.mode === undefined && plan.author === undefined && plan.reviewer === undefined,
+    'WORKFLOW_PLAN', 'Use a host plan, not a worker plan.');
+  checkPlanInputs(plan);
+  plan.review_level ??= 'standard';
+  plan.change ??= 'new';
+  plan.max_revisions ??= 2;
+  requireGate(['basic', 'standard', 'deep'].includes(plan.review_level) && ['new', 'editorial', 'substantive'].includes(plan.change) &&
+    (plan.review_level !== 'basic' || plan.change === 'editorial') &&
+    (plan.review_level === 'deep' ? Array.isArray(plan.extra_reviews) && plan.extra_reviews.length > 0 &&
+      plan.extra_reviews.every(text) && new Set(plan.extra_reviews).size === plan.extra_reviews.length : plan.extra_reviews === undefined),
+  'WORKFLOW_PLAN', 'Basic requires an existing editorial Draft; Deep requires distinct supplemental scopes.');
+  requireGate(plan.prerequisites.every(({ run, owner_approval: owner }) => owner === undefined ||
+    (!run && safeRelative(owner?.path) && text(owner.approver) && typeof owner.review_sha256 === 'string' && hash.test(owner.review_sha256))),
+  'WORKFLOW_PLAN', 'A legacy owner approval requires a path pin, named approver and exact review record digest.');
+  checkInputPins(plan, plan.review_level !== 'basic');
+  project = await realpath(project);
+  output = path.join(await realpath(path.dirname(path.resolve(output))), path.basename(path.resolve(output)));
+  requireGate(resolveInside(project, path.relative(project, output)) === null, 'WORKFLOW_PLAN', 'Checkpoint output must be outside the project.');
+  const state = { project, plan, candidate: path.posix.join(plan.content_root, plan.id),
+    installation_lock: sha256(await readRegular(path.join(project, 'learning-toolkit.lock.json'), 4 * mib)) };
+  const profile = await hostWorkspace(state, true);
+  state.course = profile.project;
+  const { existing, unsafe } = await findExistingLesson(profile, plan.id);
+  const target = path.join(project, state.candidate);
+  let ancestor = path.dirname(target);
+  while (!await lstat(ancestor).catch((error) => { if (error.code !== 'ENOENT') throw error; })) ancestor = path.dirname(ancestor);
+  requireGate(await realpath(ancestor) === ancestor, 'WORKFLOW_CONFLICT', 'Candidate content root must not traverse a link.');
+  requireGate(!unsafe && (plan.change === 'new' ? !existing && !await lstat(target).catch((error) => {
+    if (error.code !== 'ENOENT') throw error;
+  }) : existing === path.join(state.candidate, profile.content.metadata)),
+  'WORKFLOW_CONFLICT', 'Target is occupied or the existing Draft is not at the planned path.');
+  if (plan.change !== 'new') state.baseline = (await hostDraft(state, profile)).digest;
+  await newDirectory(output);
+  await record(path.join(output, 'run.json'), state);
+  return { diagnostics: [], candidate: target, review_level: plan.review_level };
+}
+
+async function advanceHost(run, authorContext) {
+  run = await realpath(run);
+  const gate = path.join(run, '.checkpoint');
+  await newDirectory(gate);
+  try {
+    requireGate(!await exists(path.join(run, 'result.json')), 'WORKFLOW_CONFLICT', 'Run already completed.');
+    const stateBytes = await readRegular(path.join(run, 'run.json'), 4 * mib);
+    const state = parseJson(decodeUtf8(stateBytes), 'run.json').value;
+    const runSha = sha256(stateBytes);
+    requireGate(state.plan?.review_level, 'WORKFLOW_PLAN', 'Not a host checkpoint directory.');
+    const { plan } = state;
+    const profile = await hostWorkspace(state, true);
+    const draft = await hostDraft(state, profile);
+    const contexts = new Set();
+    const seen = new Set(state.baseline ? [canonicalize(state.baseline)] : []);
+    let revision = 0;
+    for (;; revision++) {
+      const file = path.join(run, `outcome-${revision}.json`);
+      if (!await exists(file)) break;
+      const previous = await readJson(file);
+      requireGate(previous.run_sha256 === runSha, 'WORKFLOW_STALE', 'Host preflight record changed between rounds.');
+      requireGate(previous.outcome !== 'blocked', 'WORKFLOW_REVIEW_BLOCKED', 'Independent review blocked; human intervention required.');
+      contexts.add(previous.author);
+      for (const review of previous.reviews) contexts.add(review.context);
+      seen.add(canonicalize(previous.digest));
+    }
+    requireGate(revision <= plan.max_revisions, 'WORKFLOW_REVISIONS_EXHAUSTED', 'Revision bound reached; human intervention required.');
+    const round = path.join(run, `round-${revision}.json`);
+    const result = { mode: 'host', version: 1, project: state.course, id: plan.id, candidate: state.candidate,
+      review_level: plan.review_level, run_sha256: runSha, digest: draft.digest, revision,
+      prerequisites: plan.prerequisites, engineering: plan.engineering };
+    const finish = async (status, reviews) => {
+      const completed = { ...result, status, reviews };
+      await record(path.join(run, 'result.json'), completed);
+      return { diagnostics: [], result: completed, result_sha256: sha256(json(completed)) };
+    };
+    if (authorContext !== undefined) {
+      requireGate(!contexts.has(authorContext), 'WORKFLOW_SESSION', 'Author context was already used in this run.');
+      requireGate(!seen.has(canonicalize(draft.digest)), 'WORKFLOW_UNCHANGED', 'A revision needs a different candidate digest.');
+      if (plan.review_level === 'basic') {
+        requireGate(same({ ...draft.digest, body_sha256: state.baseline.body_sha256 }, state.baseline),
+          'WORKFLOW_REVIEW_REQUIRED', 'Basic cannot change metadata, sources or resource bytes.');
+        return await finish('draft', []);
+      }
+      const reviews = ['Combined teaching and project review', ...(plan.extra_reviews ?? [])].map((scope, index) => ({
+        scope, invocation: randomUUID(), output: hostReviewPath(run, revision, index)
+      }));
+      await record(round, { ...draft, run_sha256: runSha, author: authorContext, reviews });
+      return { diagnostics: [], revision, digest: draft.digest, reviews };
+    }
+    requireGate(await exists(round), 'WORKFLOW_REVIEW_INVALID', 'Bind a validated Draft before calling an independent reviewer.');
+    const bound = await readJson(round);
+    requireGate(bound.run_sha256 === runSha, 'WORKFLOW_STALE', 'Host preflight record changed after the review handoff.');
+    const unchanged = (current) => same(current.digest, bound.digest) && same(current.inventory, bound.inventory);
+    requireGate(unchanged(draft), 'WORKFLOW_MUTATION', 'Candidate changed after the review handoff.');
+    contexts.add(bound.author);
+    const reviews = [];
+    for (const [index, request] of bound.reviews.entries()) {
+      const review = await hostReport(hostReviewPath(run, revision, index), request.invocation, bound.digest, plan.extra_reviews?.[index - 1]);
+      requireGate(!contexts.has(review.context), 'WORKFLOW_SESSION', 'Reviewer reused an author or prior review context.');
+      contexts.add(review.context);
+      reviews.push(review);
+      if (review.outcome === 'blocked') break;
+    }
+    await hostWorkspace(state);
+    requireGate(unchanged(await hostDraft(state, profile)), 'WORKFLOW_MUTATION', 'Candidate changed during review collection.');
+    if (reviews.every(({ outcome }) => outcome === 'pass')) return await finish('reviewed', reviews);
+    const outcome = reviews.some(({ outcome }) => outcome === 'blocked') ? 'blocked' : 'changes-required';
+    const archive = path.join(run, `round-${revision}-candidate`);
+    await newDirectory(archive);
+    await copySnapshot(path.join(state.project, state.candidate), archive);
+    requireGate(unchanged(await hostDraft(state, profile)), 'WORKFLOW_MUTATION', 'Candidate changed during archival.');
+    await record(path.join(run, `outcome-${revision}.json`), {
+      outcome, digest: bound.digest, author: bound.author, reviews, run_sha256: runSha
+    });
+    requireGate(outcome !== 'blocked', 'WORKFLOW_REVIEW_BLOCKED', 'Independent review blocked; human intervention required.');
+    requireGate(revision < plan.max_revisions, 'WORKFLOW_REVISIONS_EXHAUSTED', 'Revision bound reached; human intervention required.');
+    return { diagnostics: [], outcome, revision };
+  } finally {
+    await rmdir(gate);
+  }
+}
+
+export function checkHostLesson(options) {
+  return handle(() => options.run ? advanceHost(options.run, options['author-context']) : startHost(options));
 }

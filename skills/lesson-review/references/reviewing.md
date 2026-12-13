@@ -45,7 +45,7 @@ Keep actual execution separate from inspection. The reviewer normally executes o
 
 ## Project and teaching gates
 
-Apply all shared criteria and every current project-specific contract, including its own lesson type, required sections, knowledge nodes, evidence levels, fixture identities, and acceptance rules. Do not impose another project's headings, domain model, evidence levels, or release process.
+For a comprehensive review, apply all shared criteria and every current project-specific contract, including its own lesson type, required sections, knowledge nodes, evidence levels, fixture identities, and acceptance rules. A supplemental Deep review reports its assigned scope and does not replace the comprehensive review. Do not impose another project's headings, domain model, evidence levels, or release process.
 
 Check the whole quality contract: objectives and targeting; prerequisite continuity; mechanism depth; engineering causality and tradeoffs; source responsibility/calls/state; versions and primary sources; diagram/prose agreement; experiment hypothesis/parameters/prediction/steps/observation/explanation; evidence provenance and simulation boundaries; understanding questions that reject incorrect mental models; and project-specific requirements. Locate omissions at the smallest relevant section and name the absent behavior or evidence.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, readdir, rm, rmdir, writeFile } from 'node:fs/promises';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { tmpdir } from 'node:os';
@@ -334,4 +334,187 @@ test('mode compatibility and permissions fail closed', {skip: !standard}, async 
   }
   assert.equal(firstCode(await (await run(target, 'no-permissions', {permissions: undefined})).execute()), 'WORKFLOW_PLAN');
   assert.equal(firstCode(await (await run(target, 'wrong-head', {project_commit: '0'.repeat(40)})).execute()), 'WORKFLOW_PROJECT_REVISION');
+});
+
+function hostCheck(target, ...args) {
+  return cli(target.cli, ['lesson-check', ...args]);
+}
+
+async function hostPlan(target, name, settings = {}) {
+  const output = path.join(base, name);
+  const plan = `${output}.json`;
+  const permission = {inference: 'local', external_access: 'denied', accept_limitations: true};
+  await writeFile(plan, JSON.stringify({version: 1, id: '02B', content_root: 'content', package_manifest: manifest,
+    project_commit: target.commit, inputs: target.inputs, permissions: {author: permission, reviewer: permission},
+    prerequisites: [{id: '02A'}], engineering: [], ...settings}));
+  const begin = () => hostCheck(target, '--project', target.root, '--plan', plan, '--output', output);
+  const bind = (context = 'author-1') => hostCheck(target, '--run', output, '--author-context', context);
+  const finish = () => hostCheck(target, '--run', output);
+  return {output, begin, bind, finish};
+}
+
+async function hostDraft(target, {id = '02B', prerequisites = ['02A']} = {}) {
+  const directory = path.join(target.root, 'content', id);
+  await mkdir(directory, {recursive: true});
+  await writeFile(path.join(directory, 'content.md'), '<a id="mechanism"></a>\n## Mechanism\n\nThe consumer owns the dequeue offset.\n');
+  await writeFile(path.join(directory, 'sources.json'), JSON.stringify({schema_version: '1.0', sources: [
+    {id: 'fixture', title: 'Fixture document', url: 'https://example.test/reference', retrieved_at: '2026-12-08', verification: 'document-confirmed'}
+  ]}));
+  await writeFile(path.join(directory, 'lesson-source.json'), JSON.stringify({
+    schema_version: '1.0', project: 'modern-backend-infrastructure', id, type: 'A', title: 'Queue ownership',
+    objectives: ['Identify the owner'], prerequisites, body: 'content.md', sources: 'sources.json',
+    sections: [{id: 'mechanism', heading: 'Mechanism', kind: 'acceptance'}], acceptance: ['mechanism'],
+    resources: [], status: 'draft', extensions: {}
+  }));
+  return directory;
+}
+
+async function hostReport(bound, index, {context = `reviewer-${bound.revision}-${index}`, outcome = 'pass', digest = bound.digest,
+  criterion = bound.reviews[index].scope} = {}) {
+  const request = bound.reviews[index];
+  const criteria = index === 0
+    ? 'objectives continuity mechanism engineering source-code primary-sources diagrams experiments evidence acceptance project-contract'.split(' ')
+    : [criterion];
+  const evidence = {invocation: request.invocation, context, actually_run: ['Read fixed fixture documents.'],
+    provenance: {model: 'fixture', tool_version: process.version, native_permissions: 'trusted fixture', limitations: 'no OS confinement'},
+    unverified: ['No model or engineering execution.'], findings: criteria.map((criterion) => ({
+      criterion, outcome: outcome === 'changes-required' ? 'required' : outcome === 'blocked' ? 'blocker' : 'pass',
+      evidence: 'Fixture finding.', location: 'content.md', severity: outcome === 'changes-required' ? 'required' :
+        outcome === 'blocked' ? 'blocking' : 'informational', required_action: outcome === 'pass' ? 'none' : 'Check the owner.'
+    }))};
+  const report = `# Fixture review\n\n## Workflow evidence v1\n\`\`\`json\n${JSON.stringify(evidence)}\n\`\`\`\n`;
+  await mkdir(request.output, {recursive: true});
+  await writeFile(path.join(request.output, 'review.md'), report);
+  await writeFile(path.join(request.output, 'review.json'), JSON.stringify({schema_version: '1.0', report: 'review.md',
+    report_sha256: sha256(report), reviewer: context, reviewed_at: '2026-12-13T00:00:00Z', outcome, candidate: digest}));
+}
+
+test('host Standard needs one independent combined review and binds owner approval without changing Draft', {skip: !standard}, async () => {
+  const target = await project('host-standard', 'mbi', 2);
+  const run = await hostPlan(target, 'host-standard-run');
+  const preflight = await run.begin();
+  assert.equal(preflight.status, 0, JSON.stringify(preflight));
+  assert.equal(preflight.review_level, 'standard');
+  assert.equal(firstCode(await run.begin()), 'WORKFLOW_CONFLICT');
+  const candidate = await hostDraft(target);
+  const {status, ...bound} = await run.bind();
+  assert.equal(status, 0, JSON.stringify(bound));
+  assert.equal(bound.reviews.length, 1);
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_REVIEW_INVALID');
+  await hostReport(bound, 0, {context: 'author-1'});
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_SESSION');
+  await hostReport(bound, 0);
+  const outcomes = await Promise.all([run.finish(), run.finish()]);
+  assert.deepEqual(outcomes.map(({status}) => status).sort(), [0, 1]);
+  const reviewed = outcomes.find(({status}) => status === 0);
+  assert.equal(reviewed.result.status, 'reviewed');
+  assert.equal(JSON.parse(await readFile(path.join(candidate, 'lesson-source.json'))).status, 'draft');
+  const preflightFile = path.join(run.output, 'run.json');
+  const rawPreflight = await readFile(preflightFile);
+  await writeFile(preflightFile, rawPreflight.toString() + '\n');
+  assert.equal(firstCode(await approve(target, run.output, reviewed.result_sha256)), 'WORKFLOW_STALE');
+  await writeFile(preflightFile, rawPreflight);
+  assert.equal(firstCode(await approve(target, run.output, '0'.repeat(64))), 'WORKFLOW_STALE');
+  assert.equal((await approve(target, run.output, reviewed.result_sha256)).approval.status, 'content-ready');
+  const nextPlan = {id: '02C', prerequisites: [{id: '02B', run: run.output}]};
+  assert.equal(firstCode(await (await hostPlan(target, 'host-before-integration', nextPlan)).begin()), 'PREREQUISITE_INCOMPLETE');
+  const metadata = path.join(candidate, 'lesson-source.json');
+  await writeFile(metadata, JSON.stringify({...JSON.parse(await readFile(metadata)), status: 'content-ready', review: 'review.json'}));
+  for (const name of ['review.json', 'review.md']) await cp(path.join(bound.reviews[0].output, name), path.join(candidate, name));
+  assert.equal((await (await hostPlan(target, 'host-after-integration', nextPlan)).begin()).status, 0);
+  const decision = 'owner-decision.md';
+  const ownerApproval = 'Fixture owner accepted the independent review of 02B.\n';
+  await writeFile(path.join(target.root, decision), ownerApproval);
+  const legacyPlan = {id: '02C', inputs: {...target.inputs, [decision]: sha256(ownerApproval)}, prerequisites: [{
+    id: '02B', owner_approval: {path: decision, approver: 'fixture owner',
+      review_sha256: sha256(await readFile(path.join(candidate, 'review.json')))}
+  }]};
+  assert.equal((await (await hostPlan(target, 'host-legacy-prerequisite', legacyPlan)).begin()).status, 0);
+  legacyPlan.prerequisites[0].owner_approval.review_sha256 = '0'.repeat(64);
+  assert.equal(firstCode(await (await hostPlan(target, 'host-legacy-stale-review', legacyPlan)).begin()), 'PREREQUISITE_INCOMPLETE');
+});
+
+test('host Basic only validates an existing editorial Draft and cannot be approved', {skip: !standard}, async () => {
+  const target = await project('host-basic', 'mbi', 2);
+  assert.equal(firstCode(await (await hostPlan(target, 'basic-new', {review_level: 'basic'})).begin()), 'WORKFLOW_PLAN');
+  assert.equal(firstCode(await (await hostPlan(target, 'basic-facts', {review_level: 'basic', change: 'substantive'})).begin()), 'WORKFLOW_PLAN');
+  const candidate = await hostDraft(target);
+  const run = await hostPlan(target, 'basic-editorial', {review_level: 'basic', change: 'editorial'});
+  assert.equal((await run.begin()).status, 0);
+  const sources = path.join(candidate, 'sources.json');
+  const original = await readFile(sources);
+  await writeFile(sources, original.toString().replace('Fixture document', 'Different evidence'));
+  assert.equal(firstCode(await run.bind()), 'WORKFLOW_REVIEW_REQUIRED');
+  await writeFile(sources, original);
+  const body = path.join(candidate, 'content.md');
+  await writeFile(body, (await readFile(body, 'utf8')) + '\n');
+  const checked = await run.bind();
+  assert.equal(checked.result.status, 'draft', JSON.stringify(checked));
+  assert.equal(firstCode(await approve(target, run.output, checked.result_sha256)), 'WORKFLOW_NOT_REVIEWED');
+});
+
+test('host Deep requires its supplemental review and stops at the revision limit', {skip: !standard}, async () => {
+  const target = await project('host-deep', 'mbi', 2);
+  const run = await hostPlan(target, 'deep-run', {review_level: 'deep', extra_reviews: ['Check queue ownership against the engineering record'], max_revisions: 1});
+  assert.equal((await run.begin()).status, 0);
+  const candidate = await hostDraft(target);
+  const initial = await run.bind();
+  await hostReport(initial, 0);
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_REVIEW_INVALID');
+  await hostReport(initial, 1, {criterion: 'objectives'});
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_REVIEW_INVALID');
+  await hostReport(initial, 1, {outcome: 'changes-required'});
+  assert.equal((await run.finish()).revision, 0);
+  assert.equal(firstCode(await run.bind('author-2')), 'WORKFLOW_UNCHANGED');
+  const body = path.join(candidate, 'content.md');
+  await writeFile(body, (await readFile(body, 'utf8')) + '\nThe producer has a separate offset.\n');
+  assert.equal(await readFile(path.join(run.output, 'round-0-candidate/content.md'), 'utf8'),
+    '<a id="mechanism"></a>\n## Mechanism\n\nThe consumer owns the dequeue offset.\n');
+  const revised = await run.bind('author-2');
+  await hostReport(revised, 0, {digest: initial.digest});
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_REVIEW_INVALID');
+  await hostReport(revised, 0, {context: 'reviewer-0-0'});
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_SESSION');
+  await hostReport(revised, 0);
+  await hostReport(revised, 1, {outcome: 'changes-required'});
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_REVISIONS_EXHAUSTED');
+  assert.equal(firstCode(await run.bind('author-3')), 'WORKFLOW_REVISIONS_EXHAUSTED');
+  assert.equal(firstCode(await approve(target, run.output, '0'.repeat(64))), 'WORKFLOW_NOT_REVIEWED');
+});
+
+test('host blocks missing prerequisites, occupied IDs and mutation of authority or the bound Draft', {skip: !standard}, async () => {
+  const target = await project('host-boundaries', 'mbi', 2);
+  assert.equal(firstCode(await (await hostPlan(target, 'host-missing-knowledge', {prerequisites: [{id: '01D'}]})).begin()), 'PREREQUISITE_INCOMPLETE');
+  const badPin = '0'.repeat(64);
+  assert.equal(firstCode(await (await hostPlan(target, 'host-missing-engineering', {
+    inputs: {...target.inputs, 'missing-proof.txt': badPin}, engineering: [{path: 'missing-proof.txt', sha256: badPin}]
+  })).begin()), 'WORKFLOW_INPUT');
+  const authorityFile = path.join(target.root, 'index.html');
+  const originalIndex = await readFile(authorityFile);
+  const conflicting = originalIndex.toString() + '\n<script id="published-lessons" type="application/json">{}</script>\n';
+  await writeFile(authorityFile, conflicting);
+  assert.equal(firstCode(await (await hostPlan(target, 'host-conflicting-progress', {
+    inputs: {...target.inputs, 'index.html': sha256(conflicting)}
+  })).begin()), 'WORKFLOW_PROGRESS');
+  await writeFile(authorityFile, originalIndex);
+  const run = await hostPlan(target, 'host-mutating');
+  const pending = path.join(target.root, '.learning-toolkit-transaction-test');
+  await mkdir(pending);
+  assert.equal(firstCode(await (await hostPlan(target, 'host-pending-install')).begin()), 'INSTALL_IN_PROGRESS');
+  assert.deepEqual(await readdir(pending), []);
+  await rmdir(pending);
+  assert.equal((await run.begin()).status, 0);
+  const candidate = await hostDraft(target);
+  assert.equal(firstCode(await (await hostPlan(target, 'host-duplicate')).begin()), 'WORKFLOW_CONFLICT');
+  const bound = await run.bind();
+  await hostReport(bound, 0);
+  const index = path.join(target.root, 'index.html');
+  const bytes = await readFile(index);
+  await writeFile(index, bytes.toString() + '\n<!-- changed authority -->\n');
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_INPUT');
+  await writeFile(index, bytes);
+  const body = path.join(candidate, 'content.md');
+  await writeFile(body, (await readFile(body, 'utf8')) + '\nChanged during review.\n');
+  assert.equal(firstCode(await run.finish()), 'WORKFLOW_MUTATION');
+  assert.equal(firstCode(await approve(target, run.output, '0'.repeat(64))), 'WORKFLOW_NOT_REVIEWED');
 });
