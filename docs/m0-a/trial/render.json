@@ -1,5 +1,0 @@
-{
-  "workbench": [
-    {"resource": "./attachments/requests.json", "script": "./workbench/cache.js"}
-  ]
-}

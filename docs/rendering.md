@@ -1,6 +1,6 @@
 # 从 Markdown 到离线 HTML 的公共转换契约
 
-适用范围为 [#33 · T02](https://github.com/linko-zhao/learning-toolkit/issues/33) 的 M0-A 文档验收。依据 [设计规格 1.0](baselines/v1.0/learning-toolkit-spec-v1.0.md) 和 [作者基线](baselines/v1.0/learning-toolkit-authoring-v1.0.md)。尚无通过这些用例的发行版。
+适用范围为 [#33 · T02](https://github.com/linko-zhao/learning-toolkit/issues/33) 的 M0-A 文档验收。依据 [设计规格 1.0](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/baselines/v1.0/learning-toolkit-spec-v1.0.md) 和 [作者基线](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/baselines/v1.0/learning-toolkit-authoring-v1.0.md)。尚无通过这些用例的发行版。
 
 - **有效要求**来自规格的有效决定。单份普通 Markdown 即可转换，文件名和目录自由。无课程注册、选课、审查状态、Source v1、教学角色或特定课型依赖。课程自行管理生产与发布。
 - **样例约定**固定本阶段能从输入手工推导的结果。下文的行号从 1 开始，空行也计数。给出目标和诊断含义，供后续测试比对。
@@ -168,4 +168,4 @@ title: 不要丢掉我
 - **分工**。Toolkit 输出语义 DOM、标题 ID、导航链接和控件入口，初始化固定 LDS 一次。LDS 负责响应式布局、滚动高亮及阅读行为。以 0.3.0 为对照，固定正式资源与许可。通用能力缺口单列评估，不在课程复制算法。升级前保留旧工具及资源锁供回退。
 - **T04、T06、T09**。同一输入比较 build 与 check 的内容诊断和稳定顺序。check 完整转换并清理临时文件，无持久输出。build 单验目标与输入、配置、资源重叠及写入失败恢复。选项名、退出码、JSON 字段由 T04 黑盒用例确定。两模式各重建两次，在固定工具、依赖、字体、LDS 和浏览器环境中比对单页摘要、目录相对路径与逐文件摘要，跨环境核对语义、图示、附件字节与行为。
 - **T10、T11**。共用一次配置定位。搜索、源码放大和行定位待定。脚本包装、挂载签名、加载顺序和离线传数据须经双模式验证。未提供真实课程模块时保留未测项。
-- **T12、T13**。先以 Chromium 检查窄屏、宽屏、200% 缩放、键盘和主题，里程碑增测 WebKit、Firefox 与移动设备。区分模拟和实机。结合[双仓差异矩阵](m0-a/baselines.md)在隔离副本逐项核对真实内容、资源和交互，另验原生新课，区分预期变化、缺陷与未测项。不得手改生成页补齐结果。
+- **T12、T13**。先以 Chromium 检查窄屏、宽屏、200% 缩放、键盘和主题，里程碑增测 WebKit、Firefox 与移动设备。区分模拟和实机。结合[双仓差异矩阵](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/m0-a/baselines.md)在隔离副本逐项核对真实内容、资源和交互，另验原生新课，区分预期变化、缺陷与未测项。不得手改生成页补齐结果。
