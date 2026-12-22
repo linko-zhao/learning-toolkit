@@ -63,8 +63,8 @@ L164 起保留预测与数据下载。旧 mar.scenario 改由课程提供本地�
 |objectives[0]|L11 双时间线、L25–59 等待与取消|导读未点明两条信号，在 L11 的标注要求加入「入口等待、取消」，对照图中两事务的终态|
 |objectives[1]|L11 首轮证据反驳、L71–81 观察窗口|已覆盖，保留重试前的反例与 0/0、1/1|
 |objectives[2]|L11 原键和副作用、L93–97 重试|已覆盖，核对同意图、冲突与重复购买边界|
-|order-topology|L15 order.svg|保留「一笔订单的权威记录在哪里？」完整 title 与 alt，在图下标出 SYS、ENV、CFG，核实线写入、虚线未启用|
-|transaction-timeline|L53 timeline.svg|保留「为什么同样的 504 不能判单？」完整 title 与 alt，标出 CFG、ER、API、DDL、RUN，核横带处终态|
+|order-topology|L15 order.svg|保留「一笔订单的权威记录在哪里？实线为 W01 写入，虚线为未启用路径。」完整 title 与 alt，在图下标出 SYS、ENV、CFG，核实线写入、虚线未启用|
+|transaction-timeline|L53 timeline.svg|保留「为什么同样的 504 不能判单？沿两侧虚线向下读，在横带处比较事务状态。」完整 title 与 alt，标出 CFG、ER、API、DDL、RUN，核横带处终态|
 |diagnostic 1.2|L29、51、55、63、65、101|沿用 CFG、RUN、API、DDL。核路由 600 ms、客户端 1500 ms、等待上限 2000 ms、sku-01 数量 1。建连 250 ms 单列。L1 合成推演，L2 未取得，L3 未执行|
 |references|L175–182 sources.json|下载保留来源 ID、版本与摘要。上游测试仅为只读断言，图下来源可经索引追溯|
 |API|L184 ../../labs/week-01/main.go 27–209|核双写、提交与等待|
