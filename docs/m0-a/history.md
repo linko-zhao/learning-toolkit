@@ -32,7 +32,7 @@ git status --short
 
 - 当前副本从同一 SHA 的本地克隆取得。Linux 6.18.64 x86_64，Node v24.22.3，npm 11.19.1。15 个文件，2,527 行，132,435 字节。直接运行依赖 9，无开发依赖，锁中除根外 80 个安装位置，实际安装 80 包、6,546,684 字节。锁 SHA-256 为 `b307e2c3dd80887a197232f7147bcf8d51a1334e06686d2baf619fb05b1d06dd`。
 - 首次默认缓存无法建目录，npm ci 失败。未安装即运行的测试报缺 jsonc-parser 等，40 项中 0 通过、36 失败、4 跳过，不能作为正常基线。切换临时缓存后安装退出 0，lesson-check 帮助输出三种调用及宿主检查点，退出 0。
-- npm test 退出 0，96 项中 92 通过、0 失败、4 跳过，126.285 秒。与历史计数一致。tests/lesson-workflow.test.js:11–15,273 按平台跳过 Strict 的双课批准、修订停止、MAR Profile 及 macOS 并发与注入限制用例。未测 macOS Strict、Windows 和本提交的 Node 22。临时克隆 git status --short 为空。
+- npm test 退出 0，96 项中 92 通过、0 失败、4 跳过，126.285 秒。与历史计数一致。tests/lesson-workflow.test.js:11–15,273 按平台跳过 Strict 的双课批准、修订停止、MAR Profile 及 macOS 并发与注入限制用例。该副本未测 macOS Strict、Windows。Node 22 的独立复测见[主控记录](README.md)。临时克隆 git status --short 为空。
 - [历史 CI](https://github.com/linko-zhao/learning-toolkit/actions/runs/49061674923/job/150914499078) 的运行提交为 `f4b12f385f2c8116b663a1d4b2f0e299cb61b51a4830f199d639a19bf13eac16`，API 确认 job 成功。Node 22.24.0 下 96 项、92 通过、0 失败、4 跳过来自 #32，日志下载返回 403，未逐行复核。
 - 本版本未实现新 build/check、HTML 和 Mermaid 渲染。新 npm 包体积、浏览器增量、固定页面开销、双模式大小及三类样板冷热耗时不适用。旧 alpha 制品大小未测，原归档只在历史本地交付。真实课程生产、远程模型、浏览器和签批均未运行。
 
