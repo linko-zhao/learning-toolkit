@@ -3,24 +3,38 @@
   "version": "0.0.0-dev",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
-  "bin": { "learning-toolkit": "dist/cli.js" },
-  "files": ["dist", "docs/authoring.md"],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "learning-toolkit": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "docs/authoring.md"
+  ],
   "exports": {},
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "browser:smoke": "node tests/browser/gate-a.mjs --smoke",
+    "browser:gate-a": "node tests/browser/gate-a.mjs"
   },
   "dependencies": {
     "@xmldom/xmldom": "0.9.12",
+    "hast-util-to-html": "9.0.7",
+    "mdast-util-to-string": "4.0.0",
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
+    "remark-rehype": "11.1.2",
     "unified": "11.0.5"
   },
   "devDependencies": {
+    "@types/hast": "3.0.5",
     "@types/mdast": "4.0.4",
     "@types/node": "22.20.8",
+    "playwright": "1.66.1",
     "typescript": "5.9.3"
   }
 }

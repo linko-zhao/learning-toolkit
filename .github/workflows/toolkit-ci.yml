@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, codex/m0-c-typescript]
+    branches: [main, codex/m1-a-core]
 
 permissions:
   contents: read
@@ -33,3 +33,9 @@ jobs:
         run: |
           node dist/cli.js --version
           node dist/cli.js --help
+      - name: Verify the shared Markdown fixture without writing a preview
+        run: node dist/cli.js check tests/fixtures/gate-a/lesson.md --json
+      - name: Install the Playwright Chromium headless shell
+        run: node_modules/.bin/playwright install --only-shell chromium
+      - name: Open the CLI preview offline alongside its source files
+        run: npm run browser:smoke

@@ -1,6 +1,6 @@
 # Learning Toolkit
 
-目标是把一份普通 Markdown 转成可离线阅读的 HTML。当前开发版已提供 TypeScript 工程、Markdown 解析、诊断排序、本地资源路径检查与静态 SVG 检查。**尚不能生成或检查课件**，命令行只支持帮助与开发版本查询。
+目标是把一份普通 Markdown 转成可离线阅读的 HTML。当前开发版支持普通 Markdown 的本地 HTML 预览和检查。图片等资源仍需保留在原处。离线单文件封装、LDS 页面和两级目录待后续集成。
 
 ## 从源码运行
 
@@ -14,7 +14,27 @@ node dist/cli.js --help
 node dist/cli.js --version
 ```
 
-`npm test` 会先编译，再测试 dist 中的 JavaScript。单独编译用 `npm run build`。当前包仅供本地开发，未发布。未来的 build 和 check 命令由 [#34](https://github.com/linko-zhao/learning-toolkit/issues/34) 实现。
+`npm test` 会先编译，再测试 dist 中的 JavaScript。单独编译用 `npm run build`。当前包仅供本地开发，未发布。
+## 生成和检查预览
+
+在仓库根目录运行以下样例。第一条只检查，第二条把预览写到仓库根目录。
+
+```sh
+node dist/cli.js check tests/fixtures/gate-a/lesson.md --json
+node dist/cli.js build tests/fixtures/gate-a/lesson.md -o preview.html
+```
+
+- `build <输入> [-o <输出>] [--json]` 默认写入正文同目录的同名 .html。可用 `--output` 代替 `-o`。已有普通文件可能被替换，父目录须已存在。
+- `check <输入> [--json]` 走同一转换过程，不写文件，不接受输出参数。
+- 输入紧跟命令，选项不可重复。命令行路径相对调用目录，正文引用相对正文目录，资源不得超出该目录。以连字符开头的文件名请加 `./`。暂不支持配置、扩大资源根或目录模式。
+- 成功退出 0，内容错误退出 1，参数、输入读取、转换环境或写入错误退出 2。警告不阻止输出。文本模式成功时标准输出为绝对输出路径或 `OK`，诊断和用法错误写标准错误。
+- `--json` 时标准输出仅一份 JSON。上例检查得到 `{"success":true,"diagnostics":[]}`。构建成功另含 `output` 绝对路径。诊断按文件、行列、目标和稳定字段排序，位置从 1 开始。
+
+若 `a.md` 只有 `![图](missing.png)` 且图片缺失，文本诊断为 `a.md:1:1 error INVALID_RESOURCE 本地资源不存在、越界或路径无效：missing.png`。JSON 模式输出如下。
+
+```json
+{"success":false,"diagnostics":[{"file":"a.md","line":1,"column":1,"code":"INVALID_RESOURCE","severity":"error","message":"本地资源不存在、越界或路径无效：missing.png"}]}
+```
 
 ## 文档
 
