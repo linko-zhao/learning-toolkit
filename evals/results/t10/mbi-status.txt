@@ -1,7 +1,0 @@
- M index.html
-?? .agents/
-?? .learning-toolkit/
-?? content/
-?? extensions/
-?? learning-toolkit.lock.json
-?? learning.yaml
