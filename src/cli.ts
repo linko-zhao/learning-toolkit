@@ -42,7 +42,7 @@ if (args.length === 1 && args[0] === '--version') {
   console.log(version);
 } else if (args.length === 1 && args[0] === '--help') {
   console.log(usage);
-  console.log('Development preview. Local files must remain available.');
+  console.log('Development preview. Images are embedded. Linked attachments must remain available.');
 } else {
   const options = parse(args);
   if (options) report(await preview(options));

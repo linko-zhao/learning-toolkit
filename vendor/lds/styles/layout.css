@@ -1,0 +1,179 @@
+:root { --lds-header-height: var(--layout-header); }
+:root[data-lds-anchored] { overflow-anchor: none; }
+.lds-page-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  border-bottom: var(--border-width) solid var(--border-default);
+  background: var(--bg-surface);
+}
+.lds-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-block-size: var(--layout-header);
+  max-inline-size: var(--layout-wide);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+.lds-brand {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--control-min);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.lds-brand strong {
+  margin-inline-end: 0.3125rem;
+  color: var(--link-text);
+  font-size: 1.0625rem;
+  letter-spacing: 0.04em;
+}
+.lds-header-tools { display: flex; align-items: center; gap: 0.875rem; }
+.lds-header-lab, .lds-compact-nav { display: none; }
+.lds-header-lab {
+  align-items: center;
+  min-block-size: var(--control-min);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.lds-compact-nav {
+  inline-size: 5rem;
+  min-inline-size: var(--control-min);
+  min-block-size: var(--control-min);
+  max-inline-size: 100%;
+  color: var(--link-text);
+  font-size: 1rem;
+}
+@media (width < 75rem) {
+  .lds-header-lab { display: inline-flex; }
+  :root[data-lds-compact-nav] .lds-compact-nav { display: block; }
+  :root[data-lds-compact-nav] .lds-toc { display: none; }
+}
+.lds-skip-link {
+  position: fixed;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 3;
+  padding: var(--space-2);
+  background: var(--bg-surface);
+  transform: translateY(-200%);
+}
+.lds-skip-link:focus { transform: none; }
+.lds-page-shell {
+  position: relative;
+  min-inline-size: 0;
+  padding-inline: var(--layout-gutter);
+}
+.lds-page-content { min-inline-size: 0; }
+.lds-local-scroll { max-inline-size: 100%; overflow: auto; }
+.lds-toc {
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin: 0 auto var(--space-4);
+  background: transparent;
+}
+.lds-toc summary {
+  min-block-size: var(--control-min);
+  padding-block: var(--space-2);
+  color: var(--text-secondary-tinted);
+  font-size: var(--font-size-support);
+  font-weight: var(--font-weight-heading);
+  cursor: pointer;
+}
+.lds-toc nav { padding-block-end: var(--space-3); }
+.lds-toc ul { margin: 0; padding: 0; list-style: none; }
+.lds-toc a {
+  display: grid;
+  align-items: center;
+  min-block-size: var(--control-min);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border-inline-start: var(--border-width) solid var(--toc-border);
+  color: var(--toc-text);
+  font-size: var(--font-size-toc);
+  line-height: var(--font-leading-ui);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .lds-toc a:hover { background: var(--toc-hover); }
+}
+.lds-toc a[aria-current="location"] {
+  padding-inline-start: calc(var(--space-4) - var(--border-width));
+  border-inline-start: calc(2 * var(--border-width)) solid var(--toc-marker);
+  color: var(--toc-current);
+  font-weight: var(--font-weight-page);
+}
+/* Keep the focus ring inside the scrolling rail, clear of the current marker. */
+.lds-toc :is(summary, a):focus-visible {
+  outline-offset: calc(-1 * (var(--space-1) + var(--focus-width)));
+}
+.lds-toc :is(summary, a), .lds-page-content, .lds-page-content [id] { scroll-margin-block-start: calc(var(--lds-header-height) + var(--space-4)); }
+@media (min-width: 48rem) {
+  .lds-toc { max-inline-size: var(--layout-reading); }
+}
+@media (min-width: 75rem) and (height > 40rem) {
+  .lds-page-shell {
+    display: grid;
+    container: lds-shell / inline-size;
+  }
+  /* Root text enlargement can leave less space than the viewport media query implies. */
+  @container lds-shell (min-width: calc(75rem - 2 * 2rem)) {
+    .lds-page-content { grid-area: 1 / 1; }
+    /* The rail ends one safe gap before Reading. Reserve the same space on both sides. */
+    .lds-page-shell:has(> .lds-toc) .lds-page-content :is(.lds-wide, .lds-workbench) {
+      max-inline-size: min(var(--container-max), var(--layout-reading));
+    }
+    .lds-page-shell > .lds-toc {
+      --toc-edge: calc((100% - var(--layout-reading)) / 2 - var(--layout-toc-gap));
+      --toc-width: min(var(--layout-toc), var(--toc-edge));
+      position: sticky;
+      inset-block-start: calc(var(--lds-header-height) + var(--space-4));
+      grid-area: 1 / 1;
+      align-self: start;
+      justify-self: start;
+      inline-size: var(--toc-width);
+      max-block-size: calc(100vh - var(--lds-header-height) - var(--space-8));
+      margin: var(--space-6) 0 0;
+      margin-inline-start: calc(var(--toc-edge) - var(--toc-width));
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+  }
+}
+@media (max-height: 40rem) {
+  .lds-page-header { position: static; }
+}
+.lds-reading, .lds-handout, .lds-wide, .lds-workbench {
+  inline-size: 100%;
+  max-inline-size: var(--container-max);
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+.lds-reading { --container-max: var(--layout-reading); }
+.lds-handout {
+  --container-max: var(--layout-handout);
+  font-size: var(--font-size-article);
+  line-height: var(--font-leading-article);
+}
+.lds-wide { --container-max: var(--layout-wide); }
+.lds-workbench { --container-max: var(--layout-workbench); }
+@media (max-width: 43.75rem) {
+  :root { --lds-header-height: var(--layout-header-compact); }
+  .lds-handout { font-size: var(--font-size-body); }
+  .lds-header-inner { min-block-size: var(--layout-header-compact); gap: var(--space-1); }
+  .lds-header-tools { gap: var(--space-1); }
+  .lds-page-shell, .lds-header-inner { padding-inline: var(--layout-gutter-compact); }
+}
+@media (max-width: 43.75rem) {
+  .lds-takeaway.lds-takeaway { padding: 0.875rem; }
+  .lds-figure .lds-figure-caption { text-align: start; }
+}
+@media (max-width: 22.5rem) {
+  .lds-brand strong { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+}
