@@ -1,4 +1,4 @@
-import { lstat, mkdtemp, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { toHtml } from 'hast-util-to-html';
@@ -64,8 +64,8 @@ export async function preview({ command, file, output }: Options): Promise<Resul
     const document = convertMarkdown(source, file);
     diagnostics.push(...document.diagnostics);
     const protectedFiles = new Set([input]);
-    // Resolve the actual directory so a symlinked output parent also works via file://.
-    const directory = await realpath(path.dirname(destination)).catch(() => path.dirname(destination));
+    // Browsers resolve URLs against the opened path, including symlinked parents.
+    const directory = path.dirname(destination);
     for (const { pathname, fragment, node, kind, line, column } of document.resources) {
       try {
         const filename = await resolveResource(pathname, input);

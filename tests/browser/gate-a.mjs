@@ -94,7 +94,7 @@ async function inspect(browser, url, viewport) {
           await link.click();
           const heading = await page.waitForFunction(name => {
             const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-            if (target !== [...document.querySelectorAll('h2,h3')].find(e => e.innerText === name)) return false;
+            if (!target?.matches('h2,h3') || target.innerText !== name) return false;
             const rect = target.getBoundingClientRect();
             return rect.top >= 0 && rect.bottom <= innerHeight && target.innerText;
           }, title);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, linkSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -67,4 +67,12 @@ test('invalid combinations and missing inputs produce a single machine-readable 
     assert.equal(run(2, ...args).diagnostics[0].code, 'USAGE');
   }
   assert.equal(run(2, 'check', 'missing.md').diagnostics[0].target, 'input');
+});
+
+test('relative URLs follow the opened output path through a symlinked parent', t => {
+  const { cwd, run, read } = setup(t);
+  mkdirSync(join(cwd, 'real/deep'), { recursive: true });
+  symlinkSync('real/deep', join(cwd, 'alias'), 'dir');
+  run(0, 'build', '课/lesson.md', '-o', 'alias/out.html');
+  assert.match(read('alias/out.html'), /src="\.\.\/%E8%AF%BE\/status.svg"/);
 });
