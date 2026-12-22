@@ -63,43 +63,49 @@ function readPage() {
   };
 }
 
-async function inspect(browser, url, viewport) {
-  const context = await browser.newContext({ viewport, offline: true, serviceWorkers: 'block' });
+async function inspect(browser, url, viewport, javaScriptEnabled) {
+  const context = await browser.newContext({ viewport, javaScriptEnabled, offline: true, serviceWorkers: 'block' });
   const page = await context.newPage();
   page.setDefaultTimeout(3000);
-  const run = { viewport, expected: { ...expected, requestsOutsidePage: [], errors: [] }, actual: {} };
+  const run = { viewport, javaScriptEnabled, expected: { ...expected, requestsOutsidePage: [], errors: [] }, actual: {} };
   report.runs.push(run);
   const requestsOutsidePage = [];
   const errors = [];
   context.on('request', request => {
     const target = request.url();
-    if (target === url || target.startsWith('data:') || target.startsWith('blob:')) return;
+    if (target.split('#')[0] === url || target.startsWith('data:') || target.startsWith('blob:')) return;
     if (smoke && target === new URL('status.svg', url).href) return;
     requestsOutsidePage.push(target);
   });
   page.on('pageerror', error => errors.push(error.message));
   try {
-    await page.goto(url);
+    const deepLink = url + '#' + encodeURIComponent('判断状态');
+    await page.goto(smoke ? url : deepLink);
     await page.evaluate(() => document.fonts.ready);
     run.actual = { ...await page.evaluate(readPage), requestsOutsidePage, errors };
     if (!smoke) {
       run.expected.noOverflow = true;
       run.actual.noOverflow = await page.evaluate(() =>
         document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-      if (viewport.width >= 1024) {
-        run.expected.landings = [...expected.h2, ...expected.h3];
-        run.actual.landings = [];
-        for (const title of run.expected.landings) {
-          const link = page.locator('nav').getByRole('link', { name: title, exact: true });
-          await link.click();
-          const heading = await page.waitForFunction(name => {
-            const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
-            if (!target?.matches('h2,h3') || target.innerText !== name) return false;
-            const rect = target.getBoundingClientRect();
-            return rect.top >= 0 && rect.bottom <= innerHeight && target.innerText;
-          }, title);
-          run.actual.landings.push(await heading.jsonValue());
-        }
+      run.expected.direct = '判断状态';
+      run.actual.direct = await page.locator('h3:target').innerText();
+      await page.waitForFunction(() => {
+        const rect = document.querySelector('h3:target').getBoundingClientRect();
+        return rect.top >= 0 && rect.bottom <= innerHeight;
+      });
+      run.expected.landings = [...expected.h2, ...expected.h3];
+      run.actual.landings = [];
+      for (const title of run.expected.landings) {
+        const link = page.locator('nav').getByRole('link', { name: title, exact: true });
+        if (!(await link.isVisible())) await page.locator('details.lds-toc > summary').click();
+        await link.click();
+        const heading = await page.waitForFunction(name => {
+          const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          if (!target?.matches('h2,h3') || target.innerText !== name) return false;
+          const rect = target.getBoundingClientRect();
+          return rect.top >= 0 && rect.bottom <= innerHeight && target.innerText;
+        }, title);
+        run.actual.landings.push(await heading.jsonValue());
       }
     }
     assert.deepEqual(run.actual, run.expected);
@@ -107,7 +113,7 @@ async function inspect(browser, url, viewport) {
     run.failure = error.message;
     process.exitCode = 1;
   } finally {
-    run.screenshot = viewport.width + '.png';
+    run.screenshot = viewport.width + (javaScriptEnabled ? '' : '-nojs') + '.png';
     await page.screenshot({ path: join(artifacts, run.screenshot), fullPage: true });
     await context.close();
   }
@@ -124,7 +130,9 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   report.chromium = browser.version();
   for (const width of smoke ? [1280] : [1280, 390, 320]) {
-    await inspect(browser, url, { width, height: 800 });
+    for (const enabled of smoke ? [true] : [true, false]) {
+      await inspect(browser, url, { width, height: 800 }, enabled);
+    }
   }
   report.passed = !process.exitCode;
 } catch (error) {

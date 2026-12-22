@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, codex/m1-a-core]
+    branches: [main, codex/m1-a-offline]
 
 permissions:
   contents: read
@@ -39,3 +39,5 @@ jobs:
         run: node_modules/.bin/playwright install --only-shell chromium
       - name: Open the CLI preview offline alongside its source files
         run: npm run browser:smoke
+      - name: Verify renamed offline HTML and native navigation with and without scripts
+        run: npm run browser:gate-a

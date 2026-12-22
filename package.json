@@ -11,7 +11,8 @@
   },
   "files": [
     "dist",
-    "docs/authoring.md"
+    "docs/authoring.md",
+    "vendor/lds"
   ],
   "exports": {},
   "scripts": {
