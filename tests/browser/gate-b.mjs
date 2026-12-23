@@ -67,10 +67,16 @@ async function inspect(browser, lesson, width, javaScriptEnabled) {
   });
   try {
     await page.goto(url + '#' + encodeURIComponent('参考答案'));
-    await page.waitForFunction(() => {
-      const target = document.querySelector('h2:target');
-      return target && target.getBoundingClientRect().top < innerHeight && target.getBoundingClientRect().bottom > 0;
-    });
+    // Firefox with scripts disabled does not run page-side animation-frame polling.
+    const target = page.locator('h2:target');
+    const deadline = Date.now() + 5000;
+    do {
+      run.landing = await target.boundingBox();
+      if (run.landing && run.landing.y >= 0 && run.landing.y + run.landing.height <= 800) break;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    } while (Date.now() < deadline);
+    assert.ok(run.landing && run.landing.y >= 0 && run.landing.y + run.landing.height <= 800,
+      JSON.stringify(run.landing));
     run.actual = await page.evaluate(() => ({
       images: [...document.querySelectorAll('main img')].filter(i => i.complete && i.naturalWidth && i.width).length,
       downloads: document.querySelectorAll('a[download]').length, answer: document.querySelector('h2:target').innerText,
