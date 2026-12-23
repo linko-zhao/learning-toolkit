@@ -18,9 +18,13 @@
 
 按[转换契约](rendering.md)，内部 `convertMarkdown(source, file)` 一次解析，经 remark-rehype 返回 HAST `tree`、标题 `title`、顶层标题 `headings`、章节 `sections`、代码块 `codes`、本地引用 `resources` 和 `diagnostics`。#35 从标题索引按深度 2、3 取目录，用同一 ID 定位正文。章节 path 从 H1 下的实际父节到当前节，line 和 endLine 均含端点。代码保留 MDAST 源位置和值。
 
-#36 在序列化前接入。每处本地引用含 kind、原始 url、解码一次的 pathname 和 fragment、引用行列及可改写的 HAST node。resources.ts 按规范路径复用本地图片数据，按文件头识别 PNG、JPEG、GIF、WebP，UTF-8 SVG 须通过静态检查。图片按原字节编码为 data URL，保留片段。文件头检查不能保证图片可解码。本地文件链接保留每处文件名和原始字节，片段提示不支持跨页跳转。按设备和 inode 在一次构建内复用读取和 SHA-256。check 在序列化后返回，build 另拒绝重叠文件及输出符号链接。目标必须是缺失路径或普通文件，父目录可为符号链接。通过设备和 inode 比对正文、资源及 LDS 文件。临时文件写完后在同一文件系统 rename 替换，失败清理暂存目录。
+#36 在序列化前接入。每处本地引用含 kind、原始 url、解码一次的 pathname 和 fragment、引用行列及可改写的 HAST node。resources.ts 按规范路径复用本地图片数据，按文件头识别 PNG、JPEG、GIF、WebP，UTF-8 SVG 须通过静态检查。图片按原字节编码为 data URL，保留片段。文件头检查不能保证图片可解码。本地文件链接保留每处文件名和原始字节，片段提示不支持跨页跳转。按设备和 inode 在一次构建内复用读取和 SHA-256。check 在序列化后返回，build 另拒绝重叠文件及输出符号链接。单文件目标必须是缺失路径或普通文件，父目录可为符号链接。通过设备和 inode 比对正文、资源及 LDS 文件。临时文件写完后在同一文件系统 rename 替换，失败清理暂存目录。
 
-shell.ts 内嵌 [LDS 0.3.0 正式版](https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.0) 的 tokens、foundations、layout、components 样式。有独立图片时再引入 controls、figure 样式和原版 figure.js。仅有目录时内嵌一次原版 page-shell.js，原生 details 和片段链接可独立工作。普通文档构建无需浏览器。
+单文件中 shell.ts 内嵌 [LDS 0.3.0 正式版](https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.0) 的 tokens、foundations、layout、components 样式。有独立图片时再引入 controls、figure 样式和原版 figure.js。仅有目录时内嵌一次原版 page-shell.js，原生 details 和片段链接可独立工作。普通文档构建无需浏览器。
+
+显式传入配置时，bindings.ts 用 jsonc-parser 严格读取 JSON，检查重复键、定位和冲突。在同一棵树内插入折叠、源码面板与工作台占位。workbench.ts 按已定位的实例读取脚本、样式并验证数据 JSON，合并重复源码，在浏览器中独立调用 mount。构建和检查均不执行课程脚本。挂载约定见[作者规范](authoring.md#怎样指定增强)。
+
+目录模式由 directory.ts 收集两种模式共用的序列化结果和分类资源。图片、图示、样式和脚本用相对 URL。同名冲突加摘要。Chromium 打开本地附件时可能忽略 download，因此保留 assets/files 原件并用 data URL 提供禁脚本下载。目录总字节数包含这份重复数据及 .learning-toolkit.json 清单。替换前核对实际目录、受保护路径、文件列表和摘要。通过同级暂存目录备份和切换，失败时尝试恢复，不保证跨平台原子替换。清单用于识别意外改动，不能防止人为伪造。
 
 升级时先核对正式 ZIP、发布摘要及 [vendor-lock.json](../vendor/lds/vendor-lock.json)，再从通过校验的 ZIP 取上述八个文件。lds.ts 在每次转换时核对锁的版本、来源、ZIP 摘要和各文件 SHA-256。锁和资源随提交一起回退。复核 0.3.0 时在仓库根目录设置 RELEASE 指向存有三份正式资产的本地目录，执行以下命令。
 
@@ -69,8 +73,12 @@ npm run browser:smoke
 npm run browser:gate-a
 npm run browser:features
 npm run browser:gate-b -- --matrix
+npm run browser:gate-c -- --matrix
 ```
 
 门 A 移动改名后在 Chromium 1280、390、320px 逐项启用及禁用脚本。专项入口验证复制、换行、长目录、原生 200% 缩放、折叠样板和三类图示。门 B 比较 check 和两次 build，再移除源文件并断网打开。默认 Chromium，--matrix 加测 Firefox 和 WebKit。Chromium 实际下载并比对原名与字节。模拟视口不能替代真机。BROWSER_ARTIFACTS 指定报告及截图父目录，默认使用临时目录。
 
 CI 使用仓内最小课件。完整门 B 另需设置 COURSE_REPOS 为两份本地 Git 仓库 mini-agent-runtime 和 modern-backend-infrastructure 的共同父目录，执行 `npm run browser:gate-b`。脚本按[固定子集](../tests/fixtures/gate-b/courses.json)从指定提交只读导出并核对摘要，不访问远程仓库。未设置时会提示省略真实课程，不能据此判定完整门 B。
+
+
+门 C 用[同一增强输入](../tests/fixtures/gate-c/view/render.json)分别检查并构建两次，比较单文件与目录内各文件摘要，搬移后删除源副本。按 1280 和 390px 断网验证折叠、深链、源码和工作台，另在 390px 禁用脚本。正式联验还须在相同提交设置 COURSE_REPOS 复跑门 B。真实工作台适配与完整矩阵留给课程迁移验收。

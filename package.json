@@ -22,12 +22,14 @@
     "browser:smoke": "node tests/browser/gate-a.mjs --smoke",
     "browser:gate-a": "node tests/browser/gate-a.mjs",
     "browser:gate-b": "node tests/browser/gate-b.mjs",
-    "browser:features": "node tests/browser/code.mjs && node tests/browser/shell.mjs && node --test tests/mermaid-browser.mjs"
+    "browser:features": "node tests/browser/code.mjs && node tests/browser/shell.mjs && node --test tests/mermaid-browser.mjs",
+    "browser:gate-c": "node tests/browser/gate-c.mjs"
   },
   "dependencies": {
     "@mermaid-js/mermaid-cli": "12.2.0",
     "@xmldom/xmldom": "0.9.12",
     "hast-util-to-html": "9.0.7",
+    "jsonc-parser": "3.3.1",
     "mdast-util-to-string": "4.0.0",
     "puppeteer": "25.19.0",
     "remark-gfm": "4.0.1",

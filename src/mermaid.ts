@@ -1,3 +1,4 @@
+import type { DirectoryOutput } from './directory.js';
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -52,7 +53,7 @@ function instance(svg: string, prefix: string) {
       el.textContent = urls(el.textContent ?? '').replace(/#diagram\b/g, '#' + prefix + 'diagram');
     }
   }
-  return Buffer.from(new XMLSerializer().serializeToString(doc)).toString('base64');
+  return new XMLSerializer().serializeToString(doc);
 }
 
 function collect(tree: Root | Element, groups: Map<string, Element[]>) {
@@ -74,7 +75,7 @@ function collect(tree: Root | Element, groups: Map<string, Element[]>) {
   }
 }
 
-export async function renderMermaid(tree: Root, file: string, render = generate): Promise<Diagnostic[]> {
+export async function renderMermaid(tree: Root, file: string, render = generate, directory?: DirectoryOutput): Promise<Diagnostic[]> {
   const groups = new Map<string, Element[]>();
   collect(tree, groups);
   if (!groups.size) return [];
@@ -93,7 +94,10 @@ export async function renderMermaid(tree: Root, file: string, render = generate)
           message: 'Mermaid 图示错误' + where + '：' + diagram.error });
         continue;
       }
-      const src = 'data:image/svg+xml;base64,' + instance(diagram.svg, 'm' + ++count + '-');
+      const svg = instance(diagram.svg, 'm' + ++count + '-');
+      const src = directory
+        ? directory.add('diagrams', 'diagram-' + count + '.svg', svg)
+        : 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64');
       pre.tagName = 'p';
       pre.properties = {};
       pre.children = [{ type: 'element', tagName: 'img', properties: { src, alt: diagram.alt }, children: [] }];

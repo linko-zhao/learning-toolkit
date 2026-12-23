@@ -5,14 +5,16 @@ async function decorate(pre: Element, code: Element, source: string): Promise<El
   const classes = code.properties.className;
   const label = Array.isArray(classes) ? String(classes[0] ?? '').replace(/^language-/, '') : '';
   const lang = label.toLowerCase();
-  if (lang === 'mermaid') return pre;
+  const preview = pre.properties.dataSourceLines !== undefined;
+  if (!preview && lang === 'mermaid') return pre;
 
   if (lang) {
     // Shiki's shorthand reuses a singleton and loads grammars on demand.
     const { bundledLanguages, codeToHast } = await import('shiki');
-    if (Object.hasOwn(bundledLanguages, lang)) {
+    const known = Object.hasOwn(bundledLanguages, lang);
+    if (known || preview) {
       const result = await codeToHast(source, {
-        lang: lang as BundledLanguage,
+        lang: known ? lang as BundledLanguage : 'text',
         // Wall-clock cutoffs silently truncate tokens under load. Use a fixed length bound.
         tokenizeTimeLimit: 0,
         tokenizeMaxLineLength: 20000,
@@ -24,6 +26,8 @@ async function decorate(pre: Element, code: Element, source: string): Promise<El
         throw new Error('Shiki 未生成代码节点');
       }
       code.children = tokens.children;
+      // Shiki includes a final empty span after a trailing newline.
+      if (preview && (!source || source.endsWith('\n'))) code.children.pop();
       pre.properties.style = block.properties.style;
     }
   }
@@ -57,6 +61,13 @@ export async function highlightCode(tree: Root | Element): Promise<void> {
 }
 
 export const codeCss = `
+.ltk-preview pre { max-block-size: 55vh; overflow: auto; counter-reset: source; }
+.ltk-preview code > .line::before {
+  counter-increment: source; content: counter(source);
+  display: inline-block; min-inline-size: 3ch; margin-inline-end: 1.5ch;
+  text-align: end; color: var(--text-secondary); user-select: none;
+}
+.lds-reading .lds-disclosure { margin-block-end: var(--space-4); }
 .ltk-code-tools {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
   font: var(--font-size-support)/var(--font-leading-ui) var(--font-text);
@@ -80,6 +91,29 @@ export const codeCss = `
 
 // Runtime controls are added only when scripting is available.
 function initCode() {
+  // Reveal ancestors before native fragment scrolling (also for repeated
+  // clicks on the same link, which do not dispatch hashchange).
+  if (document.querySelector('.ltk-section')) {
+    function reveal(hash: string) {
+      let id;
+      try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+      const target = document.getElementById(id);
+      let parent = target?.closest<HTMLDetailsElement>('.ltk-section:not([open])');
+      while (parent) {
+        parent.open = true;
+        parent = parent.parentElement?.closest<HTMLDetailsElement>('.ltk-section:not([open])');
+      }
+    }
+    document.addEventListener('click', event => {
+      if (!(event.target instanceof Element) || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+      if (link) reveal(link.hash);
+    }, true);
+    window.addEventListener('popstate', () => reveal(location.hash));
+    window.addEventListener('hashchange', () => reveal(location.hash));
+    reveal(location.hash);
+  }
+
   for (const tools of document.querySelectorAll('.ltk-code-tools')) {
     const pre = tools.nextElementSibling!;
     const code = pre.querySelector('code')!;

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import type { DirectoryOutput } from './directory.js';
 import type { Diagnostic } from './diagnostics.js';
 import type { convertMarkdown } from './markdown.js';
 import { identifyResource } from './paths.js';
@@ -23,7 +24,7 @@ function imageType(bytes: Buffer): string | undefined {
 }
 
 type References = ReturnType<typeof convertMarkdown>['resources'];
-type Asset = {
+export type Asset = {
   filename: string;
   bytes: Buffer;
   sha256: string;
@@ -40,24 +41,42 @@ function resourceError(error: unknown, pathname: string) {
   return { code: 'INVALID_RESOURCE', message: '本地资源不可读或路径无效：' + pathname };
 }
 
-// Keep per-occurrence names and fragments even when aliases share one underlying file.
-function embed(asset: Asset, file: string, diagnostics: Diagnostic[]) {
-  const encoded = asset.bytes.toString('base64');
+function validate(asset: Asset, file: string, diagnostics: Diagnostic[]) {
   const mime = asset.references.some(ref => ref.kind === 'image') ? imageType(asset.bytes) : undefined;
-  for (const { pathname, fragment, node, kind, line, column } of asset.references) {
-    if (kind === 'link') {
-      node.properties.download = path.basename(pathname);
-      node.properties.href = 'data:application/octet-stream;base64,' + encoded;
-      if (fragment) {
-        diagnostics.push({ file, line, column, code: 'ATTACHMENT_FRAGMENT', severity: 'warning',
-          message: '附件不支持跨页跳转，将下载完整文件：' + pathname });
-      }
-    } else if (mime) {
-      const suffix = fragment === undefined ? '' : '#' + encodeURIComponent(fragment);
-      node.properties.src = `data:${mime};base64,${encoded}` + suffix;
-    } else {
+  for (const { pathname, fragment, kind, line, column } of asset.references) {
+    if (kind === 'link' && fragment) {
+      diagnostics.push({ file, line, column, code: 'ATTACHMENT_FRAGMENT', severity: 'warning',
+        message: '附件不支持跨页跳转，将下载完整文件：' + pathname });
+    } else if (kind === 'image' && !mime) {
       diagnostics.push({ file, line, column, code: 'INVALID_IMAGE', severity: 'error',
         message: '图片格式不支持或 SVG 不安全：' + pathname });
+    }
+  }
+  return mime;
+}
+
+// One URL per use (image or download), retaining each alias's download name and fragment.
+function setReferences(asset: Asset, mime: string | undefined, directory?: DirectoryOutput) {
+  const encoded = !directory || asset.references.some(ref => ref.kind === 'link')
+    ? asset.bytes.toString('base64') : undefined;
+  let fileUrl, src;
+  for (const { pathname, fragment, node, kind } of asset.references) {
+    const name = path.basename(pathname);
+    if (kind === 'link') {
+      // Chromium ignores download on file: links. Retain a native, script-free
+      // data: download alongside the portable copy in the directory.
+      if (directory) {
+        fileUrl ??= directory.add('files', name, asset.bytes, asset.sha256);
+        node.properties.dataAsset = fileUrl;
+      }
+      node.properties.download = name;
+      node.properties.href = 'data:application/octet-stream;base64,' + encoded;
+    } else if (mime) {
+      const ext = mime === 'image/svg+xml' ? 'svg' : mime.slice('image/'.length);
+      const image = path.parse(name).name + '.' + ext;
+      src ??= directory?.add('images', image, asset.bytes, asset.sha256)
+        ?? 'data:' + mime + ';base64,' + encoded;
+      node.properties.src = src + (fragment === undefined ? '' : '#' + encodeURIComponent(fragment));
     }
   }
 }
@@ -66,26 +85,41 @@ export async function prepareResources(
   references: References,
   file: string,
   resourceRoot?: string,
+  directory?: DirectoryOutput,
 ) {
   const diagnostics: Diagnostic[] = [];
   const assets = new Map<string, Asset>();
+  const aliases = new Set<string>();
   const source = path.resolve(file);
   const root = resourceRoot ? path.resolve(resourceRoot) : path.dirname(source);
+
+  async function load(pathname: string, sourceFile: string) {
+    const { filename, identity } = await identifyResource(pathname, sourceFile, root);
+    aliases.add(path.resolve(path.dirname(sourceFile), pathname));
+    let asset = assets.get(identity);
+    if (!asset) {
+      const bytes = await readFile(filename);
+      asset = { filename, bytes, sha256: createHash('sha256').update(bytes).digest('hex'), references: [] };
+      assets.set(identity, asset);
+    }
+    return asset;
+  }
+
   for (const ref of references) {
     try {
-      const { filename, identity } = await identifyResource(ref.pathname, source, root);
-      let asset = assets.get(identity);
-      if (!asset) {
-        const bytes = await readFile(filename);
-        asset = { filename, bytes, sha256: createHash('sha256').update(bytes).digest('hex'), references: [] };
-        assets.set(identity, asset);
-      }
+      const asset = await load(ref.pathname, source);
       asset.references.push(ref);
     } catch (error) {
       diagnostics.push({ file, line: ref.line, column: ref.column, severity: 'error',
         ...resourceError(error, ref.pathname) });
     }
   }
-  for (const asset of assets.values()) embed(asset, file, diagnostics);
-  return { diagnostics, assets, files: Array.from(assets.values(), asset => asset.filename) };
+  for (const asset of assets.values()) {
+    const mime = validate(asset, file, diagnostics);
+    setReferences(asset, mime, directory);
+  }
+  return {
+    diagnostics, assets, aliases, load,
+    get files() { return Array.from(assets.values(), asset => asset.filename); },
+  };
 }

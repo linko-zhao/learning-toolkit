@@ -67,7 +67,9 @@ test('output cannot replace source or resources through aliases', t => {
 test('invalid combinations and missing inputs produce a single machine-readable error', t => {
   const { run } = setup(t);
   for (const args of [['check', 'a', '-o', 'x'], ['build', 'a', '--json'],
-    ['build', 'a', '-o', 'x', '--output', 'y'], ['check'], ['build', 'a', '--mode', 'directory']]) {
+    ['build', 'a', '-o', 'x', '--output', 'y'], ['check'], ['build', 'a', '--mode', 'directory'],
+    ['check', 'a', '--mode', 'file'], ['build', 'a', '--render'], ['check', 'a', '--render', 'x', '--render', 'y'],
+    ['build', 'a', '--mode', 'single', '--mode', 'directory', '-o', 'b']]) {
     assert.equal(run(2, ...args).diagnostics[0].code, 'USAGE');
   }
   assert.equal(run(2, 'check', 'missing.md').diagnostics[0].target, 'input');
