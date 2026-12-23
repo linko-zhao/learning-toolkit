@@ -1,4 +1,4 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
 import type { Element, ElementContent, Root } from 'hast';
 import { getNodeValue, parseTree, type Node, type ParseError } from 'jsonc-parser';
@@ -17,7 +17,7 @@ type Selector = { resource?: string; section?: string[] };
 type Workbench = Selector & { script: string; style?: string };
 export type WorkbenchBinding = Workbench & Location & { slot: Element; bytes?: Buffer };
 type Action =
-  | { kind: 'collapse'; options: { section: string[] } }
+  | { kind: 'collapse'; options: Selector & { section: string[] } }
   | { kind: 'preview'; options: Selector & { resource: string } }
   | { kind: 'workbench'; options: Workbench };
 
@@ -45,15 +45,22 @@ async function readActions(file: string, diagnostics: Diagnostic[]) {
   const actions: (Action & Location)[] = [];
   let source;
   try {
-    if (!(await stat(file)).isFile()) throw new Error();
-    source = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(file));
+    const config = path.resolve(file);
+    // A symlink followed by '..' can change the file after lexical normalization.
+    // Reject ambiguous input before resolving scripts or protecting the destination.
+    if (file.split(path.sep).includes('..') && await realpath(file) !== await realpath(config)) throw new Error();
+    if (!(await stat(config)).isFile()) throw new Error();
+    source = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(config));
   } catch {
     diagnostics.push({ file, target: 'render', severity: 'error', code: 'INVALID_CONFIG', message: '无法读取 UTF-8 配置文件' });
     return actions;
   }
+  const starts = [0];
+  for (const newline of source.matchAll(/\r\n?|\n/g)) starts.push(newline.index + newline[0].length);
   const location = (offset: number, target: string) => {
-    const lines = source.slice(0, offset).split(/\r\n?|\n/);
-    return { file, target, line: lines.length, column: lines.at(-1)!.length + 1 };
+    let index = starts.length - 1;
+    while (starts[index]! > offset) index--;
+    return { file, target, line: index + 1, column: offset - starts[index]! + 1 };
   };
   const error = (offset: number, target: string, message: string) =>
     diagnostics.push({ ...location(offset, target), severity: 'error', code: 'INVALID_CONFIG', message });
@@ -138,7 +145,6 @@ function insertPanels(tree: Root | Element, panels: Map<Element, Element>) {
       if (after.length) tree.children.splice(i + 1, 0, ...after);
     }
   }
-
 }
 
 // Close inner sections first, so a parent disclosure includes all child panels.
@@ -187,7 +193,7 @@ export async function applyBindings(doc: Document, file: string, config: string,
       return undefined;
     }
 
-    const { section, resource } = action.options as Selector;
+    const { section, resource } = action.options;
     const scope = section && unique(doc.sections.filter(s => section.length === 1 ? s.text === section[0] :
       section.length === s.path.length && section.every((part, i) => s.path[i] === part)));
     if (section && !scope) continue;
@@ -196,6 +202,7 @@ export async function applyBindings(doc: Document, file: string, config: string,
     if (resource) {
       try {
         const { identity } = await identifyResource(resource, input, root);
+        resources.aliases.add(path.resolve(path.dirname(input), resource));
         const asset = resources.assets.get(identity);
         const links = asset?.references.filter(r => r.kind === 'link' &&
           (!scope || (!notes.has(r.node) && r.line >= scope.line && r.line <= scope.endLine))) ?? [];

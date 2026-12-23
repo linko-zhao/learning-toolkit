@@ -137,6 +137,7 @@ async function inspect(browser, { mode, url }, javaScriptEnabled, width) {
     process.exitCode = 1;
     console.error(mode, engine, width, javaScriptEnabled, error.stack);
   } finally {
+    if (run.passed) await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: join(evidence, [mode, engine, width, javaScriptEnabled].join('-') + '.png'), fullPage: true });
     await context.close();
   }

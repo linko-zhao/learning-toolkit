@@ -61,6 +61,9 @@ export async function highlightCode(tree: Root | Element): Promise<void> {
 }
 
 export const codeCss = `
+/* Keep hidden headings in document order for LDS scroll tracking. */
+.ltk-section:not([open]) { position: relative; }
+.ltk-section:not([open]) :is(h2,h3,.ltk-section) { position: absolute; top: 0; margin: 0; }
 .ltk-preview pre { max-block-size: 55vh; overflow: auto; counter-reset: source; }
 .ltk-preview code > .line::before {
   counter-increment: source; content: counter(source);

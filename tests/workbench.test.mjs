@@ -75,3 +75,16 @@ test('a course-side script symlink cannot widen the shared resource root', async
   assert.equal(result.diagnostics.length, 2);
   assert.ok(result.diagnostics.every(d => d.code === 'WORKBENCH_SCRIPT' && d.message.includes('根目录')));
 });
+
+test('a symlink followed by .. cannot make the config reader and output guard disagree', async t => {
+  const { run, root, render } = lesson(t);
+  symlinkSync('course/view', join(root, 'alias'), 'dir');
+  const config = join(root, 'course', 'config.json');
+  writeFileSync(config, '{}');
+  writeFileSync(join(root, 'config.json'), '{}');
+  const result = await run({ command: 'build', output: config, render: root + '/alias/../config.json' });
+  assert.equal(result.exit, 1);
+  assert.equal(result.diagnostics[0].code, 'INVALID_CONFIG');
+  assert.equal(readFileSync(config, 'utf8'), '{}');
+  assert.equal((await run({ render: render.replace('/view/', '/text/../view/') })).exit, 0);
+});
