@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, codex/m1-a-offline]
+    branches: [main, codex/m1-b]
 
 permissions:
   contents: read
@@ -13,7 +13,10 @@ jobs:
   contracts:
     name: Toolkit contracts
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/../toolkit-browsers
+      LEARNING_TOOLKIT_NO_SANDBOX: '1'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -24,7 +27,7 @@ jobs:
           package-manager-cache: false
       - name: Install locked dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      # T08 (#42) needs a separate, pinned browser setup and offline render check.
+
       - name: Check strict TypeScript
         run: npm run typecheck
       - name: Compile and test emitted JavaScript
@@ -35,9 +38,22 @@ jobs:
           node dist/cli.js --help
       - name: Verify the shared Markdown fixture without writing a preview
         run: node dist/cli.js check tests/fixtures/gate-a/lesson.md --json
-      - name: Install the Playwright Chromium headless shell
-        run: node_modules/.bin/playwright install --only-shell chromium
+      - name: Prepare isolated browsers and diagram fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          node_modules/.bin/playwright install --with-deps chromium firefox webkit
+          shell=$(find "$PLAYWRIGHT_BROWSERS_PATH" -type f -name chrome-headless-shell -print -quit)
+          test -x "$shell"
+          echo "PUPPETEER_EXECUTABLE_PATH=$shell" >> "$GITHUB_ENV"
+          "$shell" --version
+          fc-match 'Noto Sans CJK SC'
       - name: Open the CLI preview offline alongside its source files
         run: npm run browser:smoke
       - name: Verify renamed offline HTML and native navigation with and without scripts
         run: npm run browser:gate-a
+
+      - name: Verify code controls, reading layout and official Mermaid rendering
+        run: npm run browser:features
+      - name: Exercise the portable gate B fixture in three browser engines
+        run: npm run browser:gate-b -- --matrix

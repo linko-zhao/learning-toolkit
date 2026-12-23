@@ -1,3 +1,4 @@
+import { codeCss, codeJs } from './highlight.js';
 import type { Element } from 'hast';
 import { toHtml } from 'hast-util-to-html';
 import { loadLds } from './lds.js';
@@ -35,7 +36,28 @@ function navigation(headings: Heading[]) {
 }
 
 // A table may itself be nested in a blockquote or list. Keep the indexed tree reusable.
-function layout(node: Element): Element {
+function layout(node: Element, features: { figures: boolean; code: boolean }): Element {
+  const image = node.children[0];
+  if (node.tagName === 'p' && node.children.length === 1 && image?.type === 'element' && image.tagName === 'img') {
+    features.figures = true;
+    const title = image.properties.title;
+    const media: Element = {
+      type: 'element', tagName: 'div', properties: { className: ['lds-figure-media'] }, children: [image],
+    };
+    const children = [media];
+    if (typeof title === 'string' && title) {
+      children.push({
+        type: 'element', tagName: 'figcaption', properties: { className: ['lds-figure-caption'] },
+        children: [{ type: 'text', value: title }],
+      });
+    }
+    return { type: 'element', tagName: 'figure', properties: { className: ['lds-figure'] }, children };
+  }
+  const classes = node.properties.className;
+  if (Array.isArray(classes) && classes.includes('ltk-code')) {
+    features.code = true;
+    return node;
+  }
   if (node.tagName === 'table') {
     return {
       type: 'element', tagName: 'div',
@@ -43,14 +65,15 @@ function layout(node: Element): Element {
       children: [{ ...node, properties: { ...node.properties, className: ['lds-table'] } }],
     };
   }
-  return { ...node, children: node.children.map(child => child.type === 'element' ? layout(child) : child) };
+  return { ...node, children: node.children.map(child => child.type === 'element' ? layout(child, features) : child) };
 }
 
 export function renderPage({ title, headings, tree }: Document): string {
-  const { css, js } = loadLds();
+  const features = { figures: false, code: false };
   const toc = navigation(headings);
   const fallback = headings.some(h => h.depth === 1) ? '' : `<h1>${text(title)}</h1>`;
-  const body = toHtml({ ...tree, children: tree.children.map(node => node.type === 'element' ? layout(node) : node) });
+  const body = toHtml({ ...tree, children: tree.children.map(node => node.type === 'element' ? layout(node, features) : node) });
+  const { css, js, figureJs } = loadLds(features.figures);
   // The colon in the skip target is outside the Markdown heading ID alphabet.
   return `<!doctype html>
 <html lang="zh-CN">
@@ -60,10 +83,20 @@ export function renderPage({ title, headings, tree }: Document): string {
 <title>${text(title)}</title>
 <style>
 ${css}
+${features.code ? codeCss : ''}
 :root { --lds-header-height: 0px; }
 .lds-reading { padding-block: var(--space-8); overflow-wrap: anywhere; }
 .lds-reading img { max-inline-size: 100%; block-size: auto; }
 .lds-reading blockquote { margin-inline: 0; padding-inline-start: var(--space-4); border-inline-start: 3px solid var(--border-strong); }
+.lds-reading .toolkit-alert { padding: var(--space-4); background: var(--architecture-bg); border-color: var(--architecture-text); }
+.toolkit-alert-label { display: block; margin-block-end: var(--space-2); }
+.toolkit-alert > :last-child { margin-block-end: 0; }
+.lds-reading .toolkit-alert-tip { background: var(--theory-bg); border-color: var(--theory-text); }
+.lds-reading .toolkit-alert-important { background: var(--extension-bg); border-color: var(--extension-text); }
+.lds-reading :is(.toolkit-alert-warning, .toolkit-alert-caution) { background: var(--warning-bg); border-color: var(--warning-text); }
+.lds-table :is(th,td)[align=right] { text-align: right; }
+.lds-table :is(th,td)[align=center] { text-align: center; }
+.lds-table :is(th,td)[align=left] { text-align: left; }
 .lds-table-scroll { margin-block-end: var(--space-4); }
 .lds-toc ul ul { padding-inline-start: var(--space-4); }
 </style>
@@ -77,6 +110,10 @@ ${toc}
 </main>
 </div>
 ${toc ? `<script>\n${js}\n</script>` : ''}
+${features.code ? `<script>
+${codeJs}
+</script>` : ''}
+${figureJs ? `<script>\n${figureJs}\n</script>` : ''}
 </body>
 </html>\n`;
 }

@@ -26,10 +26,12 @@ function setup(t) {
 test('check leaves no files, build resolves both destinations from outside the package', t => {
   const { cwd, run, read } = setup(t);
   const input = '课/lesson.md';
-  assert.deepEqual(run(0, 'check', input), { success: true, diagnostics: [] });
+  const check = run(0, 'check', input);
+  assert.deepEqual(check.diagnostics, []);
   assert.deepEqual(readdirSync(join(cwd, '课')), ['lesson.md', 'status.svg']);
   assert.equal(run(0, 'build', input).output, join(cwd, '课/lesson.html'));
   const html = read('课/lesson.html');
+  assert.equal(check.bytes, Buffer.byteLength(html));
   assert.match(html, /<title>探索重试<\/title>/);
   assert.ok(html.includes('src="data:image/svg+xml;base64,' + Buffer.from(read('课/status.svg')).toString('base64') + '"'));
   assert.equal(run(0, 'build', input, '--output', '另存.html').output, join(cwd, '另存.html'));
@@ -42,7 +44,7 @@ test('content errors agree, are ordered and leave the previous result intact', t
   writeFileSync(join(cwd, 'doc.html'), 'previous');
   const report = run(1, 'check', 'doc.md');
   assert.deepEqual(report.diagnostics.map(d => [d.line, d.column, d.code]),
-    [[1, 1, 'RAW_HTML'], [3, 1, 'INVALID_RESOURCE'], [5, 1, 'INVALID_ENCODING']]);
+    [[1, 1, 'RAW_HTML'], [3, 1, 'MISSING_RESOURCE'], [5, 1, 'INVALID_ENCODING']]);
   assert.deepEqual(run(1, 'build', 'doc.md'), report);
   assert.equal(read('doc.html'), 'previous');
 });
@@ -71,13 +73,16 @@ test('invalid combinations and missing inputs produce a single machine-readable 
   assert.equal(run(2, 'check', 'missing.md').diagnostics[0].target, 'input');
 });
 
-test('relative URLs follow the opened output path through a symlinked parent', t => {
+test('attachment bytes survive output through a symlinked parent', t => {
   const { cwd, run, read } = setup(t);
   mkdirSync(join(cwd, 'real/deep'), { recursive: true });
   symlinkSync('real/deep', join(cwd, 'alias'), 'dir');
   writeFileSync(join(cwd, '课/lesson.md'), '[文件](status.svg)');
   run(0, 'build', '课/lesson.md', '-o', 'alias/out.html');
-  assert.match(read('alias/out.html'), /href="\.\.\/%E8%AF%BE\/status.svg"/);
+  const html = read('alias/out.html');
+  assert.ok(html.includes('href="data:application/octet-stream;base64,' +
+    Buffer.from(read('课/status.svg')).toString('base64') + '"'));
+  assert.ok(html.includes('download="status.svg"'));
 });
 
 test('data URLs preserve PNG bytes and individual SVG fragments across repeated builds', t => {
@@ -133,3 +138,51 @@ for (const operation of ['writeFile', 'rename']) {
     assert.deepEqual(readdirSync(cwd), before);
   });
 }
+
+test('a wider root allows shared files without changing the base directory or download names', t => {
+  const { cwd, run, read } = setup(t);
+  writeFileSync(join(cwd, '课/a.md'), [
+    '[本地](读%20数.md#小节)', '[共享](../读%20数.md)', '[外链](https://example.org/#fragment)',
+  ].join('\n'));
+  writeFileSync(join(cwd, '课/读 数.md'), '[缺文件](ignored)');
+  writeFileSync(join(cwd, '读 数.md'), Buffer.from([0, 255, 13, 10]));
+  const input = '课/a.md';
+  const closed = run(1, 'check', input);
+  assert.deepEqual(closed.diagnostics.map(d => [d.line, d.column, d.code]),
+    [[1, 1, 'ATTACHMENT_FRAGMENT'], [2, 1, 'RESOURCE_OUTSIDE_ROOT']]);
+  const report = run(0, 'build', input, '--resource-root', '.');
+  assert.deepEqual(report.diagnostics, [closed.diagnostics[0]]);
+  assert.deepEqual(run(0, 'check', input, '--resource-root', '.').diagnostics, report.diagnostics);
+  const html = read('课/a.html');
+  assert.match(html, /href="https:\/\/example.org\/#fragment"/);
+  assert.equal(html.split('download="读 数.md"').length, 3);
+  const attachments = [...html.matchAll(/href="data:application\/octet-stream;base64,([^"]+)"/g)];
+  assert.deepEqual(attachments.map(m => Buffer.from(m[1], 'base64')), [
+    Buffer.from('[缺文件](ignored)'), Buffer.from([0, 255, 13, 10]),
+  ]);
+  assert.equal(run(2, 'check', input, '--resource-root', 'missing').diagnostics[0].target, 'resource-root');
+  assert.equal(run(2, 'check', input, '--resource-root', '.', '--resource-root', '.').diagnostics[0].code, 'USAGE');
+});
+
+test('encoded escapes and symbolic links cannot bypass the resource boundary', t => {
+  const { cwd, run } = setup(t);
+  writeFileSync(join(cwd, 'shared'), 'data');
+  symlinkSync('../shared', join(cwd, '课/alias'));
+  writeFileSync(join(cwd, '课/a.md'), '[a](alias)\n[b](%2e%2e%2fshared)\n[c](missing)\n[d](坏%FF)');
+  const report = run(1, 'check', '课/a.md');
+  assert.deepEqual(report.diagnostics.map(d => [d.line, d.code]), [
+    [1, 'RESOURCE_OUTSIDE_ROOT'], [2, 'RESOURCE_OUTSIDE_ROOT'], [3, 'MISSING_RESOURCE'], [4, 'INVALID_ENCODING'],
+  ]);
+  assert.deepEqual(run(1, 'build', '课/a.md'), report);
+});
+
+test('large downloads produce a size warning without rejecting the preview', t => {
+  const { cwd, run } = setup(t);
+  writeFileSync(join(cwd, 'a.md'), '[下载](data.bin)');
+  writeFileSync(join(cwd, 'data.bin'), Buffer.alloc(8 * 1024 * 1024));
+  const report = run(0, 'build', 'a.md');
+  assert.ok(report.bytes > 10 * 1024 * 1024);
+  assert.deepEqual(report.diagnostics.map(d => [d.severity, d.code]), [['warning', 'LARGE_HTML']]);
+  assert.equal(report.bytes, readFileSync(join(cwd, 'a.html')).length);
+  assert.deepEqual(run(0, 'check', 'a.md').diagnostics, report.diagnostics);
+});

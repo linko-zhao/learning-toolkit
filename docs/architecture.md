@@ -2,7 +2,7 @@
 
 ## 当前可运行的部分
 
-单个私有开发包，Node.js 22+，严格 TypeScript，ESM。tsc 将 src 编译到 dist。内部导入写 .js 扩展，npm bin 指向 dist/cli.js，未导出公共库。命令、参数和诊断示例见 [README](../README.md)。不读取课程状态。
+单个私有开发包，Node.js 22.13+，严格 TypeScript，ESM。tsc 将 src 编译到 dist。内部导入写 .js 扩展，npm bin 指向 dist/cli.js，未导出公共库。命令、参数和诊断示例见 [README](../README.md)。不读取课程状态。
 
 |模块|输入与结果|重要边界|
 |---|---|---|
@@ -18,11 +18,11 @@
 
 按[转换契约](rendering.md)，内部 `convertMarkdown(source, file)` 一次解析，经 remark-rehype 返回 HAST `tree`、标题 `title`、顶层标题 `headings`、章节 `sections`、代码块 `codes`、本地引用 `resources` 和 `diagnostics`。#35 从标题索引按深度 2、3 取目录，用同一 ID 定位正文。章节 path 从 H1 下的实际父节到当前节，line 和 endLine 均含端点。代码保留 MDAST 源位置和值。
 
-#36 在序列化前接入。每处本地引用含 kind、原始 url、解码一次的 pathname 和 fragment、引用行列及可改写的 HAST node。resources.ts 按规范路径复用本地图片数据，按文件头识别 PNG、JPEG、GIF、WebP，UTF-8 SVG 须通过静态检查。图片按原字节编码为 data URL，保留片段。文件头检查不能保证图片可解码。普通文件链接按输出目录重写 href，附件字节封装留待 M1-B。check 在序列化后返回，build 另拒绝重叠文件及输出符号链接。目标必须是缺失路径或普通文件，父目录可为符号链接。通过设备和 inode 比对正文、资源及 LDS 文件。临时文件写完后在同一文件系统 rename 替换，失败清理暂存目录。
+#36 在序列化前接入。每处本地引用含 kind、原始 url、解码一次的 pathname 和 fragment、引用行列及可改写的 HAST node。resources.ts 按规范路径复用本地图片数据，按文件头识别 PNG、JPEG、GIF、WebP，UTF-8 SVG 须通过静态检查。图片按原字节编码为 data URL，保留片段。文件头检查不能保证图片可解码。本地文件链接保留每处文件名和原始字节，片段提示不支持跨页跳转。按设备和 inode 在一次构建内复用读取和 SHA-256。check 在序列化后返回，build 另拒绝重叠文件及输出符号链接。目标必须是缺失路径或普通文件，父目录可为符号链接。通过设备和 inode 比对正文、资源及 LDS 文件。临时文件写完后在同一文件系统 rename 替换，失败清理暂存目录。
 
-shell.ts 内嵌 [LDS 0.3.0 正式版](https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.0) 的 tokens、foundations、layout、components 样式。仅有目录时内嵌一次原版 page-shell.js，原生 details 和片段链接可独立工作。普通文档构建无需浏览器。
+shell.ts 内嵌 [LDS 0.3.0 正式版](https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.0) 的 tokens、foundations、layout、components 样式。有独立图片时再引入 controls、figure 样式和原版 figure.js。仅有目录时内嵌一次原版 page-shell.js，原生 details 和片段链接可独立工作。普通文档构建无需浏览器。
 
-升级时先核对正式 ZIP、发布摘要及 [vendor-lock.json](../vendor/lds/vendor-lock.json)，再从通过校验的 ZIP 取上述五个文件。lds.ts 在每次转换时核对锁的版本、来源、ZIP 摘要和各文件 SHA-256。锁和资源随提交一起回退。复核 0.3.0 时在仓库根目录设置 RELEASE 指向存有三份正式资产的本地目录，执行以下命令。
+升级时先核对正式 ZIP、发布摘要及 [vendor-lock.json](../vendor/lds/vendor-lock.json)，再从通过校验的 ZIP 取上述八个文件。lds.ts 在每次转换时核对锁的版本、来源、ZIP 摘要和各文件 SHA-256。锁和资源随提交一起回退。复核 0.3.0 时在仓库根目录设置 RELEASE 指向存有三份正式资产的本地目录，执行以下命令。
 
 ```sh
 set -eu
@@ -31,7 +31,7 @@ cmp "$RELEASE/learning-design-system-0.3.0.vendor-lock.json" vendor/lds/vendor-l
 zip="$RELEASE/learning-design-system-0.3.0.zip"
 hash=$(node -p 'require("./vendor/lds/vendor-lock.json").sha256')
 echo "$hash  $zip" | sha256sum -c -
-for asset in styles/{tokens,foundations,layout,components}.css runtime/page-shell.js; do
+for asset in styles/{tokens,foundations,layout,components,controls}.css diagrams/figure.css runtime/{page-shell,figure}.js; do
   unzip -p "$zip" "$asset" | cmp - "vendor/lds/$asset"
 done
 ```
@@ -40,12 +40,37 @@ done
 
 ## 验证
 
-干净检出后按 [README](../README.md) 安装。CI 在 main 和本轮隔离分支的 push、面向 main 的 PR 上运行，不按路径跳过。仅修改 tsconfig 或 vendor 也要执行严格类型检查、编译、测试和 CLI 冒烟检查。使用固定 Node 22.24.0，当前安装禁用生命周期脚本，基础任务上限 10 分钟。
+干净检出后按 [README](../README.md) 安装。CI 在 main 和本轮隔离分支的 push、面向 main 的 PR 上运行，不按路径跳过。仅修改 tsconfig 或 vendor 也要执行严格类型检查、编译、测试和 CLI 冒烟检查。使用固定 Node 22.24.0，当前安装禁用生命周期脚本，基础任务上限 20 分钟。
 
-[#42](https://github.com/linko-zhao/learning-toolkit/issues/42) 需要另设安装验证。禁脚本可能跳过浏览器下载，不能据当前 CI 推断 Mermaid 可用。接入时单独固定官方 CLI、浏览器与字体，给准备步骤分配隔离缓存和实测超时，记录来源和版本。用三种真实图断网复验，并验证无图时不启动浏览器。生成 SVG 的 ID 隔离和检查策略单独验收，不能放宽作者输入检查。
+## 浏览器与图示
 
-## Chromium 验收入口
+使用锁定的 Playwright 1.66.1 安装浏览器。以下为 Linux Bash 示例。CI 使用 Ubuntu 24.04、fonts-noto-cjk 和隔离浏览器目录，在单次任务内复用。普通转换不启动浏览器。只处理图示可将安装列表缩减为 chromium。
 
-编译后执行 `node_modules/.bin/playwright install --only-shell chromium`，也可用 CHROMIUM_PATH 指向可直接读取本地文件的 Chromium。CI 执行 `npm run browser:smoke`，在隔离副本内用真实 CLI 构建 [最小样板](../tests/fixtures/gate-a/lesson.md)，断网打开同目录 HTML 并验证正文与图片。
+```bash
+export PLAYWRIGHT_BROWSERS_PATH="$(mktemp -d)"
+node_modules/.bin/playwright install --with-deps chromium firefox webkit
+export PUPPETEER_EXECUTABLE_PATH="$(find "$PLAYWRIGHT_BROWSERS_PATH" -name chrome-headless-shell -type f -print -quit)"
+"$PUPPETEER_EXECUTABLE_PATH" --version
+fc-match 'Noto Sans CJK SC'
+```
 
-`npm run browser:gate-a` 会移动并重命名 HTML、移除源目录，直接用 file:// 测试 1280、390 和 320 像素模拟视口。CI 在每个视口分别启用和禁用脚本，验证中文编码直达、两级目录点击、正文、图片及整页宽度。BROWSER_ARTIFACTS 可指定证据父目录，默认在系统临时目录生成独立子目录，查看报告和截图。冒烟通过不能代替门 A 或真机验收。
+确保已安装 Noto Sans CJK SC，Debian 和 Ubuntu 使用 fonts-noto-cjk。标准开发配置保留 Chromium 沙箱。仅在已隔离且无法使用 Chromium 沙箱的测试环境中，LEARNING_TOOLKIT_NO_SANDBOX=1 会显式关闭图示浏览器的沙箱。不要用该模式处理不可信文档。
+
+mermaid.ts 按围栏原文分组，临时目录内的独立进程调用官方 @mermaid-js/mermaid-cli 12.2.0 的 renderMermaid API，使用 Puppeteer 25.19.0 和 Chromium headless shell。浏览器断网，拦截资源请求，拒绝图内初始化指令和前置配置。生成 SVG 复用静态检查，为每个实例改写内部 ID 和引用，再交由 Figure 展示。临时目录在返回前清理。环境错误退出 2，语法错误退出 1。比较摘要需固定系统字体、工具版本及浏览器。
+
+highlight.ts 仅对已知语言按需加载 Shiki 4.8.2 和高对比度主题，复用高亮器，把 token 写回 HAST。复制值为 Markdown 代码节点内容，CRLF、CR 统一为 LF，不额外补换行。无脚本保留代码和语言标签。脚注 ID 与标题隔离。开头的完整 YAML 映射按等长空白屏蔽，疑似含正文标题的映射保守保留。
+
+## 离线回归
+
+安装依赖并编译后执行以下命令。
+
+```sh
+npm run browser:smoke
+npm run browser:gate-a
+npm run browser:features
+npm run browser:gate-b -- --matrix
+```
+
+门 A 移动改名后在 Chromium 1280、390、320px 逐项启用及禁用脚本。专项入口验证复制、换行、长目录、原生 200% 缩放、折叠样板和三类图示。门 B 比较 check 和两次 build，再移除源文件并断网打开。默认 Chromium，--matrix 加测 Firefox 和 WebKit。Chromium 实际下载并比对原名与字节。模拟视口不能替代真机。BROWSER_ARTIFACTS 指定报告及截图父目录，默认使用临时目录。
+
+CI 使用仓内最小课件。完整门 B 另需设置 COURSE_REPOS 为两份本地 Git 仓库 mini-agent-runtime 和 modern-backend-infrastructure 的共同父目录，执行 `npm run browser:gate-b`。脚本按[固定子集](../tests/fixtures/gate-b/courses.json)从指定提交只读导出并核对摘要，不访问远程仓库。未设置时会提示省略真实课程，不能据此判定完整门 B。

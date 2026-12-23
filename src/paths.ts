@@ -22,11 +22,11 @@ function requireInside(root: string, target: string): void {
  * The caller supplies the Markdown file for resource links, or the config file
  * for script/style references, with the same allowed root in both cases.
  */
-export async function resolveResource(
+export async function identifyResource(
   filename: string,
   sourceFile: string,
   root = path.dirname(sourceFile),
-): Promise<string> {
+) {
   // Apply the same portable path rules even when running on a POSIX host.
   if (!filename || filename.startsWith('/') || /[\\:\0]/.test(filename)) {
     throw new TypeError('Expected a relative local filename');
@@ -37,8 +37,13 @@ export async function resolveResource(
   const canonicalRoot = await realpath(root);
   const canonicalTarget = await realpath(target);
   requireInside(canonicalRoot, canonicalTarget);
-  if (!(await stat(canonicalTarget)).isFile()) {
+  const info = await stat(canonicalTarget, { bigint: true });
+  if (!info.isFile()) {
     throw new TypeError('Expected a regular file');
   }
-  return canonicalTarget;
+  return { filename: canonicalTarget, identity: `${info.dev}:${info.ino}` };
+}
+
+export async function resolveResource(filename: string, sourceFile: string, root?: string) {
+  return (await identifyResource(filename, sourceFile, root)).filename;
 }

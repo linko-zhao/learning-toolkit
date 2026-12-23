@@ -1,0 +1,34 @@
+{
+  "mini-agent-runtime": {
+    "sha": "6de8d682755b026d9749fa4f762b7df10155c749",
+    "input": "docs/course-v2/l01-candidate/content.md",
+    "files": {
+      "docs/course-v2/l01-candidate/actual.json": "9a0d2301ea1d69144087709ce4b4f3c957aca799ee1fc16de816aae6c53325f0",
+      "docs/course-v2/l01-candidate/cancel.json": "cabfe1216d6bde8a606edb2d1ed0dcbe0bc1158a86fd8e2e39fae30404e7ba89",
+      "docs/course-v2/l01-candidate/changed.json": "bb71047d4c1aea323c7e1ce068621ba8d97d165a414d140c7bf0ab930a5726ac",
+      "docs/course-v2/l01-candidate/content.md": "434d478ac3a3a8af0d0ddc52b73bd532aea18246b6ac33bb431d0b01adc4a022",
+      "docs/course-v2/l01-candidate/direct.json": "f5d6282955aa3faf766ee5e5385430e78fa157544a716b5b91dcce6a5164f665",
+      "docs/course-v2/l01-candidate/duplicate.json": "09b20a56604688f11699192db1903b4459a5e2823cde917555fd41e0d1f6ed67",
+      "docs/course-v2/l01-candidate/golden.json": "885cf194c317aa0a7ad994096dfd5e8ffb2e3f84bc6c7971cdb7a42b883a2b70",
+      "docs/course-v2/l01-candidate/history.svg": "eddbd4d0db14901849c0782e9b0efeb37b8a6c0f18c84857fc5bca3ab98a9733",
+      "docs/course-v2/l01-candidate/model-limit.json": "84f5ca58dd9b9b0a9bb39ff25fd02367f551b75a4d8b3f6ce10f409296073779",
+      "docs/course-v2/l01-candidate/other.json": "55cb40fad4cd41b6d39ff835e6717d56963d147c01cc950e3c133a0a68fa0434",
+      "docs/course-v2/l01-candidate/run.svg": "2f239adfa8f6de68ababdad07740c23f0c0d848cb5bcceb5b66fade674be53c7",
+      "docs/course-v2/l01-candidate/tool-limit.json": "69f69b7c34c23df66cae87f471a66dc6b197b77c7af02bcdfdd79dddbe4bcf66"
+    }
+  },
+  "modern-backend-infrastructure": {
+    "sha": "34ee260bf94de2f47e065aac54606cff75826c3c92cab65a9ad4d5d792b1b150",
+    "input": "content/01A/content.md",
+    "files": {
+      "content/01A/content.md": "57894ed16ca9ac9f880c74c6753eeaf4da448ad751d93505e638e697387ec238",
+      "content/01A/order.svg": "32ce4c43fb844621f39455efacdeeb8265db13a02313c55e7c37dea47cba83af",
+      "content/01A/replay.json": "ea50123fd7f32e0da6c24a754990d57253e4cb465c11f260282d52e6b918b4c0",
+      "content/01A/sources.json": "0745cc051f47143ef9cf3ea9f707bd005632c2d244bdeffb1d8309cbc233625a",
+      "content/01A/timeline.svg": "68eccb4f66ce611fcc85c038de48fe1cdffce2ec3d5c8a9f962bbbea692961f4",
+      "labs/week-01/main.go": "a5ea0f35a99ccf5096e3d67ce046f2a5fd5bbaddbd7c4d93d407f7f8162cd980",
+      "labs/week-01/schema.sql": "1eea35af94f9a0986abf4088e17c1f3ff8a9e571fb94e7ea63f2b27db47dea6b",
+      "labs/week-01/run.py": "1da748b6d35f820e7217a11728108840d2827b333ab13db391756fdacf869170"
+    }
+  }
+}

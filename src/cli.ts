@@ -4,8 +4,8 @@ import { preview, type Options, type Result } from './preview.js';
 
 const args = process.argv.slice(2);
 const usage = `Usage: learning-toolkit --help | --version
-       learning-toolkit build <input> [-o|--output <file>] [--json]
-       learning-toolkit check <input> [--json]`;
+       learning-toolkit build <input> [-o|--output <file>] [--resource-root <dir>] [--json]
+       learning-toolkit check <input> [--resource-root <dir>] [--json]`;
 
 function parse([command, file, ...flags]: string[]): Options | undefined {
   if ((command !== 'build' && command !== 'check') || !file || file.startsWith('-')) return;
@@ -14,7 +14,11 @@ function parse([command, file, ...flags]: string[]): Options | undefined {
   while (flags.length) {
     const flag = flags.shift();
     if (flag === '--json' && !json) json = true;
-    else if ((flag === '-o' || flag === '--output') && command === 'build' && !options.output) {
+    else if (flag === '--resource-root' && !options.resourceRoot) {
+      const root = flags.shift();
+      if (!root || root.startsWith('-')) return;
+      options.resourceRoot = root;
+    } else if ((flag === '-o' || flag === '--output') && command === 'build' && !options.output) {
       const output = flags.shift();
       if (!output || output.startsWith('-')) return;
       options.output = output;
@@ -23,17 +27,17 @@ function parse([command, file, ...flags]: string[]): Options | undefined {
   return options;
 }
 
-function report({ exit, diagnostics, output }: Result) {
+function report({ exit, diagnostics, output, bytes }: Result) {
   process.exitCode = exit;
   if (args.includes('--json')) {
-    console.log(JSON.stringify({ success: exit === 0, diagnostics, output }));
+    console.log(JSON.stringify({ success: exit === 0, diagnostics, output, bytes }));
     return;
   }
   for (const item of diagnostics) {
     const location = item.line ? item.line + ':' + item.column : item.target;
     console.error(`${item.file}:${location} ${item.severity} ${item.code} ${item.message}`);
   }
-  if (!exit) console.log(output ?? 'OK');
+  if (!exit) console.log((output ?? 'OK') + ' (' + bytes + ' bytes)');
 }
 
 if (args.length === 1 && args[0] === '--version') {
@@ -42,7 +46,7 @@ if (args.length === 1 && args[0] === '--version') {
   console.log(version);
 } else if (args.length === 1 && args[0] === '--help') {
   console.log(usage);
-  console.log('Development preview. Images are embedded. Linked attachments must remain available.');
+  console.log('Development preview. Images and attachments are embedded.');
 } else {
   const options = parse(args);
   if (options) report(await preview(options));
