@@ -52,6 +52,9 @@ async function navigation(page) {
     if (!await link.isVisible()) await page.locator('.lds-toc summary').press('Enter');
     await link.press('Enter');
     await page.waitForFunction(id => document.activeElement.id === id, name);
+    // Native focus precedes LDS reflow. Let the pending resize and scroll
+    // callbacks finish before a new history traversal can change the target.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   };
   const landed = name => page.waitForFunction(id => {
     const target = document.querySelector(':target');
