@@ -13,6 +13,9 @@ async function decorate(pre: Element, code: Element, source: string): Promise<El
     if (Object.hasOwn(bundledLanguages, lang)) {
       const result = await codeToHast(source, {
         lang: lang as BundledLanguage,
+        // Wall-clock cutoffs silently truncate tokens under load. Use a fixed length bound.
+        tokenizeTimeLimit: 0,
+        tokenizeMaxLineLength: 20000,
         themes: { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' },
       });
       const block = result.children[0];

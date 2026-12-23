@@ -52,3 +52,11 @@ test('quoted and list code stay nested, inline and Mermaid nodes are left alone'
   assert.match(html, /<p><code>inline<\/code><\/p>/);
   assert.match(html, /<pre><code class="language-mermaid">graph TD<\/code><\/pre>/);
 });
+
+test('highlighting is byte-stable when a worker is descheduled between tokens', async t => {
+  const example = '~~~js\nif (attempt < 3) retry();\n~~~';
+  const expected = toHtml(await render(example));
+  let clock = Date.now();
+  t.mock.method(Date, 'now', () => clock += 1000);
+  assert.equal(toHtml(await render(example)), expected);
+});

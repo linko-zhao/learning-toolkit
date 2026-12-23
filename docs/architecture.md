@@ -58,7 +58,7 @@ fc-match 'Noto Sans CJK SC'
 
 mermaid.ts 按围栏原文分组，临时目录内的独立进程调用官方 @mermaid-js/mermaid-cli 12.2.0 的 renderMermaid API，使用 Puppeteer 25.19.0 和 Chromium headless shell。浏览器断网，拦截资源请求，拒绝图内初始化指令和前置配置。生成 SVG 复用静态检查，为每个实例改写内部 ID 和引用，再交由 Figure 展示。临时目录在返回前清理。环境错误退出 2，语法错误退出 1。比较摘要需固定系统字体、工具版本及浏览器。
 
-highlight.ts 仅对已知语言按需加载 Shiki 4.8.2 和高对比度主题，复用高亮器，把 token 写回 HAST。复制值为 Markdown 代码节点内容，CRLF、CR 统一为 LF，不额外补换行。无脚本保留代码和语言标签。脚注 ID 与标题隔离。开头的完整 YAML 映射按等长空白屏蔽，疑似含正文标题的映射保守保留。
+highlight.ts 仅对已知语言按需加载 Shiki 4.8.2 和高对比度主题，复用高亮器，把 token 写回 HAST。为避免机器负载影响摘要，按固定长度限制高亮，单行达到 20000 个 UTF-16 代码单元时保留纯文本，不按耗时截断。复制值为 Markdown 代码节点内容，CRLF、CR 统一为 LF，不额外补换行。无脚本保留代码和语言标签。脚注 ID 与标题隔离。开头的完整 YAML 映射按等长空白屏蔽，疑似含正文标题的映射保守保留。
 
 ## 离线回归
 
