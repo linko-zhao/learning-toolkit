@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, codex/m1-b]
+    branches: [main, codex/m2]
 
 permissions:
   contents: read
@@ -57,3 +57,14 @@ jobs:
         run: npm run browser:features
       - name: Exercise the portable gate B fixture in three browser engines
         run: npm run browser:gate-b -- --matrix
+      - name: Compare moved single and directory lessons offline with and without JavaScript
+        env:
+          BROWSER_ARTIFACTS: ${{ runner.temp }}/evidence
+        run: npm run browser:gate-c -- --matrix
+      - name: Retain gate C evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: gate-c
+          path: ${{ runner.temp }}/evidence/gate-c-*/**
+          if-no-files-found: error

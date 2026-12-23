@@ -1,0 +1,11 @@
+{
+  "collapse": [{"section":["练习"]}],
+  "preview": [{"resource":"读 数.js","section":["请求"]}],
+  "workbench": [
+    {"resource":"../shared/orders.json","script":"./orders.js","style":"./orders.css"},
+    {"section":["模拟同步失败"],"script":"./sync.js"},
+    {"section":["模拟异步失败"],"script":"./async.js"},
+    {"section":["对照"],"script":"./orders.js","style":"./orders.css"},
+    {"section":["总结"],"script":"./orders.js"}
+  ]
+}

@@ -4,8 +4,8 @@ import { preview, type Options, type Result } from './preview.js';
 
 const args = process.argv.slice(2);
 const usage = `Usage: learning-toolkit --help | --version
-       learning-toolkit build <input> [-o|--output <file>] [--resource-root <dir>] [--json]
-       learning-toolkit check <input> [--resource-root <dir>] [--json]`;
+       learning-toolkit build <input> [-o|--output <path>] [--mode single|directory] [--render <config>] [--resource-root <dir>] [--json]
+       learning-toolkit check <input> [--mode single|directory] [--render <config>] [--resource-root <dir>] [--json]`;
 
 function parse([command, file, ...flags]: string[]): Options | undefined {
   if ((command !== 'build' && command !== 'check') || !file || file.startsWith('-')) return;
@@ -14,16 +14,22 @@ function parse([command, file, ...flags]: string[]): Options | undefined {
   while (flags.length) {
     const flag = flags.shift();
     if (flag === '--json' && !json) json = true;
-    else if (flag === '--resource-root' && !options.resourceRoot) {
-      const root = flags.shift();
-      if (!root || root.startsWith('-')) return;
-      options.resourceRoot = root;
+    else if (flag === '--mode' && !options.mode) {
+      const mode = flags.shift();
+      if (mode !== 'single' && mode !== 'directory') return;
+      options.mode = mode;
+    } else if (flag === '--render' || flag === '--resource-root') {
+      const key = flag === '--render' ? 'render' : 'resourceRoot';
+      const value = flags.shift();
+      if (options[key] || !value || value.startsWith('-')) return;
+      options[key] = value;
     } else if ((flag === '-o' || flag === '--output') && command === 'build' && !options.output) {
       const output = flags.shift();
       if (!output || output.startsWith('-')) return;
       options.output = output;
     } else return;
   }
+  if (command === 'build' && options.mode === 'directory' && !options.output) return;
   return options;
 }
 
@@ -46,7 +52,7 @@ if (args.length === 1 && args[0] === '--version') {
   console.log(version);
 } else if (args.length === 1 && args[0] === '--help') {
   console.log(usage);
-  console.log('Development preview. Images and attachments are embedded.');
+  console.log('Development preview. Directory builds require -o. Only use trusted local workbench scripts.');
 } else {
   const options = parse(args);
   if (options) report(await preview(options));

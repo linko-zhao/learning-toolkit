@@ -1,3 +1,4 @@
+import type { DirectoryOutput } from './directory.js';
 import { codeCss, codeJs } from './highlight.js';
 import type { Element } from 'hast';
 import { toHtml } from 'hast-util-to-html';
@@ -68,22 +69,20 @@ function layout(node: Element, features: { figures: boolean; code: boolean }): E
   return { ...node, children: node.children.map(child => child.type === 'element' ? layout(child, features) : child) };
 }
 
-export function renderPage({ title, headings, tree }: Document): string {
+export function renderPage({ title, headings, tree }: Document, directory?: DirectoryOutput, enhanced = false, workbench = ''): string {
   const features = { figures: false, code: false };
   const toc = navigation(headings);
   const fallback = headings.some(h => h.depth === 1) ? '' : `<h1>${text(title)}</h1>`;
   const body = toHtml({ ...tree, children: tree.children.map(node => node.type === 'element' ? layout(node, features) : node) });
   const { css, js, figureJs } = loadLds(features.figures);
-  // The colon in the skip target is outside the Markdown heading ID alphabet.
-  return `<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${text(title)}</title>
-<style>
+  function script(name: string, source: string) {
+    return directory
+      ? `<script src="${directory.add('scripts', name, source)}"></script>`
+      : `<script>\n${source}\n</script>`;
+  }
+  const styles = `
 ${css}
-${features.code ? codeCss : ''}
+${features.code || enhanced ? codeCss : ''}
 :root { --lds-header-height: 0px; }
 .lds-reading { padding-block: var(--space-8); overflow-wrap: anywhere; }
 .lds-reading img { max-inline-size: 100%; block-size: auto; }
@@ -99,7 +98,18 @@ ${features.code ? codeCss : ''}
 .lds-table :is(th,td)[align=left] { text-align: left; }
 .lds-table-scroll { margin-block-end: var(--space-4); }
 .lds-toc ul ul { padding-inline-start: var(--space-4); }
-</style>
+`;
+  const stylesheet = directory
+    ? `<link rel="stylesheet" href="${directory.add('styles', 'lesson.css', styles)}">`
+    : `<style>${styles}</style>`;
+  // The colon in the skip target is outside the Markdown heading ID alphabet.
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${text(title)}</title>
+${stylesheet}
 </head>
 <body>
 <a class="lds-skip-link" href="#toolkit:content">跳到正文</a>
@@ -109,11 +119,10 @@ ${toc}
 <article class="lds-reading">${fallback}${body}</article>
 </main>
 </div>
-${toc ? `<script>\n${js}\n</script>` : ''}
-${features.code ? `<script>
-${codeJs}
-</script>` : ''}
-${figureJs ? `<script>\n${figureJs}\n</script>` : ''}
+${toc ? script('page-shell.js', js) : ''}
+${features.code || enhanced ? script('code.js', codeJs) : ''}
+${figureJs ? script('figure.js', figureJs) : ''}
+${workbench ? script('workbench.js', workbench) : ''}
 </body>
 </html>\n`;
 }

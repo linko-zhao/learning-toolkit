@@ -46,6 +46,24 @@ async function content(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 
+async function collapsedNavigation(page) {
+  const paragraphs = '\n\n检查订单记录。'.repeat(80);
+  writeFileSync(join(work, 'long.md'), [
+    '# 记录', '## 开篇' + paragraphs, '## 练习' + paragraphs, '### 答案', '结果', '## 总结' + paragraphs,
+  ].join('\n\n'));
+  writeFileSync(join(work, 'render.json'), JSON.stringify({ collapse: [{ section: ['练习'] }, { section: ['答案'] }] }));
+  const cli = fileURLToPath(new URL('../../dist/cli.js', import.meta.url));
+  execFileSync(process.execPath, [cli, 'build', 'long.md', '--render', 'render.json'], { cwd: work });
+  await page.goto(pathToFileURL(join(work, 'long.html')).href);
+  for (const name of ['开篇', '总结']) {
+    await page.evaluate(id => scrollTo(0, document.getElementById(id).offsetTop + 500), name);
+    await page.waitForFunction(id => document.querySelector('nav [aria-current]')?.textContent === id, name);
+  }
+  await page.locator('nav a').getByText('答案', { exact: true }).press('Enter');
+  await page.waitForFunction(() => document.querySelector('h3:target')?.offsetHeight > 0);
+  assert.equal(await page.locator('.ltk-section[open]').count(), 2);
+}
+
 async function navigation(page) {
   const go = async name => {
     const link = page.locator('nav').getByRole('link', { name, exact: true });
@@ -137,6 +155,7 @@ try {
       await content(page);
       await navigation(page);
       await closedDetails(page);
+      if (width === 1280) await collapsedNavigation(page);
       console.log('Shell, history, keyboard and closed details passed', browser.version(), width);
       await page.close();
     }
