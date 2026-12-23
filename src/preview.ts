@@ -1,3 +1,5 @@
+import { renderMermaid } from './mermaid.js';
+import { highlightCode } from './highlight.js';
 import { lstat, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ldsFiles } from './lds.js';
@@ -9,10 +11,12 @@ import { renderPage } from './shell.js';
 export interface Options {
   command: 'build' | 'check';
   file: string;
+  resourceRoot?: string;
   output?: string;
 }
 
 export interface Result {
+  bytes?: number;
   exit: 0 | 1 | 2;
   diagnostics: Diagnostic[];
   output?: string;
@@ -46,28 +50,40 @@ async function commitPreview(output: string, html: string) {
   }
 }
 
-export async function preview({ command, file, output }: Options): Promise<Result> {
+export async function preview({ command, file, output, resourceRoot }: Options): Promise<Result> {
   const input = path.resolve(file);
   const destination = path.resolve(output ?? path.join(path.dirname(input), path.parse(input).name + '.html'));
   const diagnostics: Diagnostic[] = [];
   let target = 'input';
   try {
     if (!(await stat(input)).isFile()) throw new Error('输入必须是普通文件');
+    if (resourceRoot) {
+      target = 'resource-root';
+      if (!(await stat(resourceRoot)).isDirectory()) throw new Error('资源根必须是目录');
+    }
+    target = 'input';
     const source = new TextDecoder('utf-8', { fatal: true }).decode(await readFile(input));
     target = 'conversion';
     const document = convertMarkdown(source, file);
     diagnostics.push(...document.diagnostics);
-    const resources = await prepareResources(document.resources, file, destination);
+    const resources = await prepareResources(document.resources, file, resourceRoot);
     diagnostics.push(...resources.diagnostics);
+    diagnostics.push(...await renderMermaid(document.tree, file));
     if (diagnostics.some(item => item.severity === 'error')) {
       return { exit: 1, diagnostics: sortDiagnostics(diagnostics) };
     }
+    await highlightCode(document.tree);
     const html = renderPage(document);
-    if (command === 'check') return { exit: 0, diagnostics: sortDiagnostics(diagnostics) };
+    const bytes = Buffer.byteLength(html);
+    if (bytes > 10 * 1024 * 1024) {
+      diagnostics.push({ file, target: 'output', code: 'LARGE_HTML', severity: 'warning',
+        message: '单页超过 10 MiB，请检查图片和附件大小' });
+    }
+    if (command === 'check') return { exit: 0, bytes, diagnostics: sortDiagnostics(diagnostics) };
     target = 'output';
     await verifyOutput(destination, new Set([input, ...resources.files, ...ldsFiles]));
     await commitPreview(destination, html);
-    return { exit: 0, diagnostics: sortDiagnostics(diagnostics), output: destination };
+    return { exit: 0, bytes, diagnostics: sortDiagnostics(diagnostics), output: destination };
   } catch (error) {
     diagnostics.push({ file, target, code: target.toUpperCase() + '_ERROR', severity: 'error',
       message: error instanceof Error ? error.message : String(error) });

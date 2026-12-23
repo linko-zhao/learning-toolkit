@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { linkSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { convertMarkdown } from '../dist/markdown.js';
+import { prepareResources } from '../dist/resources.js';
+
+test('the per-build table reads aliases once and preserves every reference and download name', async t => {
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'resources-')));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const file = join(cwd, 'a.md');
+  const asset = join(cwd, 'a.svg');
+  const bytes = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>');
+  writeFileSync(asset, bytes);
+  linkSync(asset, join(cwd, 'b.svg'));
+  symlinkSync('a.svg', join(cwd, 'c.svg'));
+  const { resources } = convertMarkdown('![图](a.svg)\n[另存](b.svg)\n[别名](c.svg)\n![重复](a.svg)', file);
+  const read = t.mock.method(fs, 'readFile');
+  syncBuiltinESMExports();
+  t.after(() => {
+    read.mock.restore();
+    syncBuiltinESMExports();
+  });
+  const result = await prepareResources(resources, file);
+  assert.deepEqual(result.diagnostics, []);
+  assert.deepEqual(result.files, [asset]);
+  assert.equal(read.mock.callCount(), 1);
+  const [entry] = result.assets.values();
+  assert.equal(entry.sha256, createHash('sha256').update(bytes).digest('hex'));
+  assert.deepEqual(entry.bytes, bytes);
+  assert.deepEqual(entry.references.map(r => [r.line, r.column]), [[1, 1], [2, 1], [3, 1], [4, 1]]);
+  assert.equal(resources[0].node.properties.src, resources[3].node.properties.src);
+  assert.equal(resources[1].node.properties.download, 'b.svg');
+  assert.equal(resources[2].node.properties.download, 'c.svg');
+  await prepareResources(resources, file);
+  assert.equal(read.mock.callCount(), 2);
+});

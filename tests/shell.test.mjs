@@ -40,3 +40,18 @@ test('wide tables get a local scroll region even inside a quote, without mutatin
   assert.match(page, /<div class="lds-table-scroll lds-local-scroll"[^>]*><table class="lds-table">/);
   assert.deepEqual(doc.tree, original);
 });
+
+test('independent images reuse one viewer and expose escaped captions outside the TOC', () => {
+  const page = renderPage(convertMarkdown([
+    '# 图表', '## 图集', '![过程](a.svg "过程 <2>")', '', '![终点](b.png)', '', '旁注 ![图标](c.png "行内")',
+  ].join('\n'), 'a.md'));
+  assert.equal(page.split(loadLds(true).figureJs).length, 2);
+  assert.equal(page.split('<figure ').length, 3);
+  assert.equal(page.split('<figcaption ').length, 2);
+  assert.match(page, /<figcaption class="lds-figure-caption">过程 &#x3C;2><\/figcaption>/);
+  assert.match(page, /<img src="b.png" alt="终点"><\/div><\/figure>/);
+  assert.match(page, /<p>旁注 <img src="c.png" alt="图标" title="行内"><\/p>/);
+  assert.doesNotMatch(page.match(/<nav .*?<\/nav>/s)[0], /过程|终点|图标/);
+  const inline = renderPage(convertMarkdown('正文 ![图标](c.png)', 'a.md'));
+  assert.doesNotMatch(inline, /<figure|<script>|\.lds-viewer/);
+});

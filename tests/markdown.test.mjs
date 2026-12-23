@@ -75,7 +75,7 @@ test('only top-level headings delimit inclusive sections and share one ID namesp
 test('reference definitions resolve once per occurrence and retain source order', () => {
   const page = convertMarkdown([
     '[![图][a]][b]', '[文件][b]', '[外部](https://example.org) [内部](#%E5%86%85)',
-    '', '[a]: 图%23示.svg', '[b]: 文件%2520.js#片段', '[b]: ignored.js',
+    '## 内', '', '[a]: 图%23示.svg', '[b]: 文件%2520.js#片段', '[b]: ignored.js',
   ].join('\n'), 'a.md');
   assert.deepEqual(page.diagnostics, []);
   assert.deepEqual(page.resources.map(r => [r.kind, r.line, r.column, r.pathname, r.fragment]), [
@@ -105,4 +105,77 @@ test('raw HTML becomes inert text and code keeps its own trailing whitespace', (
   const html = toHtml(page.tree);
   assert.doesNotMatch(html, /<script>|<b>/);
   assert.ok(html.includes('<code>a  \n&#x3C;b></code>'));
+});
+
+test('only clear opening metadata maps are masked without moving source locations', () => {
+  const source = '---\r\ntitle: 不采用\r\ntags: [一, 二]\r\n---\r\n# 论文\r\n\r\n![图](a.png)';
+  const page = convertMarkdown(source, 'a.md');
+  assert.equal(page.title, '论文');
+  assert.equal(page.headings[0].line, 5);
+  assert.equal(page.resources[0].line, 7);
+  assert.equal(page.resources[0].node.position.start.offset, source.indexOf('!'));
+  assert.doesNotMatch(toHtml(page.tree), /不采用|<hr/);
+  for (const value of ['普通句子', 'title: [', 'title: 未闭合\n# 真实内容', '- 列表']) {
+    assert.match(toHtml(convertMarkdown('---\n' + value + '\n---\n尾段', 'a.md').tree), /<hr>/);
+  }
+  const incomplete = convertMarkdown('---\ntitle: 标题\n# 论文\n\n---\n\n尾段', 'a.md');
+  assert.equal(incomplete.title, '论文');
+  assert.match(toHtml(incomplete.tree), /title: 标题/);
+  assert.equal(incomplete.diagnostics[0].code, 'INVALID_METADATA');
+});
+
+test('alerts label five kinds and preserve nested and unrecognized content', () => {
+  for (const type of ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION']) {
+    const html = toHtml(convertMarkdown('> [!' + type + ']\r\n> **例子**\r\n>\r\n> - 说明', 'a.md').tree);
+    assert.ok(html.includes('toolkit-alert-' + type.toLowerCase()));
+    assert.ok(html.includes('(' + type + ')</strong>'));
+    assert.ok(html.includes('<strong>例子</strong>'));
+    assert.ok(html.includes('<li>说明</li>'));
+  }
+  for (const marker of ['[!OTHER]', '\\[!NOTE]', '[!NOTE]**行内**', '[!TIP] 行内']) {
+    const html = toHtml(convertMarkdown('> ' + marker + '\n> 正文', 'a.md').tree);
+    assert.match(html, /<blockquote>\s*<p>\[!/);
+    assert.doesNotMatch(html, /toolkit-alert/);
+  }
+});
+
+test('GFM preserves list start and nesting, task state, cell alignment, autolinks and dollars', () => {
+  const page = convertMarkdown([
+    '3. abc', '   - [x] ~~完成~~', '   - [ ] 待办', '',
+    '| L | C | R |', '| :-- | :-: | --: |', '|甲|乙|丙|', '',
+    'www.example.com $x$ 和 $$y$$',
+  ].join('\n'), 'a.md');
+  const html = toHtml(page.tree);
+  assert.match(html, /<ol start="3">\s*<li>abc\s*<ul/);
+  assert.match(html, /<input type="checkbox" checked disabled> <del>完成<\/del>/);
+  assert.match(html, /<input type="checkbox" disabled> 待办/);
+  for (const tag of ['th', 'td']) {
+    assert.deepEqual([...html.matchAll(new RegExp('<' + tag + ' align="(.*?)"', 'g'))].map(m => m[1]),
+      ['left', 'center', 'right']);
+  }
+  assert.ok(html.includes('<a href="http://www.example.com">www.example.com</a> $x$ 和 $$y$$'));
+  assert.deepEqual(page.resources, []);
+});
+
+test('footnote references and returns remain distinct from suffixes and heading IDs', () => {
+  const page = convertMarkdown('## footnote-label\n甲[^例]乙[^例]丙[^例-2]\n\n[^例]: 内容\n[^例-2]: 单独', 'a.md');
+  const html = toHtml(page.tree);
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  const refs = [...html.matchAll(/id="([^"]+)" data-footnote-ref/g)].map(m => m[1]);
+  const returns = [...html.matchAll(/href="#([^"]+)" data-footnote-backref/g)].map(m => m[1]);
+  assert.equal(refs.length, 3);
+  assert.deepEqual(returns, refs);
+  assert.match(html, /<section data-footnotes[\s\S]*内容[\s\S]*单独[\s\S]*<\/section>$/);
+});
+
+test('fragments match exact IDs after one decode and point to each original link', () => {
+  const page = convertMarkdown([
+    '[有效](#%E5%86%85-1) [引用][错]', '## 内', '## 内', '[坏](#%25E5)',
+    '[乱码](#%ZZ)', '', '[错]: #内-2',
+  ].join('\n'), 'a.md');
+  assert.deepEqual(page.diagnostics.map(d => [d.code, d.line, d.column]), [
+    ['MISSING_FRAGMENT', 1, 20], ['MISSING_FRAGMENT', 4, 1], ['INVALID_ENCODING', 5, 1],
+  ]);
+  assert.match(page.diagnostics[1].message, /%E5/);
 });

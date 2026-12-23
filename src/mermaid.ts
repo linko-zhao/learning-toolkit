@@ -1,0 +1,103 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { DOMParser, XMLSerializer } from '@xmldom/xmldom';
+import type { Element, Root } from 'hast';
+import type { Diagnostic } from './diagnostics.js';
+import type { Diagram } from './mermaid-worker.js';
+
+async function generate(sources: string[]): Promise<Diagram[]> {
+  const cwd = await mkdtemp(join(tmpdir(), 'learning-mermaid-'));
+  try {
+    // Stop Puppeteer's upward search before it can execute a course's config.
+    await writeFile(join(cwd, '.puppeteerrc.json'), '{}');
+    await writeFile(join(cwd, 'sources.json'), JSON.stringify(sources));
+    await promisify(execFile)(process.execPath, [fileURLToPath(new URL('./mermaid-worker.js', import.meta.url))], {
+      cwd, env: { ...process.env, TMPDIR: cwd }, timeout: 60_000 + 30_000 * sources.length,
+    });
+    return JSON.parse(await readFile(join(cwd, 'results.json'), 'utf8'));
+  } catch {
+    throw new Error('Mermaid 渲染环境不可用。请检查临时目录、安装锁定的 CLI 和 Chromium 并设置 PUPPETEER_EXECUTABLE_PATH');
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+}
+
+// Each image has its own SVG document. Also namespace internal references so
+// repeated diagrams remain independent when inspected or enlarged.
+function instance(svg: string, prefix: string) {
+  const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  const elements = [...doc.getElementsByTagName('*')];
+  const ids = new Set(elements.map(e => e.getAttribute('id')).filter(Boolean));
+  function urls(value: string) {
+    return value.replace(/url\((['"]?)#([^'")]+)\1\)/g, (_, _quote, id: string) => {
+      // 12.2.0 sequence CSS also emits url(#drop-shadow) for diagram-drop-shadow.
+      const key = !ids.has(id) && ids.has('diagram-' + id) ? 'diagram-' + id : id;
+      return 'url(#' + prefix + key + ')';
+    });
+  }
+  for (const el of elements) {
+    for (const attr of el.attributes) {
+      let value = attr.value;
+      if (attr.name === 'id') value = prefix + value;
+      else if (attr.localName === 'href') value = '#' + prefix + value.slice(1);
+      else if (/^aria-(labelledby|describedby)$/.test(attr.name)) value = value.replace(/\S+/g, id => prefix + id);
+      else value = urls(value);
+      if (attr.value !== value) el.setAttributeNS(attr.namespaceURI, attr.name, value);
+    }
+    if (el.localName === 'style') {
+      el.textContent = urls(el.textContent ?? '').replace(/#diagram\b/g, '#' + prefix + 'diagram');
+    }
+  }
+  return Buffer.from(new XMLSerializer().serializeToString(doc)).toString('base64');
+}
+
+function collect(tree: Root | Element, groups: Map<string, Element[]>) {
+  for (const node of tree.children) {
+    if (node.type !== 'element') continue;
+    if (node.tagName !== 'pre') {
+      collect(node, groups);
+      continue;
+    }
+    const code = node.children[0];
+    if (code?.type !== 'element' || code.tagName !== 'code') continue;
+    const classes = code.properties.className;
+    if (!Array.isArray(classes) || !classes.some(c => String(c).toLowerCase() === 'language-mermaid')) continue;
+    const text = code.children[0];
+    if (text?.type !== 'text') continue;
+    const group = groups.get(text.value) ?? [];
+    group.push(node);
+    groups.set(text.value, group);
+  }
+}
+
+export async function renderMermaid(tree: Root, file: string, render = generate): Promise<Diagnostic[]> {
+  const groups = new Map<string, Element[]>();
+  collect(tree, groups);
+  if (!groups.size) return [];
+  const results = await render([...groups.keys()]);
+  const diagnostics: Diagnostic[] = [];
+  let index = 0;
+  let count = 0;
+  for (const nodes of groups.values()) {
+    const diagram = results[index++]!;
+    for (const pre of nodes) {
+      if ('error' in diagram) {
+        const { line, column } = pre.position!.start;
+        const offset = /\bline\s+(\d+)/i.exec(diagram.error);
+        const where = offset ? '（正文第 ' + (line + Number(offset[1])) + ' 行）' : '';
+        diagnostics.push({ file, line, column, code: 'INVALID_MERMAID', severity: 'error',
+          message: 'Mermaid 图示错误' + where + '：' + diagram.error });
+        continue;
+      }
+      const src = 'data:image/svg+xml;base64,' + instance(diagram.svg, 'm' + ++count + '-');
+      pre.tagName = 'p';
+      pre.properties = {};
+      pre.children = [{ type: 'element', tagName: 'img', properties: { src, alt: diagram.alt }, children: [] }];
+    }
+  }
+  return diagnostics;
+}

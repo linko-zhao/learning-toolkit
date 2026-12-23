@@ -1,0 +1,97 @@
+.lds-figure { position: relative; min-inline-size: 0; margin-block: 2.25rem; padding-block-start: 1.375rem; border-block-start: var(--border-width) solid var(--border-default); }
+.lds-figure-header { display: flex; align-items: baseline; gap: var(--space-3); padding-inline-end: 2.875rem; margin-block-end: 1.375rem; }
+.lds-figure-header :is(h3, h4) { flex: 1; min-inline-size: 0; margin: 0; font-size: var(--font-size-article); line-height: 1.55; overflow-wrap: anywhere; }
+.lds-figure-number { max-inline-size: 33%; min-inline-size: 0; margin: 0 0 var(--space-2); color: var(--reading-emphasis); font-size: var(--font-size-support); font-weight: var(--font-weight-page); overflow-wrap: anywhere; }
+/* Reading images shrink proportionally. Only explicit, named wide regions scroll. */
+.lds-figure-media { min-inline-size: 0; max-inline-size: 100%; padding-block: var(--space-6); margin-block-end: .875rem; background: var(--bg-surface); border: var(--border-width) solid var(--figure-border); border-radius: var(--radius-panel); }
+.lds-figure-media > img,
+.lds-figure-media > svg { display: block; max-inline-size: 100%; block-size: auto; margin-inline: auto; }
+.lds-figure-scroll { min-inline-size: 0; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.lds-figure-scroll:not(.lds-figure-media) > img,
+.lds-figure-scroll:not(.lds-figure-media) > svg { display: block; max-inline-size: none; block-size: auto; }
+.lds-figure-legend { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-3) 0 0; padding: 0; list-style: none; font-size: var(--font-size-support); line-height: var(--font-leading-ui); }
+.lds-figure-legend li { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; overflow-wrap: anywhere; }
+.lds-figure-legend svg { flex: none; inline-size: var(--icon-lg); block-size: var(--icon-lg); }
+.lds-figure > :is(.lds-figure-media, .lds-figure-scroll) + figcaption { margin-block-start: 0; }
+.lds-figure-caption { margin: 0; color: var(--figure-caption); font-size: var(--font-size-toc); font-weight: var(--font-weight-medium); line-height: 1.7; text-align: center; }
+.lds-figure-alternative { color: var(--figure-alternative); font-weight: var(--font-weight-regular); line-height: 1.8; }
+.lds-figure-alternative summary { min-block-size: var(--control-min); padding-block: var(--space-3); text-align: center; cursor: pointer; }
+.lds-figure-source { margin: var(--space-2) 0 0; }
+.lds-figure-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-6); }
+.lds-figure-grid > .lds-figure { margin: 0; padding-block-start: 0; border-block-start: 0; }
+@media (max-width: 43.75rem) {
+  .lds-figure-media { padding: .875rem .3125rem; }
+  .lds-figure-caption { text-align: start; }
+}
+
+/* rem-sized SVGs scale the whole viewBox; these tokens use its coordinate units. */
+.lds-diagram { color: var(--graph-neutral); font-family: var(--font-text); font-size: var(--font-size-diagram); }
+.lds-diagram text { fill: var(--text-primary); }
+.lds-diagram .lds-meta { fill: var(--text-secondary-tinted); font-size: var(--font-size-diagram-meta); }
+.lds-diagram-node > rect { fill: var(--bg-surface); stroke: var(--diagram-node); stroke-width: 1.25; }
+.lds-diagram-decision text { font-weight: var(--font-weight-regular); }
+.lds-diagram-node[data-state="current"] > rect { fill: var(--architecture-bg); stroke: var(--architecture-text); stroke-width: 2; }
+.lds-diagram-node[data-state="current"] text { fill: var(--architecture-text); }
+.lds-diagram-node.lds-diagram-decision:not([data-state]) > rect, .lds-diagram-node.lds-diagram-decision[data-state="current"] > rect { fill: var(--diagram-decision-bg); stroke: var(--diagram-decision-border); stroke-width: 2; }
+.lds-diagram-node.lds-diagram-decision:not([data-state]) text, .lds-diagram-node.lds-diagram-decision[data-state="current"] text { fill: var(--diagram-decision-text); }
+.lds-diagram-node[data-state="success"] > rect { fill: var(--theory-bg); stroke: var(--theory-text); }
+.lds-diagram-node[data-state="success"] text { fill: var(--theory-text); }
+.lds-diagram-node[data-state="wait"] > rect { fill: var(--practice-bg); stroke: var(--practice-text); }
+.lds-diagram-node[data-state="wait"] text { fill: var(--practice-text); }
+.lds-diagram-node[data-state="error"] > rect { fill: var(--warning-bg); stroke: var(--warning-text); }
+.lds-diagram-node[data-state="error"] text { fill: var(--warning-text); }
+.lds-diagram-node[data-state="empty"] > rect { fill: var(--bg-subtle); stroke-dasharray: 3 4; }
+.lds-diagram-group { fill: var(--bg-surface); stroke: var(--graph-neutral); stroke-dasharray: 3 4; }
+.lds-diagram-flow, .lds-diagram-lifeline { fill: none; stroke: var(--diagram-flow); stroke-width: 1.6; }
+.lds-diagram-current { stroke: var(--architecture-text); }
+.lds-diagram-async { stroke-dasharray: 7 5; }
+.lds-diagram-background { stroke-dasharray: 6 5; }
+.lds-diagram-error { stroke: var(--warning-text); stroke-width: 2; stroke-dasharray: 2 4; }
+.lds-diagram-lifeline { stroke: var(--graph-neutral); stroke-dasharray: 3 4; stroke-width: var(--border-width); }
+.lds-diagram-marker { fill: var(--diagram-marker); }
+.lds-diagram-marker-current { fill: var(--architecture-text); }
+.lds-diagram-marker-error { fill: var(--warning-text); }
+
+.lds-figure-open {
+  position: absolute;
+  inset-block-start: 0.8125rem;
+  inset-inline-end: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--reading-emphasis);
+  scroll-margin-block-start: calc(var(--lds-header-height, 0px) + var(--space-4));
+}
+@media (hover: hover) { .lds-figure-open:hover:not(:active):not(:disabled):not([aria-disabled="true"]) { background: var(--figure-hover); } }
+html.lds-viewing { overflow: hidden; }
+html.lds-viewing-gutter { scrollbar-gutter: stable; }
+.lds-viewer {
+  inline-size: 96vw;
+  block-size: 94dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  padding: min(2vw, var(--space-3));
+  border: 0;
+  border-radius: var(--radius-panel);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+}
+.lds-viewer::backdrop { background: color-mix(in srgb, var(--text-heading) 65%, transparent); }
+.lds-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.lds-viewer > div:first-child { display: flex; gap: var(--space-2); }
+.lds-viewer .lds-button { padding: 0 var(--space-1); }
+.lds-viewer .lds-button:last-child { margin-inline-start: auto; }
+.lds-viewer [aria-pressed="true"] { text-decoration: underline; text-underline-offset: .2em; }
+.lds-viewer-stage, .lds-viewer-caption { overflow: auto; overscroll-behavior: contain; }
+.lds-viewer-stage { display: flex; }
+.lds-viewer-stage > * { display: block; flex: none; margin: auto; object-fit: contain; }
+.lds-viewer-caption {
+  max-block-size: 20dvh;
+  font-size: var(--font-size-support);
+  line-height: var(--font-leading-ui);
+  overflow-wrap: anywhere;
+}

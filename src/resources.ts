@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { createHash } from 'node:crypto';
 import type { Diagnostic } from './diagnostics.js';
 import type { convertMarkdown } from './markdown.js';
-import { resolveResource } from './paths.js';
+import { identifyResource } from './paths.js';
 import { isSafeSvg } from './svg.js';
 
 // Use bytes rather than the extension so a renamed SVG cannot skip the static image policy.
@@ -22,47 +22,70 @@ function imageType(bytes: Buffer): string | undefined {
   return isSafeSvg(text) ? 'image/svg+xml' : undefined;
 }
 
-// Links stay relative to the opened path (including symlinked parents) until attachment packaging.
-function linkUrl(directory: string, filename: string) {
-  const relative = path.relative(directory, filename);
-  return path.isAbsolute(relative) ? pathToFileURL(filename).href :
-    relative.split(path.sep).map(encodeURIComponent).join('/');
+type References = ReturnType<typeof convertMarkdown>['resources'];
+type Asset = {
+  filename: string;
+  bytes: Buffer;
+  sha256: string;
+  references: References;
+};
+
+function resourceError(error: unknown, pathname: string) {
+  if (error instanceof RangeError) {
+    return { code: 'RESOURCE_OUTSIDE_ROOT', message: '本地资源超出允许根目录：' + pathname };
+  }
+  if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+    return { code: 'MISSING_RESOURCE', message: '本地资源不存在：' + pathname };
+  }
+  return { code: 'INVALID_RESOURCE', message: '本地资源不可读或路径无效：' + pathname };
+}
+
+// Keep per-occurrence names and fragments even when aliases share one underlying file.
+function embed(asset: Asset, file: string, diagnostics: Diagnostic[]) {
+  const encoded = asset.bytes.toString('base64');
+  const mime = asset.references.some(ref => ref.kind === 'image') ? imageType(asset.bytes) : undefined;
+  for (const { pathname, fragment, node, kind, line, column } of asset.references) {
+    if (kind === 'link') {
+      node.properties.download = path.basename(pathname);
+      node.properties.href = 'data:application/octet-stream;base64,' + encoded;
+      if (fragment) {
+        diagnostics.push({ file, line, column, code: 'ATTACHMENT_FRAGMENT', severity: 'warning',
+          message: '附件不支持跨页跳转，将下载完整文件：' + pathname });
+      }
+    } else if (mime) {
+      const suffix = fragment === undefined ? '' : '#' + encodeURIComponent(fragment);
+      node.properties.src = `data:${mime};base64,${encoded}` + suffix;
+    } else {
+      diagnostics.push({ file, line, column, code: 'INVALID_IMAGE', severity: 'error',
+        message: '图片格式不支持或 SVG 不安全：' + pathname });
+    }
+  }
 }
 
 export async function prepareResources(
-  references: ReturnType<typeof convertMarkdown>['resources'],
+  references: References,
   file: string,
-  destination: string,
+  resourceRoot?: string,
 ) {
   const diagnostics: Diagnostic[] = [];
-  const files = new Set<string>();
-  const images = new Map<string, string>();
-  for (const { pathname, fragment, node, kind, line, column } of references) {
-    const suffix = fragment === undefined ? '' : '#' + encodeURIComponent(fragment);
+  const assets = new Map<string, Asset>();
+  const source = path.resolve(file);
+  const root = resourceRoot ? path.resolve(resourceRoot) : path.dirname(source);
+  for (const ref of references) {
     try {
-      const filename = await resolveResource(pathname, path.resolve(file));
-      files.add(filename);
-      if (kind === 'link') {
-        node.properties.href = linkUrl(path.dirname(destination), filename) + suffix;
-        continue;
-      }
-      let url = images.get(filename);
-      if (!url) {
+      const { filename, identity } = await identifyResource(ref.pathname, source, root);
+      let asset = assets.get(identity);
+      if (!asset) {
         const bytes = await readFile(filename);
-        const type = imageType(bytes);
-        if (!type) {
-          diagnostics.push({ file, line, column, code: 'INVALID_IMAGE', severity: 'error',
-            message: '图片格式不支持或 SVG 不安全：' + pathname });
-          continue;
-        }
-        url = `data:${type};base64,${bytes.toString('base64')}`;
-        images.set(filename, url);
+        asset = { filename, bytes, sha256: createHash('sha256').update(bytes).digest('hex'), references: [] };
+        assets.set(identity, asset);
       }
-      node.properties.src = url + suffix;
-    } catch {
-      diagnostics.push({ file, line, column, code: 'INVALID_RESOURCE', severity: 'error',
-        message: '本地资源不存在、越界或路径无效：' + pathname });
+      asset.references.push(ref);
+    } catch (error) {
+      diagnostics.push({ file, line: ref.line, column: ref.column, severity: 'error',
+        ...resourceError(error, ref.pathname) });
     }
   }
-  return { diagnostics, files };
+  for (const asset of assets.values()) embed(asset, file, diagnostics);
+  return { diagnostics, assets, files: Array.from(assets.values(), asset => asset.filename) };
 }
