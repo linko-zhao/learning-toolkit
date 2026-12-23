@@ -100,7 +100,7 @@ async function inspect(browser, lesson, width, javaScriptEnabled) {
     process.exitCode = 1;
     console.error(name, engine, width, javaScriptEnabled, error.message);
   } finally {
-    await page.screenshot({ path: join(evidence, [name, engine, width, javaScriptEnabled].join('-') + '.png'), fullPage: true });
+    await page.screenshot({ timeout: 60_000, path: join(evidence, [name, engine, width, javaScriptEnabled].join('-') + '.png'), fullPage: true });
     await context.close();
   }
 }
