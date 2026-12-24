@@ -11,6 +11,7 @@ const fixture = fileURLToPath(new URL('../fixtures/gate-c/', import.meta.url));
 const cli = fileURLToPath(new URL('../../dist/cli.js', import.meta.url));
 const work = mkdtempSync(join(tmpdir(), 'toolkit-c-'));
 const source = join(work, 'source');
+const replica = join(work, '另一工作目录');
 const artifacts = process.env.BROWSER_ARTIFACTS || tmpdir();
 mkdirSync(artifacts, { recursive: true });
 const evidence = mkdtempSync(join(artifacts, 'gate-c-'));
@@ -29,18 +30,18 @@ const downloads = { '读 数.js': 'unit/读 数.js', 'orders.json': 'shared/orde
 
 function build(mode) {
   const args = ['unit/lesson.md', '--mode', mode, '--resource-root', '.', '--render', 'view/render.json', '--json'];
-  const run = (command, ...flags) => JSON.parse(execFileSync(process.execPath, [cli, command, ...args, ...flags], { cwd: source }));
-  const check = run('check');
+  const run = (cwd, command, ...flags) => JSON.parse(execFileSync(process.execPath, [cli, command, ...args, ...flags], { cwd }));
+  const check = run(source, 'check');
   const directory = mode === 'directory';
   const output = directory ? 'lesson' : 'lesson.html';
-  function generate() {
-    const built = run('build', '-o', output);
+  function generate(cwd) {
+    const built = run(cwd, 'build', '-o', output);
     assert.deepEqual(built.diagnostics, check.diagnostics);
     assert.equal(built.bytes, check.bytes);
     return directory ? inventory(built.output) : { [output]: digest(built.output) };
   }
-  const hashes = generate();
-  assert.deepEqual(generate(), hashes);
+  const hashes = generate(source);
+  assert.deepEqual(generate(replica), hashes);
   const moved = join(work, directory ? '整课 移动' : '改名 后.html');
   renameSync(join(source, output), moved);
   const entry = directory ? join(moved, 'index.html') : moved;
@@ -68,6 +69,22 @@ async function inspect(browser, { mode, url }, javaScriptEnabled, width) {
   page.on('response', response => { if (!response.ok()) run.errors.push(response.url()); });
   try {
     await page.goto(url);
+    // Compare the two rendered graphs by meaning, independent of font metrics.
+    const diagrams = await page.locator('img[alt="Mermaid 图示"]').evaluateAll(images => images.map(i => i.src));
+    assert.equal(diagrams.length, 2);
+    run.graphs = [];
+    for (const src of diagrams) {
+      const svg = src.startsWith('data:') ? Buffer.from(src.split(',')[1], 'base64') : readFileSync(fileURLToPath(src));
+      const graph = await page.evaluate(xml => {
+        const doc = new DOMParser().parseFromString(xml, 'image/svg+xml');
+        return {
+          nodes: [...doc.querySelectorAll('g.node')].map(node => node.textContent.trim()),
+          edges: [...doc.querySelectorAll('path[data-edge][marker-end]')].map(edge => edge.getAttribute('data-id')),
+        };
+      }, svg.toString());
+      assert.deepEqual(graph, { nodes: ['请求', '查单'], edges: ['L_A_B_0'] });
+      run.graphs.push(graph);
+    }
     const section = page.locator('.ltk-section');
     const preview = page.locator('.ltk-preview');
     assert.equal(await section.getAttribute('open'), null);
@@ -146,8 +163,10 @@ async function inspect(browser, { mode, url }, javaScriptEnabled, width) {
 console.log('Gate C', evidence);
 try {
   cpSync(fixture, source, { recursive: true });
+  cpSync(fixture, replica, { recursive: true });
   const lessons = ['single', 'directory'].map(build);
   rmSync(source, { recursive: true });
+  rmSync(replica, { recursive: true });
   for (const engine of process.argv.includes('--matrix') ? [chromium, firefox, webkit] : [chromium]) {
     const browser = await engine.launch();
     try {
