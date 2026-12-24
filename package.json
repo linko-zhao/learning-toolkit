@@ -24,7 +24,8 @@
     "browser:gate-b": "node tests/browser/gate-b.mjs",
     "browser:features": "node tests/browser/code.mjs && node tests/browser/shell.mjs && node --test tests/mermaid-browser.mjs",
     "browser:gate-c": "node tests/browser/gate-c.mjs",
-    "browser:matrix": "node tests/browser/matrix.mjs"
+    "browser:matrix": "node tests/browser/matrix.mjs",
+    "browser:migration": "node tests/browser/migration.mjs"
   },
   "dependencies": {
     "@mermaid-js/mermaid-cli": "12.2.0",

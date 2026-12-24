@@ -67,6 +67,8 @@ jobs:
         env:
           BROWSER_ARTIFACTS: ${{ runner.temp }}/evidence
         run: npm run browser:matrix
+      - name: Convert a plain repository note with no explicit configuration
+        run: npm run browser:migration -- note
       - name: Retain browser reports and screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

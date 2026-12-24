@@ -90,8 +90,13 @@ async function inspect(browser, { mode, url }, [width, height], javaScriptEnable
       overflow: false, codeScroll: true, tableScroll: true },
     actual: { history: [], notes: [] } };
   report.runs.push(run);
-  const capture = name => page.screenshot({ path: join(evidence,
-    [mode, engine, width, javaScriptEnabled, name].join('-') + '.png') });
+  async function capture(name) {
+    // LDS updates the current TOC entry on the next animation frame.
+    if (javaScriptEnabled && name !== 'failure') {
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    }
+    await page.screenshot({ path: join(evidence, [mode, engine, width, javaScriptEnabled, name].join('-') + '.png') });
+  }
   page.on('pageerror', error => run.errors.push(error.message));
   context.on('request', req => {
     const path = req.url().split('#')[0];
