@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, codex/m2]
+    branches: [main, codex/m3]
 
 permissions:
   contents: read
@@ -54,6 +54,8 @@ jobs:
         run: npm run browser:gate-a
 
       - name: Verify code controls, reading layout and official Mermaid rendering
+        env:
+          BROWSER_ARTIFACTS: ${{ runner.temp }}/evidence
         run: npm run browser:features
       - name: Exercise the portable gate B fixture in three browser engines
         run: npm run browser:gate-b -- --matrix
@@ -61,10 +63,16 @@ jobs:
         env:
           BROWSER_ARTIFACTS: ${{ runner.temp }}/evidence
         run: npm run browser:gate-c -- --matrix
-      - name: Retain gate C evidence
+      - name: Run offline M3 matrix across three engines
+        env:
+          BROWSER_ARTIFACTS: ${{ runner.temp }}/evidence
+        run: npm run browser:matrix
+      - name: Convert a plain repository note with no explicit configuration
+        run: npm run browser:migration -- note
+      - name: Retain browser reports and screenshots
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: gate-c
-          path: ${{ runner.temp }}/evidence/gate-c-*/**
+          name: m3-browser
+          path: ${{ runner.temp }}/evidence/
           if-no-files-found: error

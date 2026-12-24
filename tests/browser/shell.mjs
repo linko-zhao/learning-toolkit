@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 
 const work = mkdtempSync(join(tmpdir(), 'shell-'));
 const url = pathToFileURL(join(work, 'lesson.html')).href;
+const directoryUrl = pathToFileURL(join(work, 'moved lesson', 'index.html')).href;
 const alerts = ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION'];
 
 function build() {
@@ -21,10 +22,12 @@ function build() {
   ].join('\n\n'));
   const cli = fileURLToPath(new URL('../../dist/cli.js', import.meta.url));
   execFileSync(process.execPath, [cli, 'build', 'lesson.md'], { cwd: work });
+  execFileSync(process.execPath, [cli, 'build', 'lesson.md', '--mode', 'directory', '-o', 'out'], { cwd: work });
+  renameSync(join(work, 'out'), join(work, 'moved lesson'));
 }
 
-async function content(page) {
-  await page.goto(url);
+async function content(page, href = url) {
+  await page.goto(href);
   assert.equal(await page.locator('nav a').count(), 41);
   assert.equal(await page.locator('figure').count(), 1);
   assert.equal(await page.locator('figcaption').innerText(), '原始尺寸');
@@ -112,9 +115,10 @@ async function closedDetails(page) {
   }
 }
 
-async function nativeZoom() {
+async function nativeZoom(href, mode, javaScriptEnabled) {
+  const label = mode + (javaScriptEnabled ? '-js' : '-static');
   // Headless shell has no extensions. Use full Chromium and a temporary, isolated test profile.
-  const ext = join(work, 'zoom');
+  const ext = join(work, 'zoom-' + label);
   mkdirSync(ext);
   writeFileSync(join(ext, 'manifest.json'), JSON.stringify({
     manifest_version: 3, name: 'Zoom test', version: '1.0', permissions: ['tabs'],
@@ -122,24 +126,34 @@ async function nativeZoom() {
   }));
   writeFileSync(join(ext, 'worker.js'), '// Used only by the Playwright test.');
   const context = await chromium.launchPersistentContext('', {
-    offline: true, channel: 'chromium', viewport: null,
+    offline: true, javaScriptEnabled, channel: 'chromium', viewport: null,
     args: ['--window-size=640,760', '--disable-extensions-except=' + ext, '--load-extension=' + ext],
   });
   try {
     context.setDefaultTimeout(5000);
     const worker = context.serviceWorkers()[0] ?? await context.waitForEvent('serviceworker');
     const [page] = context.pages();
-    await page.goto(url);
+    await page.goto(href);
     const width = await page.evaluate(() => innerWidth);
     assert.equal(await worker.evaluate(async href => {
       const tab = (await chrome.tabs.query({})).find(tab => tab.url === href);
       await chrome.tabs.setZoom(tab.id, 2);
       return chrome.tabs.getZoom(tab.id);
-    }, url), 2);
+    }, href), 2);
     await page.waitForFunction(before => Math.abs(innerWidth * 2 - before) <= 2, width);
-    await content(page);
+    if (javaScriptEnabled) await content(page, href);
+    else {
+      assert.equal(await page.locator('nav a').count(), 41);
+      assert.ok(await page.locator('figure img').evaluate(img => img.naturalWidth === 1600 && img.width <= innerWidth));
+      assert.equal(await page.locator('figure button').count(), 0);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
     assert.ok(await page.evaluate(before => Math.abs(innerWidth * 2 - before) <= 2, width));
-    console.log('Native Chromium zoom 200%', width, '→', await page.evaluate(() => innerWidth));
+    if (process.env.BROWSER_ARTIFACTS) {
+      mkdirSync(process.env.BROWSER_ARTIFACTS, { recursive: true });
+      await page.screenshot({ path: join(process.env.BROWSER_ARTIFACTS, 'zoom-' + label + '.png') });
+    }
+    console.log('Native Chromium zoom 200%', label, width, '→', await page.evaluate(() => innerWidth));
   } finally {
     await context.close();
   }
@@ -162,7 +176,10 @@ try {
   } finally {
     await browser.close();
   }
-  await nativeZoom();
+  for (const enabled of [true, false]) {
+    await nativeZoom(url, 'single', enabled);
+    await nativeZoom(directoryUrl, 'directory', enabled);
+  }
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
