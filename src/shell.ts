@@ -69,6 +69,27 @@ function layout(node: Element, features: { figures: boolean; code: boolean }): E
   return { ...node, children: node.children.map(child => child.type === 'element' ? layout(child, features) : child) };
 }
 
+// Complement LDS 0.3.0 without changing the locked runtime or history entries.
+function restoreHeading() {
+  function sync(reload: boolean) {
+    const target = document.querySelector<HTMLElement>('article :is(h2,h3):target');
+    const active = document.activeElement;
+    if (!target || (active !== document.body && !(active instanceof HTMLHeadingElement))) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.height && rect.top >= 0 && rect.top < innerHeight) {
+      target.focus({ preventScroll: true });
+    } else if (reload && active === target && target.closest('.ltk-section')) {
+      // Chromium can restore a stale scroll offset after the other sections
+      // have collapsed. Only realign a fragment the browser itself focused.
+      target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+  window.addEventListener('hashchange', () => sync(false));
+  if ((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type === 'reload') {
+    window.addEventListener('pageshow', () => requestAnimationFrame(() => sync(true)), { once: true });
+  }
+}
+
 export function renderPage({ title, headings, tree }: Document, directory?: DirectoryOutput, enhanced = false, workbench = ''): string {
   const features = { figures: false, code: false };
   const toc = navigation(headings);
@@ -119,7 +140,7 @@ ${toc}
 <article class="lds-reading">${fallback}${body}</article>
 </main>
 </div>
-${toc ? script('page-shell.js', js) : ''}
+${toc ? script('page-shell.js', js + `\n(${restoreHeading})();`) : ''}
 ${features.code || enhanced ? script('code.js', codeJs) : ''}
 ${figureJs ? script('figure.js', figureJs) : ''}
 ${workbench ? script('workbench.js', workbench) : ''}

@@ -25,6 +25,7 @@
     "browser:features": "node tests/browser/code.mjs && node tests/browser/shell.mjs && node --test tests/mermaid-browser.mjs",
     "browser:gate-c": "node tests/browser/gate-c.mjs",
     "browser:matrix": "node tests/browser/matrix.mjs",
+    "browser:history": "node tests/browser/history.mjs",
     "browser:migration": "node tests/browser/migration.mjs"
   },
   "dependencies": {

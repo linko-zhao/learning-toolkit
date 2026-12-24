@@ -81,13 +81,15 @@ npm run browser:gate-c -- --matrix
 CI 使用仓内最小课件。完整门 B 另需设置 COURSE_REPOS 为两份本地 Git 仓库 mini-agent-runtime 和 modern-backend-infrastructure 的共同父目录，执行 `npm run browser:gate-b`。脚本按[固定子集](../tests/fixtures/gate-b/courses.json)从指定提交只读导出并核对摘要，不访问远程仓库。未设置时会提示省略真实课程，不能据此判定完整门 B。
 
 
-门 C 用[同一增强输入](../tests/fixtures/gate-c/view/render.json)分别检查并构建两次，比较单文件与目录内各文件摘要，搬移后删除源副本。按 1280 和 390px 断网验证折叠、深链、源码和工作台，另在 390px 禁用脚本。正式联验还须在相同提交设置 COURSE_REPOS 复跑门 B。真实工作台适配与完整矩阵留给课程迁移验收。
+门 C 用[同一增强输入](../tests/fixtures/gate-c/view/render.json)分别检查两种输出，再在两个工作目录各构建一次，比较单文件摘要、目录相对路径和逐文件摘要。搬移后删除两份输入。跨环境按请求到查单的图示关系、正文、原名下载与交互结果核对。按 1280 和 390px 断网验证折叠、深链、源码和工作台，另在 390px 禁用脚本。正式联验还须在相同提交设置 COURSE_REPOS 复跑门 B。真实工作台适配和完整矩阵分别验收。
 
 ### M3 浏览器矩阵
 
 编译后执行 `npm run browser:matrix`。用 `npm run browser:matrix -- webkit` 等命令可单独定位某个引擎的问题。矩阵在门 C 样板的临时副本中加入长目录、重复标题、脚注、宽表和代码。单文件改名、目录整体移动，删除输入副本后断网直开。Chromium、Firefox、WebKit 各跑两种输出、四种视口和脚本开关，共 48 组。320×640、390×844、768×1024 和 1440×900 均为模拟视口，平板视口模拟系统深色偏好，LDS 页面仍为浅色。另由 `npm run browser:features` 在完整 Chromium 用扩展设置 200% 原生缩放，验证两种输出及脚本开关。
 
 通过 BROWSER_ARTIFACTS 指定仓库外的证据目录。matrix 子目录的 report.json 记录版本、提交、构建摘要、每组断言和失败原因。结合首页、目录、提示、宽表、源码、图示、工作台截图和缩放截图做独立视觉复核。CI 的 m3-browser 归档只覆盖仓内样板。真机和真实课程验收单列。
+
+运行 `npm run browser:history` 复查 [MBI 01B 的 F01](https://github.com/linko-zhao/learning-toolkit/issues/38#issuecomment-8032336512)。仓内用三段长正文重现目录连续跳转，在 Chromium 320 和 1440px 下分别检查普通版、折叠版的单文件和目录。后退、前进和刷新后，目标标题应可见并获得焦点。真实课件另按固定提交复测。
 
 ### 真实课程迁移复核
 
@@ -96,4 +98,4 @@ CI 使用仓内最小课件。完整门 B 另需设置 COURSE_REPOS 为两份本
 - MAR L01 按冻结工程提交提取 13 个闭区间，分别提供摘录和完整工程下载。八份数据独立挂载，按原预测、步骤和静态结论核对。
 - MBI 01A 沿用三份完整工程文件，取证范围另注。补导读、图源和答案，把课程回放脚本和 LDS 播放器限定在实例内。五个场景是 L1 教学模拟，未运行数据库或真实模型。
 - 两课均比较移除配置前后、单文件与目录、断网开关脚本时的静态正文、代码与附件。报告列出迁移差异、输入输出摘要、耗时、体积和实际断言。回退时丢弃临时副本，按[历史记录](history.md)使用原锁和冻结预览，不覆盖课程原件。
-- CI 仅执行 `npm run browser:migration -- note`，直接转换仓内历史笔记。普通笔记与隔离样板均不计为新版规范原生新课。未提供真实新课时，#38 仍保留未验项。
+- CI 仅执行 `npm run browser:migration -- note`，直接转换仓内历史笔记。MAR L02 和 MBI 01B 的原生输入、独立复验与限制见 [T13 实测记录](https://github.com/linko-zhao/learning-toolkit/issues/38#issuecomment-8032336512)。这些课件不随仓内样板分发。

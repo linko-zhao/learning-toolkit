@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, codex/m3]
+    branches: [main, codex/m3-t14]
 
 permissions:
   contents: read
@@ -63,6 +63,8 @@ jobs:
         env:
           BROWSER_ARTIFACTS: ${{ runner.temp }}/evidence
         run: npm run browser:gate-c -- --matrix
+      - name: Check chapter focus and scroll after history navigation and reload
+        run: npm run browser:history
       - name: Run offline M3 matrix across three engines
         env:
           BROWSER_ARTIFACTS: ${{ runner.temp }}/evidence
