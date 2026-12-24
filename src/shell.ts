@@ -78,7 +78,7 @@ function restoreHeading() {
     const rect = target.getBoundingClientRect();
     if (rect.height && rect.top >= 0 && rect.top < innerHeight) {
       target.focus({ preventScroll: true });
-    } else if (reload && active === target && target.closest('.ltk-section')) {
+    } else if (reload && active === target && target.closest('details[open]')) {
       // Chromium can restore a stale scroll offset after the other sections
       // have collapsed. Only realign a fragment the browser itself focused.
       target.scrollIntoView({ block: 'start', behavior: 'instant' });
