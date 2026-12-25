@@ -2,7 +2,7 @@
 // may come from the course directory or reach the caller's JSON stream.
 import { readFile, writeFile } from 'node:fs/promises';
 import { renderMermaid } from '@mermaid-js/mermaid-cli';
-import puppeteer from 'puppeteer';
+import puppeteer, { PuppeteerError } from 'puppeteer';
 import { isSafeSvg } from './svg.js';
 
 export type Diagram = { svg: string; alt: string } | { error: string };
@@ -60,8 +60,10 @@ try {
         ? { svg, alt: title || desc || 'Mermaid 图示' }
         : { error: '生成的 SVG 包含非静态内容或外部引用' });
     } catch (error) {
-      if (!(error instanceof Error) || error.message.includes(entry) ||
-          /Protocol error|Target closed|Timeout|Failed to load|imported module|Browser has disconnected/i.test(error.message)) {
+      // Mermaid can quote the diagram even on the first line of a parse error.
+      // Navigation and package loading failures can be plain Errors.
+      if (!(error instanceof Error) || error instanceof PuppeteerError || !browser.connected ||
+          /^(?:net::ERR_|Failed to load |Failed to fetch dynamically imported module:)/.test(error.message)) {
         throw error;
       }
       // Exclude Puppeteer's internal stack frames and absolute installation paths.

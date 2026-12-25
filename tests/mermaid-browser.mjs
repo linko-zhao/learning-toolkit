@@ -92,3 +92,18 @@ test('both commands report original fence locations, refuse configuration and pr
   assert.equal(readFileSync(output, 'utf8'), 'previous');
   assert.deepEqual(readdirSync(cwd), ['图.html', '图.md']);
 });
+
+test('browser error terms in malformed diagrams stay content errors for both commands', t => {
+  const { input, output, run } = setup(t);
+  writeFileSync(input, ['flowchart LR\nTimeout-->[', 'Protocol error: Target closed'].map(fenced).join('\n\n'));
+  writeFileSync(output, 'previous');
+  for (const command of ['check', 'build']) {
+    const { diagnostics } = run(command, 1);
+    assert.deepEqual(diagnostics.map(d => [d.code, d.line, d.column]), [
+      ['INVALID_MERMAID', 1, 1],
+      ['INVALID_MERMAID', 6, 1],
+    ]);
+    assert.match(diagnostics[0].message, /正文第 3 行/);
+    assert.equal(readFileSync(output, 'utf8'), 'previous');
+  }
+});

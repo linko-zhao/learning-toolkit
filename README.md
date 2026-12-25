@@ -16,7 +16,7 @@ sha256sum -c SHA256SUMS
 
 选择以下一种安装方式。首次安装通常需要联网获取 npm 依赖。安装时跳过生命周期脚本，避免自动下载浏览器。含 Mermaid 的文档另按下文准备浏览器。
 
-**项目固定安装**　推荐课程使用独立项目。把包保存在项目内并用相对路径安装。新建项目时使用 npm 支持的目录名（如 `course-demo`），已有项目略过第一行。
+**项目固定安装**　以下命令适用于新建的独立项目和 npm 默认扁平布局。用 npm 支持的目录名（如 `course-demo`），把包保存在项目内并用相对路径安装。
 
 ```bash
 npm init -y
@@ -24,6 +24,8 @@ npm install --save-exact --ignore-scripts --no-audit --no-fund ./learning-toolki
 CLI="$(npm root)/.bin/learning-toolkit"
 PUP="$(npm root)/.bin/puppeteer"
 ```
+
+下载浏览器前，运行 `"$PUP" --version` 确认输出为 `25.19.0`。已有项目混装多个版本时，npm 可能将其他版本的 Puppeteer 提升到项目根，导致下载的 Chrome Headless Shell 与 Toolkit 不匹配。若版本不符或命令不存在，请在新的独立目录按上文重装并复核。
 
 保留 `.tgz`、`package.json` 和 `package-lock.json`，核对清单和锁中的本地包路径相对项目根，移动时保持布局。重装用 `npm ci --ignore-scripts --no-audit --no-fund`，它会重建整个项目的 node_modules 并跳过所有依赖的安装脚本。新生成的项目锁可能与 Toolkit 开发锁不同。
 

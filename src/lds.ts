@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../vendor/lds/', import.meta.url);
 const lock = fileURLToPath(new URL('vendor-lock.json', root));
+export const ldsVersion = '0.3.0';
 const zipDigest = 'e7e5f5b5c726ea00693cc284d4ffe4f92e5750adf648fa392e10f98342e9aa11';
 
-// Original bytes from the verified v0.3.0 ZIP, in cascade order.
+// Original bytes from the verified ZIP, in cascade order.
 const assets = {
   'styles/tokens.css': 'c0f3daf75d4e4b8298520c9898ad27858ded4e3b163346814a04d9e4bd4ae847',
   'styles/foundations.css': '5daadcb4d80208553122cded9b943a4a0411734517661e5570d4294e5209eb75',
@@ -22,8 +23,8 @@ export const ldsFiles = [lock, ...paths];
 
 export function loadLds(figures = false) {
   const release = JSON.parse(readFileSync(lock, 'utf8'));
-  if (release?.version !== '0.3.0' || release.sha256 !== zipDigest ||
-      release.releaseUrl !== 'https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.0') {
+  if (release?.version !== ldsVersion || release.sha256 !== zipDigest ||
+      release.releaseUrl !== `https://github.com/linko-zhao/learning-design-system/releases/tag/v${ldsVersion}`) {
     throw new Error('LDS vendor-lock.json 与固定版本不匹配');
   }
   const css: string[] = [];

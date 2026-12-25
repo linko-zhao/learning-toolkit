@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
+import { ldsVersion } from './lds.js';
 import { preview, type Options, type Result } from './preview.js';
 
 const args = process.argv.slice(2);
@@ -56,7 +57,7 @@ if (args.length === 1 && args[0] === '--version') {
   console.log(toolkitVersion());
 } else if (args.length === 1 && args[0] === '--help') {
   console.log(usage);
-  console.log(`Learning Toolkit ${toolkitVersion()} · LDS 0.3.0`);
+  console.log(`Learning Toolkit ${toolkitVersion()} · LDS ${ldsVersion}`);
   console.log('Directory builds require -o. Only use trusted local workbench scripts.');
 } else {
   const options = parse(args);
