@@ -61,8 +61,11 @@ try {
         : { error: '生成的 SVG 包含非静态内容或外部引用' });
     } catch (error) {
       // Mermaid can quote the diagram even on the first line of a parse error.
+      // Node filesystem and module errors can expose absolute package paths.
       // Navigation and package loading failures can be plain Errors.
       if (!(error instanceof Error) || error instanceof PuppeteerError || !browser.connected ||
+          ('code' in error && typeof error.code === 'string' &&
+            ('syscall' in error || error.code.startsWith('ERR_') || error.code === 'MODULE_NOT_FOUND')) ||
           /^(?:net::ERR_|Failed to load |Failed to fetch dynamically imported module:)/.test(error.message)) {
         throw error;
       }

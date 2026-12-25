@@ -18,10 +18,10 @@ const state = 'stateDiagram-v2\n [*] --> 就绪\n 就绪 --> [*]';
 function setup(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'mermaid-real-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  function run(command, status) {
+  function run(command, status, env = {}) {
     const start = performance.now();
     const result = spawnSync(process.execPath, [cli, command, '图.md', '--json'], {
-      cwd, encoding: 'utf8', env: { ...process.env, TMPDIR: cwd },
+      cwd, encoding: 'utf8', env: { ...process.env, TMPDIR: cwd, ...env },
     });
     t.diagnostic(command + ' ' + Math.round(performance.now() - start) + 'ms');
     assert.equal(result.status, status, result.stdout + result.stderr);
@@ -93,15 +93,38 @@ test('both commands report original fence locations, refuse configuration and pr
   assert.deepEqual(readdirSync(cwd), ['图.html', '图.md']);
 });
 
-test('browser error terms in malformed diagrams stay content errors for both commands', t => {
+test('missing Mermaid package files are environment errors with no local paths', t => {
+  const { cwd, input, output, run } = setup(t);
+  writeFileSync(input, fenced(flow));
+  writeFileSync(output, 'previous');
+  // Redirect only the font lookup in the child processes, leaving node_modules intact.
+  const preload = join(cwd, 'missing-font.mjs');
+  writeFileSync(preload, `
+    import fs from 'node:fs/promises';
+    import { syncBuiltinESMExports } from 'node:module';
+    const realpath = fs.realpath;
+    fs.realpath = (path, ...args) => realpath(String(path).endsWith('400.css') ? path + '.missing' : path, ...args);
+    syncBuiltinESMExports();
+  `);
+  for (const command of ['check', 'build']) {
+    const { diagnostics } = run(command, 2, { NODE_OPTIONS: '--import=' + pathToFileURL(preload).href });
+    assert.deepEqual(diagnostics.map(d => d.code), ['CONVERSION_ERROR']);
+    assert.match(diagnostics[0].message, /Mermaid CLI/);
+    assert.doesNotMatch(diagnostics[0].message, /node_modules|400\.css/);
+    assert.equal(readFileSync(output, 'utf8'), 'previous');
+  }
+});
+
+test('environment error terms in malformed diagrams stay content errors for both commands', t => {
   const { input, output, run } = setup(t);
-  writeFileSync(input, ['flowchart LR\nTimeout-->[', 'Protocol error: Target closed'].map(fenced).join('\n\n'));
+  writeFileSync(input, ['flowchart LR\nTimeout-->[', 'Protocol error: Target closed', 'ENOENT: realpath 400.css'].map(fenced).join('\n\n'));
   writeFileSync(output, 'previous');
   for (const command of ['check', 'build']) {
     const { diagnostics } = run(command, 1);
     assert.deepEqual(diagnostics.map(d => [d.code, d.line, d.column]), [
       ['INVALID_MERMAID', 1, 1],
       ['INVALID_MERMAID', 6, 1],
+      ['INVALID_MERMAID', 10, 1],
     ]);
     assert.match(diagnostics[0].message, /正文第 3 行/);
     assert.equal(readFileSync(output, 'utf8'), 'previous');

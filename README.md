@@ -59,7 +59,7 @@ printf '# 重试\n\n## 结论\n\n先查原单。\n' > note.md
 普通 Markdown 和纯代码不启动浏览器。含 `mermaid` 围栏时，检查和构建都要用随 npm 安装的官方 Mermaid CLI 12.2.0、Puppeteer 25.19.0、兼容 Chromium 和系统字体。Linux 请备齐浏览器运行库及 Noto Sans CJK SC（Debian/Ubuntu 的 `fonts-noto-cjk`）。
 
 - 已有可信兼容浏览器时，将 `PUPPETEER_EXECUTABLE_PATH` 导出为其可执行文件的绝对路径，无需重复下载。浏览器必须能读取本地页面。
-- 否则在没有 Puppeteer 配置的可信空目录中运行下列命令。使用所选安装方式设置的 `PUP`，只下载匹配的 Chrome Headless Shell（158.0.8127.88）。沿用同一用户和绝对缓存路径可跨安装复用。日常转换无需联网或重复安装。
+- 否则在没有 Puppeteer 配置的可信空目录中运行下列命令。Linux 上请先安装 `unzip`，供 Puppeteer 解压浏览器。使用所选安装方式设置的 `PUP`，只下载匹配的 Chrome Headless Shell（158.0.8127.88）。沿用同一用户和绝对缓存路径可跨安装复用。日常转换无需联网或重复安装。
 
 ```bash
 unset PUPPETEER_EXECUTABLE_PATH
