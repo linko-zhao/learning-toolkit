@@ -46,13 +46,18 @@ function report({ exit, diagnostics, output, bytes }: Result) {
   if (!exit) console.log((output ?? 'OK') + ' (' + bytes + ' bytes)');
 }
 
-if (args.length === 1 && args[0] === '--version') {
+function toolkitVersion(): string {
   const manifest = new URL('../package.json', import.meta.url);
   const { version } = JSON.parse(readFileSync(manifest, 'utf8')) as { version: string };
-  console.log(version);
+  return version;
+}
+
+if (args.length === 1 && args[0] === '--version') {
+  console.log(toolkitVersion());
 } else if (args.length === 1 && args[0] === '--help') {
   console.log(usage);
-  console.log('Development preview. Directory builds require -o. Only use trusted local workbench scripts.');
+  console.log(`Learning Toolkit ${toolkitVersion()} · LDS 0.3.0`);
+  console.log('Directory builds require -o. Only use trusted local workbench scripts.');
 } else {
   const options = parse(args);
   if (options) report(await preview(options));

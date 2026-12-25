@@ -1,0 +1,73 @@
+Learning Toolkit 候选包 · 来源与许可
+
+仅供已授权的本地开发和验证。Toolkit 程序、文档（含独立作者规范）和
+Learning Design System（LDS）资源的对外分发条款尚未确认。分发安装包、
+独立规范或含这些代码的课件前，须取得相应权利人的授权并落实声明要求。
+本文件不授予上述权利。
+
+随包资源
+
+vendor/lds/ 收录 LDS 0.3.0 的 vendor-lock.json 和以下八份原始文件。
+  styles/tokens.css      styles/foundations.css    styles/layout.css
+  styles/components.css  styles/controls.css       diagrams/figure.css
+  runtime/page-shell.js  runtime/figure.js
+https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.0
+提交 2e06fd3515ca9095791c5e90ed94ed6240a8be1f5c69a9662793390f94ca6275
+ZIP SHA-256 e7e5f5b5c726ea00693cc284d4ffe4f92e5750adf648fa392e10f98342e9aa11
+
+同一仓库所有者提供的集成说明描述了离线内嵌用法。正式 ZIP 未附独立
+许可文本，尚无明确依据允许通过 Toolkit 再分发这些文件或向第三方交付
+内嵌、拼接或另附这些资源及 Toolkit 样式与脚本的课件。
+
+安装与课件
+
+npm 另行安装依赖。安装包未捆绑 node_modules、浏览器或字体。请按实际
+安装版本和项目锁核对各组件的许可及声明，另行分发依赖或浏览器时须重新
+审查。下列版本来自 Toolkit 开发锁，传递依赖在新安装时可能变化。
+
+单页内嵌样式和按需脚本，目录版随附相应文件。高亮 HTML 使用 Shiki
+生成的主题颜色，Mermaid SVG 可含样式和图形。构建不会自动把本声明
+写入课件。对外交付前须核对实际输出，随复制的受许可内容保留适用的
+版权及许可文本。课程方另核正文、图片、附件、源码、工作台及图标等
+素材的授权和署名。工具关闭了 Mermaid CLI 的字体嵌入选项。若另行加入
+Font Awesome Free 图标（SVG/JS）、字体或代码，请分别核对 CC BY 4.0、
+SIL OFL 1.1 或 MIT 条款及原始声明（https://fontawesome.com/license/free）。
+
+以下 MIT 文本仅适用于列出的第三方组件。各项共用相同的许可正文。
+
+mermaid 12.4.1
+Copyright (c) 2014 - 2022 Knut Sveidqvist
+
+Pele (https://github.com/obsidianmd/pele), referenced by mermaid/THIRD_PARTY_NOTICES
+Copyright (c) 2026 kepano
+
+@mermaid-js/mermaid-cli 12.2.0
+Copyright (c) 2017-2026 Tyler Long, Mindaugas Laganeckas, Alois Klink
+
+shiki and @shikijs/themes 4.8.2
+Copyright (c) 2021 Pine Wu
+Copyright (c) 2023 Anthony Fu <https://github.com/antfu>
+
+github-light-high-contrast and github-dark-high-contrast
+https://github.com/primer/github-vscode-theme
+Copyright (c) 2020 Primer
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

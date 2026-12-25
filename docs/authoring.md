@@ -1,12 +1,12 @@
 # 用一份 Markdown 写技术课件
 
-作者规范 1.0 · 适用于 Learning Toolkit 新版转换器设计 1.0。尚无经验证的适用发行版。下面的写作规则已经确定，页面表现是验收预期。开发版支持以下配置和挂载方式。验证范围为隔离样板，真实课程的领域逻辑与设备兼容性需另验。
+作者规范 1.0 · 适用于 Learning Toolkit 1.0.0-rc.1 本地候选（设计规格 1.0，LDS 0.3.0）。可以只用这份规范写作或指导 AI，无需工具源码。已有 Linux 样板和固定课程的离线阅读验证，未覆盖所有课程、真机或读屏。候选包仍需独立验收。
 
 ## 从新课开始
 
 假设你在写一门数据分析入门课。在空目录创建任意名字的 Markdown，例如“排队时间.md”，写下问题、观察方法和答案。没有附件时交付这一个文件即可。需要时再添加 images/、snippets/、attachments/、workbench/ 和表现配置 render.json。目录名仅供参考，普通课件零必需配置，不需要课程清单、Front Matter 或专用源文件。
 
-课程方决定选课、教学要求、工程版本、来源、内容审查、冻结和发布。隔离试写只用副本，不能自动成为正式候选。现有课程继续遵循原有 Source v1 和选课流程。转换器只接收所选文档及显式输入，不读取课程状态。
+课程方负责教学顺序、工程事实、实验、审查和发布。Toolkit 转换正文、打包资源并连接增强控件。LDS 提供通用排版与阅读行为。试写保留在副本中，不改变原有课程流程。
 
 ## 写作规则
 
@@ -17,10 +17,10 @@
 |必需|本地图片写替代文本，正文解释结论。用相对路径链接原件，大小写与磁盘一致。|避免绝对路径、失效锚点和远程图片。独占段落的图按 Figure 展示，引号中的标题成为可见图注，行内图留在段落中。|
 |推荐|用 CommonMark 和常用 GFM。表格带表头，任务列表展示静态状态，支持删除线、自动链接、脚注、引用与嵌套列表。|不要用分隔线代替章节。引用首行可写 `> [!NOTE]`，下一行写 `> 内容`。另支持 TIP、IMPORTANT、WARNING、CAUTION，未知标记保留原文。|
 |推荐|围栏只标语言，如 python、sql、text。说明运行条件、输入、输出与省略之处，截取重点并附完整源码。|不要写 `python {1,3}` 或角色指令。已知语言静态高亮，未知语言按文本展示。示例代码不会在构建时运行。|
-|可选|流程用 mermaid 围栏，图后写结论。计算用普通文本或代码。|图将生成静态 SVG，语法错误需修正。不要依赖 LaTeX，美元符号按原文保留。|
+|可选|流程用 mermaid 围栏，图后写结论。计算用普通文本或代码。|图将生成静态 SVG。不要在图内添加初始化指令或前置配置。不要依赖 LaTeX，美元符号按原文保留。|
 |禁止|HTML 教学片段放在代码围栏里。外部资料用读者主动访问的 HTTPS 链接。|正文不用原始 HTML、隐藏控制标记、MDX、自定义容器、内嵌脚本和远程依赖。裸 HTML 会转义并提示。完整的开头元数据映射可被跳过，不把教学信息放在那里。|
 
-文件路径从 Markdown 所在目录算起。资源根默认是该目录。若正文在 unit/lesson.md，图在 shared/q.svg，写 `../shared/q.svg`，并由调用者显式把允许范围扩大到两目录的共同父目录。扩大范围不改变相对路径起点。不要靠越界路径读取其他文件。页内用唯一标题对应的片段，例如下例的 `#结论`。跨页 Markdown 默认下载，不依赖跨页锚点。
+文件路径从 Markdown 所在目录算起。资源根默认是该目录。若正文在 unit/lesson.md，图在 shared/q.svg，写 `../shared/q.svg`，在共同父目录运行 `learning-toolkit build unit/lesson.md --resource-root .`。扩大范围不改变相对路径起点。不要靠越界路径读取其他文件。页内用唯一标题对应的片段，例如下例的 `#结论`。跨页 Markdown 默认下载，不依赖跨页锚点。
 
 ## 示例一 · 普通课件
 
@@ -144,15 +144,26 @@ function mount(container, data) {
 
 ## 怎样指定增强
 
-示例三可用 `learning-toolkit check replay.md --render render.json` 检查，再用 `learning-toolkit build replay.md --render render.json --mode directory -o lesson` 生成目录。去掉模式与输出参数会生成单文件 replay.html。
+将示例一与示例三的文件置于同一目录。以下命令假设已安装 CLI（Node.js ≥22.13.0），项目安装可将命令名换为 `./node_modules/.bin/learning-toolkit`。只有含 Mermaid 的文档才需要在转换前准备兼容 Chromium 和中文字体。阅读成品无需 Node.js。
+
+```sh
+learning-toolkit check 排队时间.md
+learning-toolkit build 排队时间.md
+learning-toolkit build replay.md --mode directory -o plain
+learning-toolkit check replay.md --render render.json
+learning-toolkit build replay.md --render render.json
+learning-toolkit build replay.md --render render.json --mode directory -o lesson
+```
+
+将 `plain/index.html` 与增强的 `replay.html` 和 `lesson/index.html` 对照。配置为 UTF-8 JSON 对象，按需给出 `collapse`、`preview`、`workbench` 数组。检查和构建都不执行工作台代码，打开增强页时会执行。**只使用审阅过的自有可信脚本，AI 起草的代码也要逐项审阅。**
 
 工作台提供普通 UTF-8 JavaScript，定义 `function mount(container, data)`，不使用 import 或 export。工具在阅读时按页面顺序启动各实例，每次提供独立容器与解析后的 JSON 副本。按章节挂载时 data 为 undefined。可返回 Promise，相邻实例无需等待。抛错或 Promise 拒绝会显示局部提示。脚本须自行处理后续事件和全局副作用。浏览器若禁止动态执行脚本，仍可阅读静态说明。局部样式通过 style 字段传入，作用于当前 Shadow DOM，使用自包含 CSS，避免外部引用和 CSS 转义。
 
 - 普通转换忽略旁边的配置。课程可自行合成一份配置后显式传入。不要复制正文、答案或审查状态，不靠关键词、行号、序号或 DOM 选择器定位。
-- 折叠用唯一标题或完整章节路径。路径从主标题下的实际祖先写到目标，不含文档 H1。不要把自动生成的锚点当作标题。范围包含子章节，到下一个同级或更高标题之前。标题改名后重新检查绑定。
+- 折叠用 `section` 数组，写唯一标题（如 `["参考答案"]`）或完整章节路径。按标题去格式后的文字精确匹配，保留编号、大小写和标点。路径从主标题下的实际祖先写到目标，不含文档 H1。不要把自动生成的锚点当作标题。范围包含子章节，到下一个同级或更高标题之前。标题改名后重新检查绑定。
 - 预览用正文已有的文本文件链接。例如给示例二单独提供 `{"preview":[{"resource":"./snippets/wait.py"}]}`。默认收起，展开可看行号、高亮、复制并下载。链接重复时用完整章节路径缩小范围，仍有多个目标就改写链接布局。不要在同一链接上同时声明预览与工作台。
-- 工作台优先绑定已有数据链接，无数据可挂在章节末尾。资源目标相对正文，脚本及可选局部样式相对配置文件，均受同一资源根限制。正文链接里的空格写成 `%20`，配置 resource 写文件名本身，例如正文 `./读%20数.js` 对应配置 `./读 数.js`。同一章节不能同时用作折叠和工作台目标，章内独立的数据链接仍可挂载。实例状态独立，仅使用自有可信本地脚本，它能访问页面。不要依赖网络、服务器或真实数据库。
-- 未知行为、重复声明、冲突、目标不存在或不唯一都应修正，不能依赖静默跳过。默认单文件可单独携带，目录模式要整体移动。断网时应保留正文、目录链接、图和下载，禁用脚本后复制、放大和交互可降级。
+- 工作台优先绑定已有数据链接，无数据可挂在章节末尾。资源目标相对正文，脚本及可选局部样式相对配置文件，均受同一资源根限制。正文链接里的空格写成 `%20`，配置 resource 写文件名本身，例如正文 `./读%20数.js` 对应配置 `./读 数.js`。同一章节不能同时用作折叠和工作台目标，章内独立的数据链接仍可挂载。Shadow DOM 只限定样式范围，脚本能访问整个页面。不要依赖网络、服务器或真实数据库。
+- 未知行为、重复声明、冲突、目标不存在或不唯一都应修正，不能依赖静默跳过。默认单文件可改名携带，目录模式要整体移动，包括隐藏文件。断网时应保留正文、目录链接、图和下载，禁用脚本后复制、放大和交互可降级。
 
 ## 可直接复用的 AI 写作指令
 
@@ -168,12 +179,13 @@ function mount(container, data) {
 
 ## 固定规范版本
 
-发行计划是在正式包中随附 docs/authoring.md，发布清单记录对应提交和文件 SHA-256。实际分发留到发行阶段。课程仓库可将以下命令中的 REV 设为已审核且包含本文件的完整提交，在空目录保存副本。EXPECTED 从审核记录独立取得。命令是 Git 取档示例，不需要 Toolkit CLI。
+仅限获授权的本地验证。规范、工具和含 LDS 资源的课件对外分发条款尚未确认，交给第三方或外部 AI 服务前须确认权限。课程方另核正文、脚本、素材和附件的许可与署名。
 
-```sh
-git -C "$TOOLKIT" show "${REV}:docs/authoring.md" > authoring-1.0.md &&
-printf '%s  %s\n' "$EXPECTED" authoring-1.0.md | sha256sum -c - &&
-printf '%s %s\n' "$REV" "$EXPECTED" > authoring-1.0.lock
+候选包内的 `docs/authoring.md` 与独立副本 `learning-toolkit-authoring-1.0.md` 来自同一文件。可只取独立副本，按可信记录中的 SHA-256 校验。若同时持有候选包，可在两份文件所在目录用 Linux Bash 比较原始字节。
+
+```bash
+set -o pipefail
+tar -xOf learning-toolkit-1.0.0-rc.1.tgz package/docs/authoring.md | cmp - learning-toolkit-authoring-1.0.md
 ```
 
-核对首段规范版本与适用范围，将副本及 lock 一起保存。升级时重新审阅差异，避免跟随 main 或 latest 自动变更。
+课程保存核过的副本，另记规范版本、Toolkit 版本、来源提交与文件 SHA-256。即使规范版本相同，升级时也要核对摘要，审阅差异并复验样例。
