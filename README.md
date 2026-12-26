@@ -2,7 +2,13 @@
 
 将一份 UTF-8 Markdown 转成可移动、断网直读的 HTML。默认生成单文件，也可生成静态目录。两种模式都无需配置，支持两级目录、本地图片、附件原名下载、静态代码高亮和 Mermaid 图示。公开命令只有 `check` 和 `build`。
 
-**本地候选 1.0.0-rc.1，尚未发布。** 固定 Learning Design System（LDS）0.3.0，附[作者规范 1.0](docs/authoring.md)，设计规格版本为 1.0。仅供获授权的本地验证。Toolkit、独立规范及 LDS 再分发许可待确认，安装包和含这些资源的课件均暂缓对外分发。第三方声明及课件署名要求见 [NOTICE](NOTICE)。
+**本地候选 1.0.0-rc.2，尚未发布。** 固定 Learning Design System（LDS）0.3.0，附[作者规范 1.0](docs/authoring.md)，设计规格版本为 1.0。
+
+## 使用与交付权限
+
+- **工具与规范**　权利人 linko-zhao 可通过 GitHub Release 公开提供安装包和独立作者规范。公开下载不代表可自由使用或再分发。按 [LICENSE](LICENSE)，权利人及其明确授权的使用者可在自有设备、受控 CI 和受托环境中安装、复制、备份、运行和修改工具，制作免费或收费课件。课程仓库、协作者及受托 AI 使用规范的权限见[规范内的授权](docs/authoring.md#作者规范使用授权)。
+- **课件**　按 [LICENSE](LICENSE) 和 [LDS 专项许可](vendor/lds/LICENSE) 的课件输出例外，上述使用者可免费或收费交付、展示、发布和销售生成的课件，无需展示 Toolkit 或 LDS 品牌、公开源码或支付版税。接收者可阅读、保存、打印、使用交互功能并作必要复制，转载按课程许可。未经授权不得提取 Toolkit 或 LDS 代码作为独立组件使用或分发。
+- **第三方材料**　各自适用原许可。单页和目录版 `index.html` 都以不可见注释保留 [NOTICE](NOTICE) 中的第三方 MIT 版权与许可段。交付时保留该注释。课程方仍须逐项核对正文、图片、图标、脚本和附件等材料的授权及署名要求，需可见署名的应另行展示。
 
 ## 从本地包安装
 
@@ -20,7 +26,7 @@ sha256sum -c SHA256SUMS
 
 ```bash
 npm init -y
-npm install --save-exact --ignore-scripts --no-audit --no-fund ./learning-toolkit-1.0.0-rc.1.tgz
+npm install --save-exact --ignore-scripts --no-audit --no-fund ./learning-toolkit-1.0.0-rc.2.tgz
 CLI="$(npm root)/.bin/learning-toolkit"
 PUP="$(npm root)/.bin/puppeteer"
 ```
@@ -32,15 +38,15 @@ PUP="$(npm root)/.bin/puppeteer"
 **个人全局安装**　用独立前缀避免覆盖已有命令。这里按绝对路径调用，无需修改 PATH。
 
 ```bash
-PREFIX="$HOME/.local/learning-toolkit-1.0.0-rc.1"
-npm install -g --prefix "$PREFIX" --ignore-scripts --no-audit --no-fund ./learning-toolkit-1.0.0-rc.1.tgz
+PREFIX="$HOME/.local/learning-toolkit-1.0.0-rc.2"
+npm install -g --prefix "$PREFIX" --ignore-scripts --no-audit --no-fund ./learning-toolkit-1.0.0-rc.2.tgz
 CLI="$PREFIX/bin/learning-toolkit"
 PUP="$(npm root -g --prefix "$PREFIX")/learning-toolkit/node_modules/.bin/puppeteer"
 ```
 
 ## 先转换一份笔记
 
-沿用所选安装方式的变量，在没有同名文件的目录运行。重新打开终端后重新设置变量。`--version` 只输出 `1.0.0-rc.1`，`--help` 另列 `LDS 0.3.0`。
+沿用所选安装方式的变量，在没有同名文件的目录运行。重新打开终端后重新设置变量。`--version` 只输出 `1.0.0-rc.2`，`--help` 另列 `LDS 0.3.0`。
 
 ```bash
 "$CLI" --version

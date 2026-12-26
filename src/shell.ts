@@ -4,6 +4,7 @@ import type { Element } from 'hast';
 import { toHtml } from 'hast-util-to-html';
 import { loadLds } from './lds.js';
 import type { convertMarkdown } from './markdown.js';
+import { noticeComment } from './notice.js';
 
 type Document = ReturnType<typeof convertMarkdown>;
 type Heading = Document['headings'][number];
@@ -130,6 +131,7 @@ ${features.code || enhanced ? codeCss : ''}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${text(title)}</title>
+${noticeComment()}
 ${stylesheet}
 </head>
 <body>

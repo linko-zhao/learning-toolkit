@@ -1,6 +1,6 @@
 # 从 Markdown 到离线 HTML 的公共转换契约
 
-适用于 Learning Toolkit 1.0.0-rc.1 候选，依据[设计规格 1.0](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/baselines/v1.0/learning-toolkit-spec-v1.0.md)。写作与增强见[作者规范 1.0](authoring.md)，CLI 和 JSON 见 [README](../README.md)。样例行号从 1 开始，含空行。[源码验收](architecture.md#验证)列出 M0–M3 实测及限制，候选包另验。
+适用于 Learning Toolkit 1.0.0-rc.2 候选，依据[设计规格 1.0](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/baselines/v1.0/learning-toolkit-spec-v1.0.md)。写作与增强见[作者规范 1.0](authoring.md)，CLI 和 JSON 见 [README](../README.md)。样例行号从 1 开始，含空行。[源码验收](architecture.md#验证)列出 M0–M3 实测及限制，候选包另验。
 
 ## 文档与页面
 
@@ -161,6 +161,7 @@ title: 不要丢掉我
 ## 双模式与回归
 
 - 默认单 HTML 内嵌样式、按需脚本、图片和附件，使用系统字体。单页可改名，目录整体移动后打开 `index.html`。断网以 `file://` 直接阅读。禁脚本保留正文、图示、答案、目录链接与下载，复制、放大、滚动高亮和工作台可降级。
+- 单页和目录版 `index.html` 的 `<head>` 内，`</title>` 后均以不可见注释保留包根 [NOTICE](../NOTICE) 的第三方 MIT 版权与许可段。回归时核对注释与原文一致且正文不显示声明。课程方另核具体素材的许可，图标等要求可见署名的材料须按原许可展示署名。
 - 例 B 从 `course/` 运行 `learning-toolkit build lessons/A/任意.md --resource-root . --render view/示例.json --mode directory -o lesson`。去掉 `--mode directory -o lesson` 再生成单页。两种模式分别移除 `--render view/示例.json` 核对静态回退。[工作台脚本](authoring.md#怎样指定增强)只限自有可信内容。工具未提供源码搜索、放大或行定位。
 - 对同一输入比较 `check` 与 `build` 的内容诊断。前者完成转换后清理临时文件，不写预览。后者另检查目标冲突和写入恢复。总字节数超过 10 MiB 仅告警。
 - 在固定工具、依赖、字体、LDS 和浏览器环境下各重建两次，比较单页摘要、目录相对路径与逐文件摘要。跨环境核对正文、图示关系、附件原名、字节与交互。实际课程只在隔离副本中转换，不手改生成页。职责、LDS 升级和回退见[架构](architecture.md)。

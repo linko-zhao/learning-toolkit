@@ -19,13 +19,16 @@ test('npm packs only the CLI runtime, pinned LDS and accompanying documents', ()
   const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
   assert.equal(lock.version, pkg.version);
   assert.equal(lock.packages[''].version, pkg.version);
+  assert.equal(pkg.license, 'SEE LICENSE IN LICENSE');
+  assert.equal(lock.packages[''].license, pkg.license);
   assert.equal(pkg.private, true);
   assert.deepEqual(pkg.exports, {});
   assert.deepEqual(pkg.bin, { 'learning-toolkit': 'dist/cli.js' });
   const [pack] = JSON.parse(execSync('npm pack --dry-run --ignore-scripts --json', { cwd, encoding: 'utf8' }));
+  assert.equal(pack.version, pkg.version);
   const modules = readdirSync(new URL('../src/', import.meta.url)).filter(name => name.endsWith('.ts'));
   assert.deepEqual(pack.files.map(file => file.path).sort(), [
-    'package.json', 'README.md', 'NOTICE', 'docs/authoring.md',
+    'package.json', 'README.md', 'LICENSE', 'NOTICE', 'docs/authoring.md', 'vendor/lds/LICENSE',
     ...modules.map(name => 'dist/' + name.replace(/\.ts$/, '.js')),
     ...ldsFiles.map(path => relative(cwd, path).split(sep).join('/')),
   ].sort());
