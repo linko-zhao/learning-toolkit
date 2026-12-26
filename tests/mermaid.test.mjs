@@ -11,27 +11,35 @@ import { renderMermaid } from '../dist/mermaid.js';
 
 const cli = fileURLToPath(new URL('../dist/cli.js', import.meta.url));
 
-test('a Markdown example needs no browser, a real diagram reports an actionable environment error', t => {
+test('code needs no browser and diagrams distinguish a bad executable from an empty cache', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'mermaid-env-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const input = join(cwd, 'lesson.md');
   const output = join(cwd, 'lesson.html');
-  const run = () => spawnSync(process.execPath, [cli, 'build', 'lesson.md', '--json'], {
-    cwd, encoding: 'utf8', env: { ...process.env, TMPDIR: cwd, PUPPETEER_EXECUTABLE_PATH: join(cwd, 'missing') },
+  const run = (command, executable) => spawnSync(process.execPath, [cli, command, 'lesson.md', '--json'], {
+    cwd, encoding: 'utf8',
+    env: { ...process.env, TMPDIR: cwd, PUPPETEER_EXECUTABLE_PATH: executable, PUPPETEER_CACHE_DIR: join(cwd, 'empty') },
   });
+  const missing = join(cwd, 'missing');
   const graph = '~~~mermaid\nflowchart LR\nA --> B\n~~~';
   writeFileSync(input, '````text\n' + graph + '\n````');
-  const good = run();
+  const good = run('build', missing);
   assert.equal(good.status, 0, good.stderr + good.stdout);
   const previous = readFileSync(output, 'utf8');
   assert.match(previous, /~~~mermaid/);
   assert.doesNotMatch(previous, /data:image\/svg\+xml;base64,/);
   writeFileSync(input, graph);
-  const failed = run();
-  assert.equal(failed.status, 2, failed.stderr + failed.stdout);
-  assert.equal(failed.stderr, '');
-  assert.match(JSON.parse(failed.stdout).diagnostics[0].message, /PUPPETEER_EXECUTABLE_PATH/);
-  assert.equal(readFileSync(output, 'utf8'), previous);
+  for (const [command, executable] of [['check', undefined], ['build', missing]]) {
+    const failed = run(command, executable);
+    assert.equal(failed.status, 2, failed.stderr + failed.stdout);
+    assert.equal(failed.stderr, '');
+    const [diagnostic] = JSON.parse(failed.stdout).diagnostics;
+    assert.equal(diagnostic.code, 'CONVERSION_ERROR');
+    assert.match(diagnostic.message, /PUPPETEER_EXECUTABLE_PATH/);
+    assert.match(diagnostic.message, executable ? /取消该变量/ : /puppeteer browsers install chrome-headless-shell/);
+    assert.ok(!diagnostic.message.includes(cwd));
+    assert.equal(readFileSync(output, 'utf8'), previous);
+  }
   assert.deepEqual(readdirSync(cwd), ['lesson.html', 'lesson.md']);
 });
 

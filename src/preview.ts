@@ -6,6 +6,7 @@ import { highlightCode } from './highlight.js';
 import { lstat, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ldsFiles } from './lds.js';
+import { noticeFile } from './notice.js';
 import { sortDiagnostics, type Diagnostic } from './diagnostics.js';
 import { convertMarkdown } from './markdown.js';
 import { prepareResources } from './resources.js';
@@ -95,7 +96,7 @@ export async function preview({ command, file, output, resourceRoot, mode, rende
     }
     if (command === 'check') return { exit: 0, bytes, diagnostics: sortDiagnostics(diagnostics) };
     target = 'output';
-    const inputs = new Set([input, ...resources.files, ...ldsFiles]);
+    const inputs = new Set([input, ...resources.files, ...ldsFiles, noticeFile]);
     if (render) inputs.add(path.resolve(render));
     if (directory) {
       for (const alias of resources.aliases) inputs.add(alias);

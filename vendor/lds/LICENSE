@@ -1,0 +1,30 @@
+Learning Design System 0.3.0 随包资源使用许可
+Copyright (c) 2026 linko-zhao。保留全部权利。
+
+本许可仅适用于 Learning Toolkit 的 vendor/lds/ 中下列八份原始资源及
+vendor-lock.json，不涵盖其他文件或版本。
+
+  styles/tokens.css      styles/foundations.css    styles/layout.css
+  styles/components.css  styles/controls.css       diagrams/figure.css
+  runtime/page-shell.js  runtime/figure.js
+
+来源 https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.0
+提交 2e06fd3515ca9095791c5e90ed94ed6240a8be1f5c69a9662793390f94ca6275
+ZIP SHA-256 e7e5f5b5c726ea00693cc284d4ffe4f92e5750adf648fa392e10f98342e9aa11
+锁文件 SHA-256 fcc41abae260a7230490df9996a0f1e6c4003e3a4f8fc316ed01084e747552e5
+
+仅权利人 linko-zhao 可随 Toolkit 源码和安装包公开分发上述资源及锁文件。
+权利人及其明确授权的 Toolkit 使用者可在 Toolkit 许可范围内复制、安装、
+使用和备份这些文件，并为课件制作拼接、压缩、适配、内嵌或随附这些
+样式和脚本。取得副本不自动授予使用权。
+
+Toolkit 根目录 LICENSE 的“课件输出例外”同样适用于这些样式和脚本及
+其上述适配形式。允许将它们作为单页或目录版课件的一部分免费或收费
+交付、展示、发布和销售。接收者可正常阅读、保存、打印、交互并作必要
+复制，转载按课程许可办理。无需展示品牌、公开源码或支付版税。
+
+除本许可明确允许的情形外，未经另行授权，不得单独提取复用、转售、
+再分发、转授权，或用这些资源提供在线服务（SaaS）或衍生产品。
+第三方材料按各自许可处理。本许可不限制法定权利及平台条款已赋予的
+权利。在法律允许的范围内，资源按现状提供，不作任何保证，权利人
+不对使用或无法使用所致损失承担责任。

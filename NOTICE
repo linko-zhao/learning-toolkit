@@ -1,0 +1,61 @@
+Learning Toolkit · 来源与许可
+
+工具、文档、独立作者规范及课件输出例外见根目录 LICENSE。随包的
+Learning Design System（LDS）0.3.0 八份原始资源及 vendor-lock.json
+的来源、摘要和授权范围见 vendor/lds/LICENSE。
+
+安装与课件
+
+npm 另行安装依赖。安装包未捆绑 node_modules、浏览器或字体。请按实际
+安装版本和项目锁核对各组件的许可及声明，另行分发依赖或浏览器时须重新
+审查。下列版本来自 Toolkit 开发锁，传递依赖在新安装时可能变化。
+
+高亮 HTML 使用 Shiki 生成的主题颜色，Mermaid SVG 可含样式和图形。
+单页 HTML 和目录版 index.html 均在源文件注释中保留下列第三方声明。
+交付时请保留适用的版权及许可文本。课程方须另核正文、图片、附件、
+源码、工作台及实际输出的图标、字体等素材的授权和署名。
+
+工具已关闭 Mermaid CLI 的字体嵌入选项。若实际分发 Font Awesome Free
+的 SVG/JS 图标，请按 CC BY 4.0 署名，附来源及许可链接并说明修改。
+其字体和代码分别适用 SIL OFL 1.1 和 MIT，保留相应声明与许可文本。
+https://fontawesome.com/license/free
+https://creativecommons.org/licenses/by/4.0/
+
+以下 MIT 文本仅适用于列出的第三方组件。各项共用相同的许可正文。
+
+mermaid 12.4.1
+Copyright (c) 2014 - 2022 Knut Sveidqvist
+
+Pele (https://github.com/obsidianmd/pele), referenced by mermaid/THIRD_PARTY_NOTICES
+Copyright (c) 2026 kepano
+
+@mermaid-js/mermaid-cli 12.2.0
+Copyright (c) 2017-2026 Tyler Long, Mindaugas Laganeckas, Alois Klink
+
+shiki and @shikijs/themes 4.8.2
+Copyright (c) 2021 Pine Wu
+Copyright (c) 2023 Anthony Fu <https://github.com/antfu>
+
+github-light-high-contrast and github-dark-high-contrast
+https://github.com/primer/github-vscode-theme
+Copyright (c) 2020 Primer
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
