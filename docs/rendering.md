@@ -1,6 +1,6 @@
 # 从 Markdown 到离线 HTML 的公共转换契约
 
-适用于 Learning Toolkit 1.0.0-rc.2 候选，依据[设计规格 1.0](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/baselines/v1.0/learning-toolkit-spec-v1.0.md)。写作与增强见[作者规范 1.0](authoring.md)，CLI 和 JSON 见 [README](../README.md)。样例行号从 1 开始，含空行。[源码验收](architecture.md#验证)列出 M0–M3 实测及限制，候选包另验。
+适用于 Learning Toolkit 1.0.0，依据[设计规格 1.0](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/baselines/v1.0/learning-toolkit-spec-v1.0.md)。写作与增强见[作者规范 1.0](authoring.md)，CLI 和 JSON 见 [README](../README.md)。样例行号从 1 开始，含空行。[源码验收](architecture.md#验证)列出 M0–M3 实测及限制。另见[安装包验证范围](../README.md#验证范围与源码)。
 
 ## 文档与页面
 

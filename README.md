@@ -2,7 +2,7 @@
 
 将一份 UTF-8 Markdown 转成可移动、断网直读的 HTML。默认生成单文件，也可生成静态目录。两种模式都无需配置，支持两级目录、本地图片、附件原名下载、静态代码高亮和 Mermaid 图示。公开命令只有 `check` 和 `build`。
 
-**本地候选 1.0.0-rc.2，尚未发布。** 固定 Learning Design System（LDS）0.3.0，附[作者规范 1.0](docs/authoring.md)，设计规格版本为 1.0。
+**Learning Toolkit 1.0.0** 固定 Learning Design System（LDS）0.3.0，附[作者规范 1.0](docs/authoring.md)，设计规格版本为 1.0。
 
 ## 使用与交付权限
 
@@ -12,7 +12,7 @@
 
 ## 从本地包安装
 
-需要 Node.js ≥22.13.0 和 npm。下列示例使用 Linux Bash、npm 默认目录布局。先把候选资产（.tgz、独立规范、清单和发行说明草案）放在可信的空目录，从独立可信记录核对 SHA256SUMS 来源，再在该目录执行。摘要不符就停止。
+需要 Node.js ≥22.13.0 和 npm。下列示例使用 Linux Bash、npm 默认目录布局。将同一版本的安装包（.tgz）、独立作者规范、发行说明、`package-files.json` 和 `SHA256SUMS` 放在可信的空目录。从独立可信记录核对清单来源后，在该目录执行以下命令。摘要不符就停止。
 
 ```bash
 node -v
@@ -26,7 +26,7 @@ sha256sum -c SHA256SUMS
 
 ```bash
 npm init -y
-npm install --save-exact --ignore-scripts --no-audit --no-fund ./learning-toolkit-1.0.0-rc.2.tgz
+npm install --save-exact --ignore-scripts --no-audit --no-fund ./learning-toolkit-1.0.0.tgz
 CLI="$(npm root)/.bin/learning-toolkit"
 PUP="$(npm root)/.bin/puppeteer"
 ```
@@ -38,15 +38,15 @@ PUP="$(npm root)/.bin/puppeteer"
 **个人全局安装**　用独立前缀避免覆盖已有命令。这里按绝对路径调用，无需修改 PATH。
 
 ```bash
-PREFIX="$HOME/.local/learning-toolkit-1.0.0-rc.2"
-npm install -g --prefix "$PREFIX" --ignore-scripts --no-audit --no-fund ./learning-toolkit-1.0.0-rc.2.tgz
+PREFIX="$HOME/.local/learning-toolkit-1.0.0"
+npm install -g --prefix "$PREFIX" --ignore-scripts --no-audit --no-fund ./learning-toolkit-1.0.0.tgz
 CLI="$PREFIX/bin/learning-toolkit"
 PUP="$(npm root -g --prefix "$PREFIX")/learning-toolkit/node_modules/.bin/puppeteer"
 ```
 
 ## 先转换一份笔记
 
-沿用所选安装方式的变量，在没有同名文件的目录运行。重新打开终端后重新设置变量。`--version` 只输出 `1.0.0-rc.2`，`--help` 另列 `LDS 0.3.0`。
+沿用所选安装方式的变量，在没有同名文件的目录运行。重新打开终端后重新设置变量。`--version` 只输出 `1.0.0`，`--help` 另列 `LDS 0.3.0`。
 
 ```bash
 "$CLI" --version
@@ -98,7 +98,7 @@ printf '# 查询\n\n```mermaid\nflowchart LR\n  A[超时] --> B[查单]\n```\n' 
 
 ## 验证范围与源码
 
-[M0–M3 源码验收](https://github.com/linko-zhao/learning-toolkit/issues/31)覆盖历史恢复、单页、双模式增强、Linux 三引擎样板和固定课程。模拟视口不能代表真机。Windows、macOS、真机、读屏未验，窄屏宽表可左右滚动但提示较弱。候选包的安装与回退须按 [M4](https://github.com/linko-zhao/learning-toolkit/issues/46) 单独验收。
+[M0–M3 源码验收](https://github.com/linko-zhao/learning-toolkit/issues/31)覆盖历史恢复、单页、双模式增强、Linux 三引擎样板和固定课程。模拟视口不能代表真机。Windows、macOS、真机、读屏未验，窄屏宽表可左右滚动但提示较弱。请按安装包的 SHA-256 查阅 [M4 验收记录](https://github.com/linko-zhao/learning-toolkit/issues/46)和对应的发行说明，核对安装与回退的验证范围。
 
 仅在源码检出根目录执行以下命令。`npm test` 先编译再测试。仓内另有 AGENTS.md 及 docs 下的 architecture.md、rendering.md 和 history.md。
 

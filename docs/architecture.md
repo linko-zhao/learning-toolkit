@@ -2,7 +2,7 @@
 
 ## 包和边界
 
-单一 npm 包 learning-toolkit，候选版本 1.0.0-rc.2，保留 private 标记。Node.js ≥22.13.0，严格 TypeScript，ESM。tsc 将 src 编译到 dist。内部导入写 .js 扩展，npm bin 指向 dist/cli.js，未导出公共库。只公开 `build` 和 `check`，命令、诊断、安装和回退见 [README](../README.md)。课程维护内容、实验、审查和发布，工具不读取课程状态。
+单一 npm 包 learning-toolkit，版本 1.0.0，保留 private 标记。Node.js ≥22.13.0，严格 TypeScript，ESM。tsc 将 src 编译到 dist。内部导入写 .js 扩展，npm bin 指向 dist/cli.js，未导出公共库。只公开 `build` 和 `check`，命令、诊断、安装和回退见 [README](../README.md)。课程维护内容、实验、审查和发布，工具不读取课程状态。
 
 |模块|输入与结果|重要边界|
 |---|---|---|
@@ -46,13 +46,13 @@ for asset in styles/{tokens,foundations,layout,components,controls}.css diagrams
 done
 ```
 
-按权利人另行提供的 [LDS 专项许可](../vendor/lds/LICENSE)，仅权利人可随 Toolkit 源码及安装包公开分发上述八份 0.3.0 资源和锁。权利人及其明确授权的使用者可在课件中拼接、压缩、内嵌或随附所需样式和脚本。许可范围不扩及整个上游 ZIP。升级时须重新核对授权。候选包附 README、[LICENSE](../LICENSE)、[NOTICE](../NOTICE)、LDS 专项许可和自带授权的作者规范。独立规范从同一提交按原字节取出，按[规范末节](authoring.md#固定规范版本)复核。
+按权利人另行提供的 [LDS 专项许可](../vendor/lds/LICENSE)，仅权利人可随 Toolkit 源码及安装包公开分发上述八份 0.3.0 资源和锁。权利人及其明确授权的使用者可在课件中拼接、压缩、内嵌或随附所需样式和脚本。许可范围不扩及整个上游 ZIP。升级时须重新核对授权。安装包附 README、[LICENSE](../LICENSE)、[NOTICE](../NOTICE)、LDS 专项许可和自带授权的作者规范。独立规范从同一提交按原字节取出，按[规范末节](authoring.md#固定规范版本)复核。
 
 notice.ts 从包根 NOTICE 读取第三方 MIT 版权与许可段，统一换行为 LF 并核对摘要。shell.ts 在两种模式的 HTML 中写入同一段不可见注释。更新声明时同步核对原许可、摘要和[双模式输出](rendering.md#双模式与回归)。
 
 ## 验证
 
-以下为[源码阶段记录](https://github.com/linko-zhao/learning-toolkit/issues/31)。[候选包验收](https://github.com/linko-zhao/learning-toolkit/issues/46)另用干净安装，开发锁和测试浏览器的体积不代表用户安装成本。
+以下为[源码阶段记录](https://github.com/linko-zhao/learning-toolkit/issues/31)。[安装包验收](https://github.com/linko-zhao/learning-toolkit/issues/46)另用干净安装，开发锁和测试浏览器的体积不代表用户安装成本。
 
 |阶段|已验范围|
 |---|---|
