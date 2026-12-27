@@ -37,6 +37,18 @@ async function generate(sources: string[]): Promise<Diagram[]> {
 // repeated diagrams remain independent when inspected or enlarged.
 function instance(svg: string, prefix: string) {
   const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+  // LDS can read the viewBox from data URLs, but relies on naturalWidth for
+  // local files. Give both the same intrinsic width; the viewBox sets the ratio.
+  const root = doc.documentElement!;
+  const responsive = (size: string | null) => size === null || size.trim().endsWith('%');
+  if (responsive(root.getAttribute('width')) && responsive(root.getAttribute('height'))) {
+    const box = root.getAttribute('viewBox')?.trim().split(/\s*,\s*|\s+/);
+    const number = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i;
+    if (box?.length === 4 && box.every(n => number.test(n) && Number.isFinite(Number(n)))
+      && Number(box[2]) > 0 && Number(box[3]) > 0) {
+      root.setAttribute('width', box[2]!);
+    }
+  }
   const elements = [...doc.getElementsByTagName('*')];
   const ids = new Set(elements.map(e => e.getAttribute('id')).filter(Boolean));
   function urls(value: string) {

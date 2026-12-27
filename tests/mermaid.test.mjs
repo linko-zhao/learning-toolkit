@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { DOMParser } from '@xmldom/xmldom';
 
 import { convertMarkdown } from '../dist/markdown.js';
 import { renderMermaid } from '../dist/mermaid.js';
@@ -58,4 +59,31 @@ test('repeated Mermaid sources are submitted once and replaced in their original
   assert.equal(top.tagName, 'p');
   assert.equal(nested.children[0].tagName, 'img');
   assert.notEqual(top.children[0].properties.src, nested.children[0].properties.src);
+});
+
+test('only responsive Mermaid roots with a valid viewBox get an intrinsic width', async () => {
+  const box = '-50, -10, 535.7, 895.4';
+  for (const [width, height, viewBox, expected] of [
+    ['100%', null, box, '535.7'],
+    [null, null, '4 4 880 1359', '880'],
+    ['320px', '240px', box, '320px'],
+    ['100%', '240px', box, '100%'],
+    ['100%', null, '0 0 0 100', '100%'],
+    ['100%', null, '0 0 100 -1', '100%'],
+    ['100%', null, '0 0 1e999 100', '100%'],
+    [null, null, '0 0 100', null],
+    [null, null, 'x 0 100 100', null],
+  ]) {
+    const { tree } = convertMarkdown('~~~mermaid\ngraph LR\nA-->B\n~~~', 'a.md');
+    const attrs = (width ? ` width="${width}"` : '') + (height ? ` height="${height}"` : '');
+    const svg = `<svg${attrs} viewBox="${viewBox}"><svg width="100%" viewBox="0 0 1 1"/></svg>`;
+    await renderMermaid(tree, 'a.md', async () => [{ svg, alt: '图' }]);
+    const src = tree.children[0].children[0].properties.src;
+    const xml = Buffer.from(src.split(',')[1], 'base64').toString();
+    const root = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement;
+    assert.equal(root.getAttribute('width'), expected, svg);
+    assert.equal(root.getAttribute('height'), height);
+    assert.equal(root.getAttribute('viewBox'), viewBox);
+    assert.equal(root.firstChild.getAttribute('width'), '100%');
+  }
 });
