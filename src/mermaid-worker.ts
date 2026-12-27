@@ -2,7 +2,7 @@
 // may come from the course directory or reach the caller's JSON stream.
 import { readFile, writeFile } from 'node:fs/promises';
 import { renderMermaid } from '@mermaid-js/mermaid-cli';
-import puppeteer from 'puppeteer';
+import puppeteer, { PuppeteerError } from 'puppeteer';
 import { isSafeSvg } from './svg.js';
 
 export type Diagram = { svg: string; alt: string } | { error: string };
@@ -10,8 +10,13 @@ export type Diagram = { svg: string; alt: string } | { error: string };
 const sources: string[] = JSON.parse(await readFile('sources.json', 'utf8'));
 const entry = new URL('../dist/index.html', import.meta.resolve('@mermaid-js/mermaid-cli')).href;
 const browser = await puppeteer.launch({
+  browser: 'chrome',
   headless: 'shell',
+  pipe: true, // Control the browser without opening a local debugging port.
   args: process.env.LEARNING_TOOLKIT_NO_SANDBOX === '1' ? ['--no-sandbox'] : [],
+}).catch(() => {
+  // Signal a launch failure without forwarding local paths or browser logs.
+  process.exit(2);
 });
 try {
   const context = await browser.createBrowserContext();
@@ -55,8 +60,13 @@ try {
         ? { svg, alt: title || desc || 'Mermaid 图示' }
         : { error: '生成的 SVG 包含非静态内容或外部引用' });
     } catch (error) {
-      if (!(error instanceof Error) ||
-          /Protocol error|Target closed|Timeout|Failed to load|imported module|Browser has disconnected/i.test(error.message)) {
+      // Mermaid can quote the diagram even on the first line of a parse error.
+      // Node filesystem and module errors can expose absolute package paths.
+      // Navigation and package loading failures can be plain Errors.
+      if (!(error instanceof Error) || error instanceof PuppeteerError || !browser.connected ||
+          ('code' in error && typeof error.code === 'string' &&
+            ('syscall' in error || error.code.startsWith('ERR_') || error.code === 'MODULE_NOT_FOUND')) ||
+          /^(?:net::ERR_|Failed to load |Failed to fetch dynamically imported module:)/.test(error.message)) {
         throw error;
       }
       // Exclude Puppeteer's internal stack frames and absolute installation paths.

@@ -20,8 +20,14 @@ async function generate(sources: string[]): Promise<Diagram[]> {
       cwd, env: { ...process.env, TMPDIR: cwd }, timeout: 60_000 + 30_000 * sources.length,
     });
     return JSON.parse(await readFile(join(cwd, 'results.json'), 'utf8'));
-  } catch {
-    throw new Error('Mermaid 渲染环境不可用。请检查临时目录、安装锁定的 CLI 和 Chromium 并设置 PUPPETEER_EXECUTABLE_PATH');
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 2) {
+      const setup = process.env.PUPPETEER_EXECUTABLE_PATH
+        ? '请确认 PUPPETEER_EXECUTABLE_PATH 指向兼容 Chromium 的绝对路径，或取消该变量以使用已准备的缓存。'
+        : '请按 README 用随包的 puppeteer browsers install chrome-headless-shell 准备浏览器并沿用同一缓存，或将 PUPPETEER_EXECUTABLE_PATH 设为兼容 Chromium 的绝对路径。';
+      throw new Error('Mermaid 无法启动浏览器。' + setup + '请检查执行权限、系统依赖和沙箱。');
+    }
+    throw new Error('Mermaid 渲染环境不可用。请检查临时目录、随包的 Mermaid CLI 和浏览器对本地文件的读取权限。');
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

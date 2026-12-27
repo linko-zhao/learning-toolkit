@@ -15,7 +15,7 @@ test('the pinned shell uses local styles and the original script', () => {
 test('lock or runtime drift blocks check and build before replacing a previous preview', t => {
   const cwd = mkdtempSync(join(tmpdir(), 'lds-test-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const name of ['package.json', 'dist', 'vendor']) {
+  for (const name of ['package.json', 'dist', 'vendor', 'NOTICE']) {
     cpSync(new URL('../' + name, import.meta.url), join(cwd, name), { recursive: true });
   }
   symlinkSync(new URL('../node_modules', import.meta.url), join(cwd, 'node_modules'), 'junction');
