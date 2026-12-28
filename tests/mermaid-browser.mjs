@@ -18,9 +18,9 @@ const state = 'stateDiagram-v2\n [*] --> 就绪\n 就绪 --> [*]';
 function setup(t) {
   const cwd = mkdtempSync(join(tmpdir(), 'mermaid-real-'));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  function run(command, status, env = {}) {
+  function run(command, status, env = {}, args = []) {
     const start = performance.now();
-    const result = spawnSync(process.execPath, [cli, command, '图.md', '--json'], {
+    const result = spawnSync(process.execPath, [cli, command, '图.md', '--json', ...args], {
       cwd, encoding: 'utf8', env: { ...process.env, TMPDIR: cwd, ...env },
     });
     t.diagnostic(command + ' ' + Math.round(performance.now() - start) + 'ms');
@@ -73,6 +73,50 @@ test('official CLI diagrams are deterministic, self-contained and visible with s
     }
     for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.has(id), 'broken ' + id);
   }
+});
+
+test('wide Mermaid diagrams open at the same scrollable original size in both modes', async t => {
+  const { cwd, input, output, run } = setup(t);
+  writeFileSync(input, fenced(sequence + '\n B->>C: 转发\n C->>D: 查询'));
+  run('build', 0);
+  run('build', 0, {}, ['--mode', 'directory', '-o', 'lesson']);
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ offline: true, viewport: { width: 320, height: 640 } });
+  const stage = page.locator('.lds-viewer-stage');
+  const size = () => stage.evaluate(async el => {
+    const img = el.querySelector('img');
+    await img.decode();
+    return [img.width, img.height, el.scrollWidth - el.clientWidth];
+  });
+  const sizes = [];
+  for (const path of [output, join(cwd, 'lesson', 'index.html')]) {
+    await page.goto(pathToFileURL(path).href);
+    const image = page.locator('.lds-figure-media img');
+    const src = await image.getAttribute('src');
+    const svg = path === output
+      ? Buffer.from(src.split(',')[1], 'base64')
+      : readFileSync(new URL(src, pathToFileURL(path)));
+    const [width, height] = await page.evaluate(xml => {
+      const box = new DOMParser().parseFromString(xml, 'image/svg+xml').documentElement.viewBox.baseVal;
+      return [box.width, box.height];
+    }, svg.toString());
+    const reading = await image.evaluate(img => img.width);
+    assert.ok(reading > 0 && reading <= 320 && width > 320);
+    await page.locator('.lds-figure-open').press('Enter');
+    const fit = await size();
+    await page.getByRole('button', { name: '原始尺寸' }).click();
+    const original = await size();
+    t.diagnostic(JSON.stringify({ mode: path === output ? 'single' : 'directory', width, height, reading, fit, original }));
+    assert.ok(Math.abs(original[0] - width) <= 1 && Math.abs(original[1] - height) <= 1);
+    assert.ok(original[0] > fit[0] && original[2] > 0);
+    await stage.press('ArrowRight');
+    await page.waitForFunction(() => document.querySelector('.lds-viewer-stage').scrollLeft > 0);
+    await page.getByRole('button', { name: '适屏' }).click();
+    assert.deepEqual(await size(), fit);
+    sizes.push({ reading, fit, original });
+  }
+  assert.deepEqual(sizes[0], sizes[1]);
 });
 
 test('both commands report original fence locations, refuse configuration and preserve the last preview', t => {

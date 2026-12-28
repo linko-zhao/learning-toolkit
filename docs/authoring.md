@@ -1,6 +1,6 @@
 # 用一份 Markdown 写技术课件
 
-作者规范 1.0 · 适用于 Learning Toolkit 1.0.0-rc.2 本地候选（尚未发布，设计规格 1.0，LDS 0.3.0）。按[本规范授权](#作者规范使用授权)写作或指导 AI 时，无需工具源码。已有 Linux 样板和固定课程的离线阅读验证，未覆盖所有课程、真机或读屏。候选包仍需独立验收。
+作者规范 1.0 · 适用于 Learning Toolkit 1.0.0（设计规格 1.0，LDS 0.3.0）。按[本规范授权](#作者规范使用授权)写作或指导 AI 时，无需工具源码。源码阶段已在 Linux 上验证样板和固定课程的离线阅读，未覆盖所有课程、真机或读屏。请按安装包的 SHA-256 核对对应发行记录中的验收范围。
 
 ## 从新课开始
 
@@ -189,11 +189,11 @@ Copyright (c) 2026 linko-zhao。保留未明确授予的权利。
 
 ## 固定规范版本
 
-候选包内的 `docs/authoring.md` 与独立副本 `learning-toolkit-authoring-1.0.md` 来自同一文件。可只取独立副本，按可信记录中的 SHA-256 校验。若同时持有候选包，可在两份文件所在目录用 Linux Bash 比较原始字节。
+安装包内的 `docs/authoring.md` 与独立副本 `learning-toolkit-authoring-1.0.md` 来自同一文件。可只取独立副本，按可信记录中的 SHA-256 校验。若同时持有对应的安装包，可在两份文件所在目录用 Linux Bash 比较原始字节。
 
 ```bash
 set -o pipefail
-tar -xOf learning-toolkit-1.0.0-rc.2.tgz package/docs/authoring.md | cmp - learning-toolkit-authoring-1.0.md
+tar -xOf learning-toolkit-1.0.0.tgz package/docs/authoring.md | cmp - learning-toolkit-authoring-1.0.md
 ```
 
 课程保存核过的副本，另记规范版本、Toolkit 版本、来源提交与文件 SHA-256。即使规范版本相同，升级时也要核对摘要，审阅差异并复验样例。
