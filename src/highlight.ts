@@ -106,15 +106,73 @@ function initCode() {
         parent.open = true;
         parent = parent.parentElement?.closest<HTMLDetailsElement>('.ltk-section:not([open])');
       }
+      return target;
     }
     document.addEventListener('click', event => {
       if (!(event.target instanceof Element) || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
-      if (link) reveal(link.hash);
+      if (!link || event.defaultPrevented || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+      const target = reveal(link.hash);
+      if (!target?.closest('.ltk-section') || link.closest('.lds-toc') ||
+        !target.matches(':is(h2,h3)[tabindex="-1"], .ltk-section > summary[id]')) return;
+      requestAnimationFrame(() => {
+        const active = document.activeElement;
+        if (!event.defaultPrevented && (active === link || active === document.body)) {
+          target.focus({ preventScroll: true });
+        }
+      });
     }, true);
     window.addEventListener('popstate', () => reveal(location.hash));
     window.addEventListener('hashchange', () => reveal(location.hash));
-    reveal(location.hash);
+    const initialTarget = reveal(location.hash);
+    if (initialTarget?.matches(':is(h2,h3)[tabindex="-1"]') && initialTarget.closest('.ltk-section') &&
+      (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming)?.type === 'navigate' &&
+      !document.querySelector('.lds-toc a[href="#' + encodeURIComponent(initialTarget.id) + '"]')) {
+      const target = initialTarget;
+      const startup = new AbortController();
+      const { signal } = startup;
+      const stop = () => startup.abort();
+      for (const type of ['wheel', 'pointerdown', 'keydown']) {
+        window.addEventListener(type, event => { if (event.isTrusted) stop(); }, { capture: true, passive: true, signal });
+      }
+      window.addEventListener('hashchange', stop, { signal });
+      window.addEventListener('pagehide', stop, { signal });
+      window.addEventListener('pageshow', () => {
+        function settle() {
+          if (signal.aborted || document.activeElement !== target || !target.matches(':target')) return;
+          const { top, bottom } = target.getBoundingClientRect();
+          if (bottom <= 0 || top >= innerHeight) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+        // Chromium can apply native zoom after pageshow and its first frame.
+        // Recheck the focused target when startup changes the viewport or layout.
+        window.addEventListener('resize', settle, { signal });
+        const reading = target.closest('article');
+        const layout = new ResizeObserver(settle);
+        if (reading) layout.observe(reading);
+        signal.addEventListener('abort', () => layout.disconnect(), { once: true });
+        requestAnimationFrame(settle);
+        setTimeout(stop, 500);
+      }, { once: true, signal });
+    }
+
+    let lastFocused: Node | undefined;
+    document.addEventListener('focusin', event => {
+      lastFocused = event.target instanceof Element ? event.target : undefined;
+    });
+    document.addEventListener('toggle', event => {
+      const section = event.target;
+      if (!(section instanceof HTMLDetailsElement) || section.open || !section.matches('.ltk-section')) return;
+      const summary = section.querySelector(':scope > summary');
+      if (!lastFocused || !section.contains(lastFocused) || summary?.contains(lastFocused)) return;
+      if (document.activeElement !== lastFocused && document.activeElement !== document.body) return;
+      // A closure can hide the current focus, including a nested summary.
+      let visibleSection = section;
+      for (let ancestor = section.parentElement?.closest<HTMLDetailsElement>('.ltk-section:not([open])');
+        ancestor; ancestor = ancestor.parentElement?.closest<HTMLDetailsElement>('.ltk-section:not([open])')) {
+        visibleSection = ancestor;
+      }
+      visibleSection.querySelector<HTMLElement>(':scope > summary')?.focus();
+    }, true);
   }
 
   for (const tools of document.querySelectorAll('.ltk-code-tools')) {

@@ -1,3 +1,4 @@
+import type { SectionNavigation } from './bindings.js';
 import type { DirectoryOutput } from './directory.js';
 import { codeCss, codeJs } from './highlight.js';
 import type { Element } from 'hast';
@@ -73,13 +74,15 @@ function layout(node: Element, features: { figures: boolean; code: boolean }): E
 // Complement LDS 0.3.0 without changing the locked runtime or history entries.
 function restoreHeading() {
   function sync(reload: boolean) {
-    const target = document.querySelector<HTMLElement>('article :is(h2,h3):target');
+    const target = document.querySelector<HTMLElement>('article :is(h2,h3,summary[id]):target');
     const active = document.activeElement;
-    if (!target || (active !== document.body && !(active instanceof HTMLHeadingElement))) return;
+    if (!target || (active !== document.body && !(active instanceof HTMLHeadingElement) &&
+      !active?.matches('summary[id]'))) return;
     const rect = target.getBoundingClientRect();
     if (rect.height && rect.top >= 0 && rect.top < innerHeight) {
       target.focus({ preventScroll: true });
-    } else if (reload && active === target && target.closest('details[open]')) {
+    } else if (reload && active === target && target.closest('details[open]') &&
+      document.querySelector('.lds-toc a[href="#' + encodeURIComponent(target.id) + '"]')) {
       // Chromium can restore a stale scroll offset after the other sections
       // have collapsed. Only realign a fragment the browser itself focused.
       target.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -91,9 +94,14 @@ function restoreHeading() {
   }
 }
 
-export function renderPage({ title, headings, tree }: Document, directory?: DirectoryOutput, enhanced = false, workbench = ''): string {
+export function renderPage({ title, headings, tree }: Document, directory?: DirectoryOutput,
+  enhanced = false, workbench = '', sectionNavigation?: SectionNavigation): string {
   const features = { figures: false, code: false };
-  const toc = navigation(headings);
+  const toc = navigation(sectionNavigation ? headings.filter(heading => !sectionNavigation.excluded.has(heading.id)) : headings);
+  const shortcuts = sectionNavigation?.shortcuts.length ?
+    '<nav class="ltk-section-shortcuts" aria-label="章节快捷入口"><ul>' +
+    sectionNavigation.shortcuts.map(({ id, label }) =>
+      `<li><a href="#${encodeURIComponent(id)}">${text(label)}</a></li>`).join('') + '</ul></nav>\n' : '';
   const fallback = headings.some(h => h.depth === 1) ? '' : `<h1>${text(title)}</h1>`;
   const body = toHtml({ ...tree, children: tree.children.map(node => node.type === 'element' ? layout(node, features) : node) });
   const { css, js, figureJs } = loadLds(features.figures);
@@ -139,10 +147,11 @@ ${stylesheet}
 <div class="lds-page-shell">
 ${toc}
 <main id="toolkit:content" class="lds-page-content" tabindex="-1">
-<article class="lds-reading">${fallback}${body}</article>
+<article class="lds-reading">${shortcuts}${fallback}${body}</article>
 </main>
 </div>
-${toc ? script('page-shell.js', js + `\n(${restoreHeading})();`) : ''}
+${toc || sectionNavigation?.excluded.size || shortcuts ?
+    script('page-shell.js', (toc ? js : '') + `\n(${restoreHeading})();`) : ''}
 ${features.code || enhanced ? script('code.js', codeJs) : ''}
 ${figureJs ? script('figure.js', figureJs) : ''}
 ${workbench ? script('workbench.js', workbench) : ''}
