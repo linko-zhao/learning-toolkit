@@ -1,8 +1,9 @@
 import type { SectionNavigation } from './bindings.js';
 import type { DirectoryOutput } from './directory.js';
 import { codeCss, codeJs } from './highlight.js';
-import type { Element } from 'hast';
+import type { Element, ElementContent } from 'hast';
 import { toHtml } from 'hast-util-to-html';
+import { visit } from 'unist-util-visit';
 import { loadLds } from './lds.js';
 import type { convertMarkdown } from './markdown.js';
 import { noticeComment } from './notice.js';
@@ -38,8 +39,66 @@ function navigation(headings: Heading[]) {
 <nav aria-label="目录">${list(items)}</nav></details>` : '';
 }
 
+// Rounded advances for proportional sans-serif text, in units of one em.
+// Keep a full unit for non-ASCII glyphs and the widest ASCII group.
+function glyphWidth(character: string): number {
+  if (/[MWmw@%]|[^\x00-\x7f]/.test(character)) return 1;
+  if (/[ABDGHKNOQRUVXhnu&]/.test(character)) return 0.8;
+  if (/[ "'.,:;!_`IJfijlrt]/.test(character)) return 0.45;
+  return 0.7;
+}
+
+function cellWidth(node: ElementContent): number {
+  if (node.type === 'text') {
+    let width = 0;
+    for (const character of node.value.normalize('NFC').replace(/\p{Mn}/gu, '')) {
+      width += glyphWidth(character);
+    }
+    return width;
+  }
+  if (node.type !== 'element') return 0;
+  if (node.tagName === 'img') return 18;
+  return node.children.reduce((width, child) => width + cellWidth(child), 0);
+}
+
+function tableLayout(node: Element, ordinal: number): Element {
+  const table = structuredClone(node);
+  table.properties.className = ['lds-table'];
+  const columns: number[] = [];
+  visit(table, 'element', row => {
+    if (row.tagName !== 'tr') return;
+    let column = 0;
+    for (const cell of row.children) {
+      if (cell.type !== 'element') continue;
+      if (cell.tagName === 'th') cell.properties.scope = 'col';
+      columns[column] = Math.max(columns[column] ?? 0, cellWidth(cell));
+      column++;
+    }
+    return 'skip';
+  });
+  // Two additional units per column approximate the LDS cell padding.
+  const needsCue = columns.length >= 5 || columns.reduce((width, cell) => width + cell + 2, 0) >= 18;
+  const cueId = `toolkit:table-cue-${ordinal}`;
+  const region: Element = {
+    type: 'element', tagName: 'div',
+    properties: {
+      className: ['lds-table-scroll', 'lds-local-scroll'], tabIndex: 0, role: 'region', ariaLabel: '表格',
+      ...(needsCue ? { ariaDescribedBy: [cueId] } : {}),
+    },
+    children: [table],
+  };
+  if (!needsCue) return region;
+  return {
+    type: 'element', tagName: 'div', properties: { className: ['ltk-table-with-cue'] },
+    children: [region, {
+      type: 'element', tagName: 'p', properties: { className: ['lds-scroll-cue'], id: cueId },
+      children: [{ type: 'text', value: '表格超出显示区域时可横向滚动，聚焦后可用方向键。' }],
+    }],
+  };
+}
+
 // A table may itself be nested in a blockquote or list. Keep the indexed tree reusable.
-function layout(node: Element, features: { figures: boolean; code: boolean }): Element {
+function layout(node: Element, features: { figures: boolean; code: boolean; tables: number }): Element {
   const image = node.children[0];
   if (node.tagName === 'p' && node.children.length === 1 && image?.type === 'element' && image.tagName === 'img') {
     features.figures = true;
@@ -61,13 +120,7 @@ function layout(node: Element, features: { figures: boolean; code: boolean }): E
     features.code = true;
     return node;
   }
-  if (node.tagName === 'table') {
-    return {
-      type: 'element', tagName: 'div',
-      properties: { className: ['lds-table-scroll', 'lds-local-scroll'], tabIndex: 0, role: 'region', ariaLabel: '表格' },
-      children: [{ ...node, properties: { ...node.properties, className: ['lds-table'] } }],
-    };
-  }
+  if (node.tagName === 'table') return tableLayout(node, ++features.tables);
   return { ...node, children: node.children.map(child => child.type === 'element' ? layout(child, features) : child) };
 }
 
@@ -96,7 +149,7 @@ function restoreHeading() {
 
 export function renderPage({ title, headings, tree }: Document, directory?: DirectoryOutput,
   enhanced = false, workbench = '', sectionNavigation?: SectionNavigation): string {
-  const features = { figures: false, code: false };
+  const features = { figures: false, code: false, tables: 0 };
   const toc = navigation(sectionNavigation ? headings.filter(heading => !sectionNavigation.excluded.has(heading.id)) : headings);
   const shortcuts = sectionNavigation?.shortcuts.length ?
     '<nav class="ltk-section-shortcuts" aria-label="章节快捷入口"><ul>' +
@@ -127,6 +180,8 @@ ${features.code || enhanced ? codeCss : ''}
 .lds-table :is(th,td)[align=center] { text-align: center; }
 .lds-table :is(th,td)[align=left] { text-align: left; }
 .lds-table-scroll { margin-block-end: var(--space-4); }
+.ltk-table-with-cue { margin-block-end: var(--space-4); }
+.ltk-table-with-cue > .lds-table-scroll { margin-block-end: 0; }
 .lds-toc ul ul { padding-inline-start: var(--space-4); }
 `;
   const stylesheet = directory
