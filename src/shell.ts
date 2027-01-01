@@ -39,29 +39,33 @@ function navigation(headings: Heading[]) {
 <nav aria-label="目录">${list(items)}</nav></details>` : '';
 }
 
-// Rounded advances for proportional sans-serif text, in units of one em.
-// Keep a full unit for non-ASCII glyphs and the widest ASCII group.
-function glyphWidth(character: string): number {
-  if (/[MWmw@%]|[^\x00-\x7f]/.test(character)) return 1;
+const tableFontSize = 14;
+
+// Estimate advances in table-text ems. LDS code is 15px with a typical
+// monospace advance of 0.6em for ASCII. Other text uses proportional classes.
+function glyphWidth(character: string, monospace: boolean): number {
+  if (/[^\x00-\x7f]/.test(character)) return 1;
+  if (monospace) return (15 * 0.6) / tableFontSize;
+  if (/[MWmw@%]/.test(character)) return 1;
   if (/[ABDGHKNOQRUVXhnu&]/.test(character)) return 0.8;
   if (/[ "'.,:;!_`IJfijlrt]/.test(character)) return 0.45;
-  return 0.7;
+  return 0.6;
 }
 
-function cellWidth(node: ElementContent): number {
+function cellWidth(node: ElementContent, monospace = false): number {
   if (node.type === 'text') {
     let width = 0;
     for (const character of node.value.normalize('NFC').replace(/\p{Mn}/gu, '')) {
-      width += glyphWidth(character);
+      width += glyphWidth(character, monospace);
     }
     return width;
   }
   if (node.type !== 'element') return 0;
   if (node.tagName === 'img') return 18;
-  return node.children.reduce((width, child) => width + cellWidth(child), 0);
+  return node.children.reduce((width, child) => width + cellWidth(child, monospace || node.tagName === 'code'), 0);
 }
 
-function tableLayout(node: Element, ordinal: number): Element {
+function tableLayout(node: Element, ordinal: number, quoteDepth: number): Element {
   const table = structuredClone(node);
   table.properties.className = ['lds-table'];
   const columns: number[] = [];
@@ -76,8 +80,12 @@ function tableLayout(node: Element, ordinal: number): Element {
     }
     return 'skip';
   });
-  // Two additional units per column approximate the LDS cell padding.
-  const needsCue = columns.length >= 5 || columns.reduce((width, cell) => width + cell + 2, 0) >= 18;
+  const textWidth = columns.reduce((width, cell) => width + cell, 0);
+  // At 320px, the reading shell has two 18px gutters. Each quote takes
+  // 16px of padding and a 3px border, and each table column takes 24px of padding.
+  const quotedWidth = 320 - 2 * 18 - quoteDepth * (16 + 3);
+  const overflowsQuote = quoteDepth > 0 && textWidth * tableFontSize + columns.length * 24 > quotedWidth;
+  const needsCue = columns.length >= 5 || textWidth + columns.length * 2 >= 18 || overflowsQuote;
   const cueId = `toolkit:table-cue-${ordinal}`;
   const region: Element = {
     type: 'element', tagName: 'div',
@@ -98,7 +106,7 @@ function tableLayout(node: Element, ordinal: number): Element {
 }
 
 // A table may itself be nested in a blockquote or list. Keep the indexed tree reusable.
-function layout(node: Element, features: { figures: boolean; code: boolean; tables: number }): Element {
+function layout(node: Element, features: { figures: boolean; code: boolean; tables: number }, quoteDepth = 0): Element {
   const image = node.children[0];
   if (node.tagName === 'p' && node.children.length === 1 && image?.type === 'element' && image.tagName === 'img') {
     features.figures = true;
@@ -120,8 +128,9 @@ function layout(node: Element, features: { figures: boolean; code: boolean; tabl
     features.code = true;
     return node;
   }
-  if (node.tagName === 'table') return tableLayout(node, ++features.tables);
-  return { ...node, children: node.children.map(child => child.type === 'element' ? layout(child, features) : child) };
+  if (node.tagName === 'table') return tableLayout(node, ++features.tables, quoteDepth);
+  const childQuoteDepth = quoteDepth + (node.tagName === 'blockquote' ? 1 : 0);
+  return { ...node, children: node.children.map(child => child.type === 'element' ? layout(child, features, childQuoteDepth) : child) };
 }
 
 // Complement LDS 0.3.0 without changing the locked runtime or history entries.
