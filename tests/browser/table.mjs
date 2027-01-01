@@ -35,24 +35,23 @@ async function tableKeyboard(page, region, label) {
   await page.keyboard.press('Tab');
   assert.ok(await region.evaluate(node => node === document.activeElement && node.matches(':focus-visible') &&
     getComputedStyle(node).outlineStyle !== 'none'));
-  await page.keyboard.press('ArrowRight');
-  await page.waitForFunction(node => node.scrollLeft > 0, await region.elementHandle());
-  for (let press = 0; press < 26; press++) {
-    await page.keyboard.press('ArrowRight');
+  // Chromium can coalesce a burst of key presses during smooth scrolling.
+  // Pace each key from the driver: page animation callbacks may be disabled.
+  const atEnd = p => p.scroll > 0 && p.scroll >= p.maximum - 1.5 && p.lastColumnVisible;
+  let position;
+  for (let press = 0; press < 27; press++) {
+    await page.keyboard.press('ArrowRight', { delay: 40 });
+    position = await region.evaluate(node => {
+      const bounds = node.getBoundingClientRect();
+      const cell = node.querySelector('tbody tr:last-child td:last-child').getBoundingClientRect();
+      return { scroll: node.scrollLeft, maximum: node.scrollWidth - node.clientWidth,
+        clientWidth: node.clientWidth, cellWidth: cell.width, rightGap: bounds.right - cell.right,
+        lastColumnVisible: cell.left >= bounds.left - 1 && cell.right <= bounds.right + 1, documentScroll: scrollX };
+    });
+    if (atEnd(position)) break;
   }
-  // Arrow keys scroll asynchronously. Rounded scroll metrics can reach their
-  // tolerance a frame before the fractional cell bounds are fully in view.
-  const reached = await page.waitForFunction(node => {
-    if (node.scrollLeft + node.clientWidth < node.scrollWidth - 1.5) return false;
-    const bounds = node.getBoundingClientRect();
-    const cell = node.querySelector('tbody tr:last-child td:last-child').getBoundingClientRect();
-    const lastColumnVisible = cell.left >= bounds.left - 1 && cell.right <= bounds.right + 1;
-    return lastColumnVisible && { scroll: node.scrollLeft, maximum: node.scrollWidth - node.clientWidth,
-      lastColumnVisible, documentScroll: scrollX };
-  }, await region.elementHandle());
-  const position = await reached.jsonValue();
-  await reached.dispose();
-  assert.ok(position.lastColumnVisible);
+  assert.ok(atEnd(position),
+    `${label} keyboard endpoint: ${JSON.stringify(position)}`);
   assert.equal(position.documentScroll, 0);
   await page.keyboard.press('Tab');
   assert.ok(await after.evaluate(node => node === document.activeElement));
