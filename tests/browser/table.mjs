@@ -40,13 +40,18 @@ async function tableKeyboard(page, region, label) {
   for (let press = 0; press < 26; press++) {
     await page.keyboard.press('ArrowRight');
   }
-  await page.waitForFunction(node => node.scrollLeft + node.clientWidth >= node.scrollWidth - 1.5, await region.elementHandle());
-  const position = await region.evaluate(node => {
+  // Arrow keys scroll asynchronously. Rounded scroll metrics can reach their
+  // tolerance a frame before the fractional cell bounds are fully in view.
+  const reached = await page.waitForFunction(node => {
+    if (node.scrollLeft + node.clientWidth < node.scrollWidth - 1.5) return false;
     const bounds = node.getBoundingClientRect();
     const cell = node.querySelector('tbody tr:last-child td:last-child').getBoundingClientRect();
-    return { scroll: node.scrollLeft, maximum: node.scrollWidth - node.clientWidth,
-      lastColumnVisible: cell.left >= bounds.left - 1 && cell.right <= bounds.right + 1, documentScroll: scrollX };
-  });
+    const lastColumnVisible = cell.left >= bounds.left - 1 && cell.right <= bounds.right + 1;
+    return lastColumnVisible && { scroll: node.scrollLeft, maximum: node.scrollWidth - node.clientWidth,
+      lastColumnVisible, documentScroll: scrollX };
+  }, await region.elementHandle());
+  const position = await reached.jsonValue();
+  await reached.dispose();
   assert.ok(position.lastColumnVisible);
   assert.equal(position.documentScroll, 0);
   await page.keyboard.press('Tab');
