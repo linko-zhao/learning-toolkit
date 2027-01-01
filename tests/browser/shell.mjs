@@ -182,7 +182,7 @@ try {
         try {
           for (const { href, name } of tablePages) {
             const label = `${name}-${width}-${javaScriptEnabled ? 'js' : 'static'}`;
-            await tables(page, href, label, width === 320);
+            await tables(page, href, label, width === 320, javaScriptEnabled);
           }
         } finally {
           await page.close();
@@ -195,7 +195,9 @@ try {
   for (const enabled of [true, false]) {
     await nativeZoom(url, 'single', enabled);
     await nativeZoom(directoryUrl, 'directory', enabled);
-    for (const { href, name } of tablePages) await nativeZoom(href, name, enabled, tables);
+    for (const { href, name } of tablePages) {
+      await nativeZoom(href, name, enabled, (page, url, label) => tables(page, url, label, false, enabled));
+    }
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

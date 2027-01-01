@@ -8,11 +8,14 @@ import { tableEdgeCues, tableEdgeFixture } from '../fixtures/tables/edges.mjs';
 export function buildTablePages(work, cli) {
   copyFileSync(new URL('../fixtures/tables/lesson.md', import.meta.url), join(work, 'tables.md'));
   writeFileSync(join(work, 'table-render.json'), JSON.stringify({ collapse: [{ section: ['表格试读'] }] }));
+  writeFileSync(join(work, 'table-shortcut.json'), JSON.stringify({
+    collapse: [{ section: ['表格试读'], inToc: false, shortcutLabel: '打开折叠表格' }],
+  }));
   const pages = [];
-  for (const kind of ['plain', 'enhanced']) {
-    const render = kind === 'enhanced' ? ['--render', 'table-render.json'] : [];
-    execFileSync(process.execPath, [cli, 'check', 'tables.md', ...render], { cwd: work });
+  for (const [kind, config] of [['plain'], ['enhanced', 'table-render.json'], ['shortcut', 'table-shortcut.json']]) {
+    const render = config ? ['--render', config] : [];
     for (const mode of ['single', 'directory']) {
+      execFileSync(process.execPath, [cli, 'check', 'tables.md', ...render, '--mode', mode], { cwd: work });
       const name = `tables-${kind}-${mode}`;
       const output = mode === 'single' ? name + '.html' : name;
       execFileSync(process.execPath, [cli, 'build', 'tables.md', ...render, '--mode', mode, '-o', output], { cwd: work });
@@ -87,11 +90,24 @@ export async function testTableEdges(browser, work, cli) {
   }
 }
 
-export async function tables(page, href, label, capture = false) {
+export async function tables(page, href, label, capture = false, javaScriptEnabled = true) {
   await page.goto(href);
   assert.equal(await page.evaluate(() => location.protocol), 'file:');
-  const disclosure = page.locator('article details.ltk-section:not([open]) > summary');
-  if (await disclosure.count()) await disclosure.press('Enter');
+  const disclosure = page.locator('article details.ltk-section > summary');
+  const shortcut = page.getByRole('link', { name: '打开折叠表格', exact: true });
+  if (await shortcut.count()) {
+    assert.equal(await page.getByRole('region', { name: '表格', exact: true }).count(), 0);
+    assert.equal(await page.locator('.lds-toc a').filter({ hasText: '表格试读' }).count(), 0);
+    await shortcut.press('Enter');
+    await page.waitForURL(href + '#' + encodeURIComponent('toolkit:section:表格试读'));
+    assert.equal(await disclosure.getAttribute('id'), 'toolkit:section:表格试读');
+    if (javaScriptEnabled) {
+      await page.locator('article details.ltk-section[open] > summary:focus').waitFor();
+    } else {
+      assert.equal(await disclosure.evaluate(node => node.parentElement.open), false);
+      await disclosure.press('Enter');
+    }
+  } else if (await disclosure.count()) await disclosure.press('Enter');
 
   const summary = page.locator('.lds-toc > summary');
   const center = () => page.locator('article').evaluate(node => {
