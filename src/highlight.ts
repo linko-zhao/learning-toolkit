@@ -185,7 +185,8 @@ function initCode() {
       wrap.setAttribute('aria-pressed', String(pre.classList.toggle('ltk-wrap')));
     };
     const copy = document.createElement('button');
-    copy.textContent = '复制';
+    const copyLabel = pre.hasAttribute('data-source-lines') ? '复制预览文本' : '复制';
+    copy.textContent = copyLabel;
     copy.setAttribute('aria-live', 'polite');
     copy.onclick = async () => {
       try {
@@ -195,7 +196,7 @@ function initCode() {
         window.getSelection()?.selectAllChildren(code);
         copy.textContent = '请手动复制';
       }
-      setTimeout(() => { copy.textContent = '复制'; }, 2000);
+      setTimeout(() => { copy.textContent = copyLabel; }, 2000);
     };
     tools.append(wrap, copy);
   }
