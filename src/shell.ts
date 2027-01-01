@@ -48,7 +48,8 @@ function glyphWidth(character: string, monospace: boolean): number {
   if (monospace) return (15 * 0.6) / tableFontSize;
   if (/[MWmw@%]/.test(character)) return 1;
   if (/[ABDGHKNOQRUVXhnu&]/.test(character)) return 0.8;
-  if (/[ "'.,:;!_`IJfijlrt]/.test(character)) return 0.45;
+  // Underscores in identifiers take a regular advance, unlike narrow punctuation.
+  if (/[ "'.,:;!`IJfijlrt]/.test(character)) return 0.45;
   return 0.6;
 }
 

@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { tableEdgeCues, tableEdgeFixture } from '../fixtures/tables/edges.mjs';
+import { tableEdgeCues, tableEdgeFixture, tableEdgeOverflow } from '../fixtures/tables/edges.mjs';
 
 export function buildTablePages(work, cli) {
   copyFileSync(new URL('../fixtures/tables/lesson.md', import.meta.url), join(work, 'tables.md'));
@@ -80,7 +80,13 @@ export async function testTableEdges(browser, work, cli) {
         }),
       }));
       assert.equal(geometry.documentWidth, geometry.viewport);
-      assert.deepEqual(geometry.rows.map(({ clientWidth, scrollWidth }) => scrollWidth > clientWidth), tableEdgeCues);
+      geometry.rows.forEach(({ clientWidth, scrollWidth, cue }, index) => {
+        const overflow = scrollWidth > clientWidth;
+        const expected = tableEdgeOverflow[index];
+        const label = `${file} table ${index + 1} (${scrollWidth}/${clientWidth}px)`;
+        if (expected !== 'font-dependent') assert.equal(overflow, expected, label);
+        if (overflow) assert.ok(cue, `${label} needs a visible scroll cue`);
+      });
       assert.deepEqual(geometry.rows.map(({ cue }) => cue),
         tableEdgeCues.map((needed, index) => needed ? `toolkit:table-cue-${index + 1}` : null));
       console.log(JSON.stringify({ label: 'table-edges-static-320', file, browser: browser.version(), ...geometry }));

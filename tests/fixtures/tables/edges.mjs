@@ -26,5 +26,8 @@ export const tableEdgeFixture = [
   quote(['| 序 | 序 |', '| --- | --- |', '| 确认状态 | 确认状态 |'], '> > > > '),
 ].map(block => block.join('\n')).join('\n\n');
 
-export const tableEdgeCues = [true, true, true, true, true, false, false, true, true, false,
+// Font fallback can move का and HTTP_HEADER_ACCEPT across the 320px
+// overflow boundary. Both still need a conditional cue in static output.
+export const tableEdgeOverflow = [true, true, true, true, true, false, false, 'font-dependent', true, 'font-dependent',
   true, true, true, true, false, true, false, true, false];
+export const tableEdgeCues = tableEdgeOverflow.map(overflow => overflow !== false);
