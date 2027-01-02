@@ -5,8 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { buildTablePages, tables, testTableEdges } from './table.mjs';
 
 const work = mkdtempSync(join(tmpdir(), 'shell-'));
+const cli = fileURLToPath(new URL('../../dist/cli.js', import.meta.url));
 const url = pathToFileURL(join(work, 'lesson.html')).href;
 const directoryUrl = pathToFileURL(join(work, 'moved lesson', 'index.html')).href;
 const alerts = ['NOTE', 'TIP', 'IMPORTANT', 'WARNING', 'CAUTION'];
@@ -20,7 +22,6 @@ function build() {
     '|甲|乙|丙|\n|:---|:---:|---:|\n|1|2|3|',
     ...sections, '### 答案', '#### 说明', '##### 详情', '###### 原件', '结论。'.repeat(400),
   ].join('\n\n'));
-  const cli = fileURLToPath(new URL('../../dist/cli.js', import.meta.url));
   execFileSync(process.execPath, [cli, 'build', 'lesson.md'], { cwd: work });
   execFileSync(process.execPath, [cli, 'build', 'lesson.md', '--mode', 'directory', '-o', 'out'], { cwd: work });
   renameSync(join(work, 'out'), join(work, 'moved lesson'));
@@ -55,7 +56,6 @@ async function collapsedNavigation(page) {
     '# 记录', '## 开篇' + paragraphs, '## 练习' + paragraphs, '### 答案', '结果', '## 总结' + paragraphs,
   ].join('\n\n'));
   writeFileSync(join(work, 'render.json'), JSON.stringify({ collapse: [{ section: ['练习'] }, { section: ['答案'] }] }));
-  const cli = fileURLToPath(new URL('../../dist/cli.js', import.meta.url));
   execFileSync(process.execPath, [cli, 'build', 'long.md', '--render', 'render.json'], { cwd: work });
   await page.goto(pathToFileURL(join(work, 'long.html')).href);
   for (const name of ['开篇', '总结']) {
@@ -115,7 +115,7 @@ async function closedDetails(page) {
   }
 }
 
-async function nativeZoom(href, mode, javaScriptEnabled) {
+async function nativeZoom(href, mode, javaScriptEnabled, verify) {
   const label = mode + (javaScriptEnabled ? '-js' : '-static');
   // Headless shell has no extensions. Use full Chromium and a temporary, isolated test profile.
   const ext = join(work, 'zoom-' + label);
@@ -141,7 +141,8 @@ async function nativeZoom(href, mode, javaScriptEnabled) {
       return chrome.tabs.getZoom(tab.id);
     }, href), 2);
     await page.waitForFunction(before => Math.abs(innerWidth * 2 - before) <= 2, width);
-    if (javaScriptEnabled) await content(page, href);
+    if (verify) await verify(page, href, 'zoom-' + label);
+    else if (javaScriptEnabled) await content(page, href);
     else {
       assert.equal(await page.locator('nav a').count(), 41);
       assert.ok(await page.locator('figure img').evaluate(img => img.naturalWidth === 1600 && img.width <= innerWidth));
@@ -161,8 +162,10 @@ async function nativeZoom(href, mode, javaScriptEnabled) {
 
 try {
   build();
+  const tablePages = buildTablePages(work, cli);
   const browser = await chromium.launch();
   try {
+    await testTableEdges(browser, work, cli);
     for (const width of [1280, 390, 320]) {
       const page = await browser.newPage({ viewport: { width, height: 800 }, offline: true });
       page.setDefaultTimeout(4000);
@@ -173,12 +176,28 @@ try {
       console.log('Shell, history, keyboard and closed details passed', browser.version(), width);
       await page.close();
     }
+    for (const javaScriptEnabled of [true, false]) {
+      for (const width of [320, 390, 768, 1440]) {
+        const page = await browser.newPage({ viewport: { width, height: 720 }, offline: true, javaScriptEnabled });
+        try {
+          for (const { href, name } of tablePages) {
+            const label = `${name}-${width}-${javaScriptEnabled ? 'js' : 'static'}`;
+            await tables(page, href, label, width === 320, javaScriptEnabled);
+          }
+        } finally {
+          await page.close();
+        }
+      }
+    }
   } finally {
     await browser.close();
   }
   for (const enabled of [true, false]) {
     await nativeZoom(url, 'single', enabled);
     await nativeZoom(directoryUrl, 'directory', enabled);
+    for (const { href, name } of tablePages) {
+      await nativeZoom(href, name, enabled, (page, url, label) => tables(page, url, label, false, enabled));
+    }
   }
 } finally {
   rmSync(work, { recursive: true, force: true });

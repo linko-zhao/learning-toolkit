@@ -24,9 +24,13 @@ function inventory(dir) {
 const report = {
   sha: execFileSync('git', ['rev-parse', 'HEAD']).toString().trim(),
   dirty: !!execFileSync('git', ['status', '--porcelain']).length,
-  command: process.argv.slice(1), node: process.version, fixture: inventory(fixture), builds: [], runs: [],
+  command: process.argv.slice(1), node: process.version, builds: [], runs: [],
 };
 const downloads = { '读 数.js': 'unit/读 数.js', 'orders.json': 'shared/orders.json' };
+
+const previewFile = downloads['读 数.js'];
+const previewText = readFileSync(join(fixture, previewFile), 'utf8').replaceAll('\r\n', '\n');
+const original = Buffer.from(previewText.replaceAll('\n', '\r\n'));
 
 function build(mode) {
   const args = ['unit/lesson.md', '--mode', mode, '--resource-root', '.', '--render', 'view/render.json', '--json'];
@@ -128,9 +132,10 @@ async function inspect(browser, { mode, url }, javaScriptEnabled, width) {
     assert.equal(await preview.locator('.line').count(), 3);
     if (width < 400) assert.ok(await preview.locator('pre').evaluate(el => el.scrollWidth > el.clientWidth));
     if (copy) {
-      await preview.getByText('复制', { exact: true }).click();
+      assert.equal(await preview.locator('code').textContent(), previewText);
+      await preview.getByRole('button', { name: '复制预览文本' }).click();
       await preview.getByText('已复制', { exact: true }).waitFor();
-      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), readFileSync(join(fixture, downloads['读 数.js']), 'utf8'));
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), previewText);
     }
     if (engine === 'chromium') {
       for (const [name, file] of Object.entries(downloads)) {
@@ -163,7 +168,10 @@ async function inspect(browser, { mode, url }, javaScriptEnabled, width) {
 console.log('Gate C', evidence);
 try {
   cpSync(fixture, source, { recursive: true });
-  cpSync(fixture, replica, { recursive: true });
+  // Keep the checked-in fixture intact and exercise a CRLF attachment in both builds.
+  writeFileSync(join(source, previewFile), original);
+  report.fixture = inventory(source);
+  cpSync(source, replica, { recursive: true });
   const lessons = ['single', 'directory'].map(build);
   rmSync(source, { recursive: true });
   rmSync(replica, { recursive: true });

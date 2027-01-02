@@ -1,5 +1,5 @@
 import { DirectoryOutput } from './directory.js';
-import { applyBindings } from './bindings.js';
+import { applyBindings, type SectionNavigation } from './bindings.js';
 import { prepareWorkbenches } from './workbench.js';
 import { renderMermaid } from './mermaid.js';
 import { highlightCode } from './highlight.js';
@@ -77,9 +77,11 @@ export async function preview({ command, file, output, resourceRoot, mode, rende
     diagnostics.push(...resources.diagnostics);
     diagnostics.push(...await renderMermaid(document.tree, file, undefined, directory));
     let workbench = '';
+    let sectionNavigation: SectionNavigation | undefined;
     if (render) {
       const bindings = await applyBindings(document, file, render, resources, resourceRoot);
       diagnostics.push(...bindings.diagnostics);
+      sectionNavigation = bindings.sectionNavigation;
       const runtime = await prepareWorkbenches(bindings.workbenches, resources.load);
       diagnostics.push(...runtime.diagnostics);
       workbench = runtime.js;
@@ -88,7 +90,7 @@ export async function preview({ command, file, output, resourceRoot, mode, rende
       return { exit: 1, diagnostics: sortDiagnostics(diagnostics) };
     }
     await highlightCode(document.tree);
-    const html = renderPage(document, directory, !!render, workbench);
+    const html = renderPage(document, directory, !!render, workbench, sectionNavigation);
     const bytes = directory?.finish(html) ?? Buffer.byteLength(html);
     if (bytes > 10 * 1024 * 1024) {
       diagnostics.push({ file, target: 'output', code: directory ? 'LARGE_DIRECTORY' : 'LARGE_HTML', severity: 'warning',

@@ -14,10 +14,15 @@ type Reference = Document['resources'][number];
 type Resources = Awaited<ReturnType<typeof prepareResources>>;
 type Location = { file: string; target: string; line: number; column: number };
 type Selector = { resource?: string; section?: string[] };
+type Collapse = { section: string[]; inToc?: boolean; shortcutLabel?: string };
 type Workbench = Selector & { script: string; style?: string };
 export type WorkbenchBinding = Workbench & Location & { slot: Element; bytes?: Buffer };
+export type SectionNavigation = {
+  excluded: Set<string>;
+  shortcuts: { id: string; label: string }[];
+};
 type Action =
-  | { kind: 'collapse'; options: Selector & { section: string[] } }
+  | { kind: 'collapse'; options: Collapse }
   | { kind: 'preview'; options: Selector & { resource: string } }
   | { kind: 'workbench'; options: Workbench };
 
@@ -28,11 +33,16 @@ function nonempty(value: unknown): value is string {
 function validate(kind: string, item: Node): Action | undefined {
   if (item.type !== 'object') return;
   const options = getNodeValue(item);
-  const { section, resource, script, style } = options;
+  const { section, resource, script, style, inToc, shortcutLabel } = options;
   if (section !== undefined && (!Array.isArray(section) || !section.length || !section.every(nonempty))) return;
   if (resource !== undefined && !nonempty(resource)) return;
   const fields = Object.keys(options);
-  if (kind === 'collapse' && section && fields.length === 1) return { kind, options };
+  if (kind === 'collapse' && section && fields.every(k => ['section', 'inToc', 'shortcutLabel'].includes(k)) &&
+    (inToc === undefined || typeof inToc === 'boolean') &&
+    (shortcutLabel === undefined || (typeof shortcutLabel === 'string' &&
+      /[\p{L}\p{N}\p{P}\p{S}]/u.test(shortcutLabel.replace(/[\p{Default_Ignorable_Code_Point}\u2800]/gu, ''))))) {
+    return { kind, options };
+  }
   if (kind === 'preview' && resource && fields.every(k => ['resource', 'section'].includes(k))) return { kind, options };
   if (kind === 'workbench' && (resource || section) && nonempty(script) &&
     (style === undefined || nonempty(style)) && fields.every(k => ['resource', 'section', 'script', 'style'].includes(k))) {
@@ -77,7 +87,7 @@ async function readActions(file: string, diagnostics: Diagnostic[]) {
       if (property.type !== 'property') continue;
       const key: string = property.children![0]!.value;
       const previous = keys.get(key);
-      if (previous) error(property.offset, target, '重复字段 ' + key + '，首次出现于第 ' + previous.line + ' 行');
+      if (previous) error(property.offset, target, target + ' 重复字段 ' + key + '，首次出现于第 ' + previous.line + ' 行');
       keys.set(key, location(property.offset, target));
     }
   }
@@ -94,7 +104,10 @@ async function readActions(file: string, diagnostics: Diagnostic[]) {
       checkKeys(item, target);
       const action = validate(kind, item);
       if (action) actions.push({ ...action, ...location(item.offset, target) });
-      else error(item.offset, target, '字段缺失、无效或未知，请检查 ' + target + (kind === 'workbench' ? ' 的 script、style 和目标' : ' 的目标'));
+      else {
+        const fields = { collapse: 'section、inToc 和 shortcutLabel', workbench: 'script、style 和目标', preview: '目标' };
+        error(item.offset, target, '字段缺失、无效或未知，请检查 ' + target + ' 的 ' + fields[kind as keyof typeof fields]);
+      }
     }
   }
   return diagnostics.length ? [] : actions;
@@ -166,6 +179,58 @@ function wrapSections(doc: Document, actions: Map<Section, Element>) {
   }
 }
 
+function configureSections(doc: Document, collapsed: Map<Section, Collapse & Location>,
+  controls: Map<Section, Element>, diagnostics: Diagnostic[]): SectionNavigation {
+  const excluded = new Set<string>();
+  const shortcuts: SectionNavigation['shortcuts'] = [];
+  const labels = new Map<string, Location>();
+  const ordered = doc.sections.filter(section => collapsed.has(section));
+  for (const section of ordered) {
+    const { inToc, shortcutLabel, file, line, column, target } = collapsed.get(section)!;
+    const error = (message: string) =>
+      diagnostics.push({ file, line, column, target, code: 'BINDING_CONFLICT', severity: 'error', message: target + ' ' + message });
+    const ancestors = ordered.filter(parent => parent.line < section.line && section.line <= parent.endLine);
+    const excludedBy = ancestors.find(parent => collapsed.get(parent)!.inToc === false);
+    if (inToc === true && excludedBy) {
+      error('不能纳入目录，祖先章节已由 ' + collapsed.get(excludedBy)!.target + ' 排除');
+    }
+    if (inToc === false) {
+      for (const heading of doc.headings) {
+        if (heading.line >= section.line && heading.line <= section.endLine) excluded.add(heading.id);
+      }
+    }
+    if (shortcutLabel === undefined) continue;
+    if (ancestors.length) {
+      error('快捷入口在 ' + collapsed.get(ancestors.at(-1)!)!.target + ' 的默认折叠范围内，无法独立到达');
+      continue;
+    }
+    // Direction controls and discretionary line breaks do not distinguish
+    // labels. Preserve shaping controls such as joiners and variation selectors.
+    const key = shortcutLabel.replace(/[\p{Bidi_Control}\u00ad\u200b\u2060\ufeff]/gu, '')
+      .normalize('NFC').replace(/\s+/gu, ' ').trim();
+    const previous = labels.get(key);
+    if (previous) {
+      error('快捷入口标签与第 ' + previous.line + ' 行 ' + previous.target + ' 重复');
+      continue;
+    }
+    labels.set(key, { file, line, column, target });
+    const id = 'toolkit:section:' + section.id;
+    const summary = controls.get(section)!.children[0] as Element;
+    summary.properties.id = id;
+    shortcuts.push({ id, label: shortcutLabel });
+  }
+  if (excluded.size) {
+    // The LDS runtime only adds a focus target to titles listed in the TOC.
+    visit(doc.tree, 'element', node => {
+      const { id } = node.properties;
+      if ((node.tagName === 'h2' || node.tagName === 'h3') && typeof id === 'string' && excluded.has(id)) {
+        node.properties.tabIndex = -1;
+      }
+    });
+  }
+  return { excluded, shortcuts };
+}
+
 export async function applyBindings(doc: Document, file: string, config: string, resources: Resources, resourceRoot?: string) {
   const diagnostics: Diagnostic[] = [];
   const workbenches: WorkbenchBinding[] = [];
@@ -173,6 +238,7 @@ export async function applyBindings(doc: Document, file: string, config: string,
   const claims = new Map<Section | Reference, Location>();
   const panels = new Map<Element, Element>();
   const sections = new Map<Section, Element>();
+  const collapsed = new Map<Section, Collapse & Location>();
   const input = path.resolve(file);
   const root = path.resolve(resourceRoot ?? path.dirname(input));
   const notes = new Set<Element>();
@@ -189,11 +255,12 @@ export async function applyBindings(doc: Document, file: string, config: string,
     function unique<T extends { line: number; column: number }>(matches: T[]): T | undefined {
       if (matches.length === 1) return matches[0];
       if (!matches.length) error('MISSING_TARGET', '找不到绑定目标：' + target);
-      else error('AMBIGUOUS_TARGET', '目标不唯一，候选位置：' + matches.map(m => file + ':' + m.line + ':' + m.column).join('、'));
+      else error('AMBIGUOUS_TARGET', target + ' 目标不唯一，候选位置：' + matches.map(m => file + ':' + m.line + ':' + m.column).join('、'));
       return undefined;
     }
 
-    const { section, resource } = action.options;
+    const { section } = action.options;
+    const resource = action.kind === 'collapse' ? undefined : action.options.resource;
     const scope = section && unique(doc.sections.filter(s => section.length === 1 ? s.text === section[0] :
       section.length === s.path.length && section.every((part, i) => s.path[i] === part)));
     if (section && !scope) continue;
@@ -223,6 +290,7 @@ export async function applyBindings(doc: Document, file: string, config: string,
     claims.set(key, at);
     if (action.kind === 'collapse') {
       sections.set(scope!, disclosure('ltk-section', scope!.text));
+      collapsed.set(scope!, { ...action.options, ...at });
     } else if (action.kind === 'preview') {
       try {
         panels.set(ref!.node, sourcePanel(ref!, bytes!));
@@ -238,5 +306,5 @@ export async function applyBindings(doc: Document, file: string, config: string,
   }
   if (panels.size) insertPanels(doc.tree, panels);
   wrapSections(doc, sections);
-  return { diagnostics, workbenches };
+  return { diagnostics, workbenches, sectionNavigation: configureSections(doc, collapsed, sections, diagnostics) };
 }
