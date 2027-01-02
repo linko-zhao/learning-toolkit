@@ -2,7 +2,7 @@
 
 将一份 UTF-8 Markdown 转成可移动、断网直读的 HTML。默认生成单文件，也可生成静态目录。两种模式都无需配置，支持两级目录、本地图片、附件原名下载、静态代码高亮和 Mermaid 图示。公开命令只有 `check` 和 `build`。
 
-**Learning Toolkit 1.1.0 技术候选**使用正式 Learning Design System（LDS）0.3.0 逐件固定资源进行本地验证，附[作者规范 1.1](docs/authoring.md)。正式组合待 LDS 0.3.1 获授权发行后再固定接入并重验。设计规格基线为 1.0。
+**Learning Toolkit 1.1.0**固定使用正式 Learning Design System（LDS）0.3.1 资源，附[作者规范 1.1](docs/authoring.md)。设计规格基线为 1.0。
 
 ## 使用与交付权限
 
@@ -46,7 +46,7 @@ PUP="$(npm root -g --prefix "$PREFIX")/learning-toolkit/node_modules/.bin/puppet
 
 ## 先转换一份笔记
 
-沿用所选安装方式的变量，在没有同名文件的目录运行。重新打开终端后重新设置变量。`--version` 只输出 `1.1.0`，`--help` 另列 `LDS 0.3.0`。
+沿用所选安装方式的变量，在没有同名文件的目录运行。重新打开终端后重新设置变量。`--version` 只输出 `1.1.0`，`--help` 另列 `LDS 0.3.1`。
 
 ```bash
 "$CLI" --version
@@ -94,11 +94,11 @@ printf '# 查询\n\n```mermaid\nflowchart LR\n  A[超时] --> B[查单]\n```\n' 
 
 ## 升级与回退
 
-保留已验证包、摘要、作者规范、浏览器、字体和环境版本。在项目副本或新前缀核对新包并按上文安装，复查版本、两种输出、离线导航、图示、下载和工作台。失败时项目恢复旧包、清单和锁再执行 `npm ci`（沿用上述参数），全局切回保留的前缀或重装旧包。重新设置 CLI 和浏览器路径后复验。全局重装及无锁首装可能解析到不同的传递依赖，固定包本身不能保证相同输出。回退到 [Toolkit 1.0.0](https://github.com/linko-zhao/learning-toolkit/releases/tag/v1.0.0) 时恢复同版作者规范、LDS 0.3.0、项目锁和适用的课程消费锁。含 `inToc` 或 `shortcutLabel` 的候选配置须另存，使用仅含 `section` 的兼容折叠配置重建验证。保留历史成品。
+保留已验证包、摘要、作者规范、浏览器、字体和环境版本。在项目副本或新前缀核对新包并按上文安装，复查版本、两种输出、离线导航、图示、下载和工作台。失败时项目恢复旧包、清单和锁再执行 `npm ci`（沿用上述参数），全局切回保留的前缀或重装旧包。重新设置 CLI 和浏览器路径后复验。全局重装及无锁首装可能解析到不同的传递依赖，固定包本身不能保证相同输出。回退到 [Toolkit 1.0.0](https://github.com/linko-zhao/learning-toolkit/releases/tag/v1.0.0) 时恢复同版作者规范、LDS 0.3.0、项目锁和适用的课程消费锁。含 `inToc` 或 `shortcutLabel` 的新配置须另存，使用仅含 `section` 的兼容折叠配置重建验证。保留历史成品。
 
 ## 验证范围与源码
 
-[M0–M3 源码验收](https://github.com/linko-zhao/learning-toolkit/issues/31)覆盖历史恢复、单页、双模式增强、Linux 三引擎样板和固定课程。模拟视口不能代表真机。该记录对应 1.0.0。请按安装包的 SHA-256 查阅同版发行说明，核对候选实测、安装与回退范围。Windows、macOS、真机、读屏待验。
+[M0–M3 源码验收](https://github.com/linko-zhao/learning-toolkit/issues/31)覆盖历史恢复、单页、双模式增强、Linux 三引擎样板和固定课程。模拟视口不能代表真机。该记录对应 1.0.0。请按安装包的 SHA-256 查阅同版发行说明，核对实测、安装与回退范围。Windows、macOS、真机、读屏待验。
 
 仅在源码检出根目录执行以下命令。`npm test` 先编译再测试。仓内另有 AGENTS.md 及 docs 下的 architecture.md、rendering.md 和 history.md。
 

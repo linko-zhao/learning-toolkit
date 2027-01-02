@@ -2,7 +2,7 @@
 
 ## 包和边界
 
-单一 npm 包 learning-toolkit，技术候选版本 1.1.0，保留 private 标记。Node.js ≥22.13.0，严格 TypeScript，ESM。tsc 将 src 编译到 dist。内部导入写 .js 扩展，npm bin 指向 dist/cli.js，未导出公共库。只公开 `build` 和 `check`，命令、诊断、安装和回退见 [README](../README.md)。课程维护内容、实验、审查和发布，工具不读取课程状态。
+单一 npm 包 learning-toolkit，版本 1.1.0，保留 private 标记。Node.js ≥22.13.0，严格 TypeScript，ESM。tsc 将 src 编译到 dist。内部导入写 .js 扩展，npm bin 指向 dist/cli.js，未导出公共库。只公开 `build` 和 `check`，命令、诊断、安装和回退见 [README](../README.md)。课程维护内容、实验、审查和发布，工具不读取课程状态。
 
 |模块|输入与结果|重要边界|
 |---|---|---|
@@ -22,7 +22,7 @@
 
 ### LDS 与 Toolkit 的分工
 
-- [LDS 0.3.0 正式版](https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.0)提供通用样式、响应式布局、目录跟随与高亮、Figure 放大。通用能力缺口先在上游评估，不改写锁定文件。
+- [LDS 0.3.1 正式版](https://github.com/linko-zhao/learning-design-system/releases/tag/v0.3.1)提供通用样式、响应式布局、目录跟随与高亮、Figure 放大。通用能力缺口先在上游评估，不改写锁定文件。
 - Toolkit 生成语义 DOM、标题 ID、两级目录和原生链接，接入代码复制与换行、折叠、预览和工作台。对历史导航补充标题聚焦，在刷新已展开章节时补偿定位，不记录章内进度。
 - shell.ts 按顺序加载 tokens、foundations、layout、components 样式。独立图片和静态图示另用 controls、figure 样式及 figure.js。有主目录才加入 LDS page-shell.js；折叠配置启用目录排除或快捷入口时，即使主目录为空也装配 Toolkit 标题焦点逻辑。每页各用一次，单文件内嵌，目录模式用相对路径。
 
@@ -32,13 +32,13 @@
 
 ### 资源核对与许可
 
-升级时先核对正式 ZIP、发布摘要及 [vendor-lock.json](../vendor/lds/vendor-lock.json)，再从通过校验的 ZIP 取上述八个文件。lds.ts 在生成页面时核对锁的版本、来源、ZIP 摘要和本次读取文件的 SHA-256。锁和资源随提交一起回退。复核 0.3.0 时在仓库根目录设置 RELEASE 指向存有三份正式资产的本地目录，执行以下命令。
+升级时先核对正式 ZIP、发布摘要及 [vendor-lock.json](../vendor/lds/vendor-lock.json)，再从通过校验的 ZIP 取上述八个文件。lds.ts 在生成页面时核对锁的版本、来源、ZIP 摘要和本次读取文件的 SHA-256。锁和资源随提交一起回退。复核 0.3.1 时在仓库根目录设置 RELEASE 指向存有三份正式资产的本地目录，执行以下命令。
 
 ```bash
 set -eu
-(cd "$RELEASE" && sha256sum -c learning-design-system-0.3.0.zip.sha256)
-cmp "$RELEASE/learning-design-system-0.3.0.vendor-lock.json" vendor/lds/vendor-lock.json
-zip="$RELEASE/learning-design-system-0.3.0.zip"
+(cd "$RELEASE" && sha256sum -c learning-design-system-0.3.1.zip.sha256)
+cmp "$RELEASE/learning-design-system-0.3.1.vendor-lock.json" vendor/lds/vendor-lock.json
+zip="$RELEASE/learning-design-system-0.3.1.zip"
 hash=$(node -p 'require("./vendor/lds/vendor-lock.json").sha256')
 echo "$hash  $zip" | sha256sum -c -
 for asset in styles/{tokens,foundations,layout,components,controls}.css diagrams/figure.css runtime/{page-shell,figure}.js; do
@@ -46,7 +46,7 @@ for asset in styles/{tokens,foundations,layout,components,controls}.css diagrams
 done
 ```
 
-按权利人另行提供的 [LDS 专项许可](../vendor/lds/LICENSE)，仅权利人可随 Toolkit 源码及安装包公开分发上述八份 0.3.0 资源和锁。权利人及其明确授权的使用者可在课件中拼接、压缩、内嵌或随附所需样式和脚本。许可范围不扩及整个上游 ZIP。升级时须重新核对授权。安装包附 README、[LICENSE](../LICENSE)、[NOTICE](../NOTICE)、LDS 专项许可和自带授权的作者规范。独立规范从同一提交按原字节取出，按[规范末节](authoring.md#固定规范版本)复核。
+按权利人另行提供的 [LDS 专项许可](../vendor/lds/LICENSE)，仅权利人可随 Toolkit 源码及安装包公开分发上述八份 0.3.1 资源和锁。权利人及其明确授权的使用者可在课件中拼接、压缩、内嵌或随附所需样式和脚本。许可范围不扩及整个上游 ZIP。升级时须重新核对授权。安装包附 README、[LICENSE](../LICENSE)、[NOTICE](../NOTICE)、LDS 专项许可和自带授权的作者规范。独立规范从同一提交按原字节取出，按[规范末节](authoring.md#固定规范版本)复核。
 
 notice.ts 从包根 NOTICE 读取第三方 MIT 版权与许可段，统一换行为 LF 并核对摘要。shell.ts 在两种模式的 HTML 中写入同一段不可见注释。更新声明时同步核对原许可、摘要和[双模式输出](rendering.md#双模式与回归)。
 
@@ -61,7 +61,7 @@ notice.ts 从包根 NOTICE 读取第三方 MIT 版权与许可段，统一换行
 |M2|门 C 通过。单页和目录均覆盖显式增强、无脚本回退、工作台失败和重复构建。|
 |M3|[独立验收](https://github.com/linko-zhao/learning-toolkit/issues/39#issuecomment-8033960941)通过。Ubuntu 24.04 / Node 22.24.0 与 Debian 13 / Node 24.22.3 的三引擎样板矩阵各 48/48，Chromium 原生缩放 4/4。普通笔记与历史迁移 20/20，[原生两课](https://github.com/linko-zhao/learning-toolkit/issues/38#issuecomment-8032336512)离线 32/32，MBI 01B 历史导航修复后 Chromium 真课复验 64/64 步。|
 
-1.0.0 对 MAR L02 的复核记录了窄屏表格滚动提示较弱。1.1.0 技术候选新增 LDS 滚动提示。未验 Windows、macOS、真机、读屏和其他引擎的真课历史导航专项。未重跑课程 Go、模型或数据库实验。
+1.0.0 对 MAR L02 的复核记录了窄屏表格滚动提示较弱。1.1.0 新增 LDS 滚动提示。未验 Windows、macOS、真机、读屏和其他引擎的真课历史导航专项。未重跑课程 Go、模型或数据库实验。
 
 ### 源码检查
 

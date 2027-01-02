@@ -4,8 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = new URL('../vendor/lds/', import.meta.url);
 const lock = fileURLToPath(new URL('vendor-lock.json', root));
-export const ldsVersion = '0.3.0';
-const zipDigest = 'e7e5f5b5c726ea00693cc284d4ffe4f92e5750adf648fa392e10f98342e9aa11';
+export const ldsVersion = '0.3.1';
+const zipDigest = '5f30b43e3093b80cda53c0a895f5db82d6601702c0b2f6b95d9a66dca0179f6c';
 
 // Original bytes from the verified ZIP, in cascade order.
 const assets = {
@@ -16,7 +16,7 @@ const assets = {
   'styles/controls.css': 'b874ef53575cbfdd7bb18a770466502153cc16c381c2ab69ce9ff3c039ad231c',
   'diagrams/figure.css': '2fc503c6fe4c5f9069b1d655335d3aade066f77115a788f20352d646f23b8998',
   'runtime/figure.js': '80a6960233b71ea4376f1d9e89508ae9f363ba5d77c3ea90d631867b662804d3',
-  'runtime/page-shell.js': 'fe42c0b18361be25cf42ba06308b43c8631119b4a347c6e3888e674c804e556a',
+  'runtime/page-shell.js': '441088114046b277f6ef29a6ba03d7203e68554d57d3c44680cd6b1f8d9ea618',
 };
 const paths = Object.keys(assets).map(name => fileURLToPath(new URL(name, root)));
 export const ldsFiles = [lock, ...paths];

@@ -1,6 +1,6 @@
 # 从 Markdown 到离线 HTML 的公共转换契约
 
-适用于 Learning Toolkit 1.1.0 技术候选，设计基线为[设计规格 1.0](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/baselines/v1.0/learning-toolkit-spec-v1.0.md)。写作与增强见[作者规范 1.1](authoring.md)，CLI 和 JSON 见 [README](../README.md)。样例行号从 1 开始，含空行。[源码验收](architecture.md#验证)列出 M0–M3 实测及限制。另见[安装包验证范围](../README.md#验证范围与源码)。
+适用于 Learning Toolkit 1.1.0，设计基线为[设计规格 1.0](https://github.com/linko-zhao/learning-toolkit/blob/d07b6cd3cda3e8250e26c258e3a9e300ceee03ecbcf328569d4457a74b63cc72/docs/baselines/v1.0/learning-toolkit-spec-v1.0.md)。写作与增强见[作者规范 1.1](authoring.md)，CLI 和 JSON 见 [README](../README.md)。样例行号从 1 开始，含空行。[源码验收](architecture.md#验证)列出 M0–M3 实测及限制。另见[安装包验证范围](../README.md#验证范围与源码)。
 
 ## 文档与页面
 
@@ -127,7 +127,7 @@ flowchart LR
 
 保留显式根，移除配置重新转换。第 3、8、12 行三个下载入口对应两个文件，正文、答案、深链和附件不变，不再折叠、预览或加载工作台。即使正文旁另放损坏的配置也应忽略，不搜索父级目录。移除配置和缩小根是两个独立操作。
 
-### 折叠章节的可选导航（1.1.0 候选）
+### 折叠章节的可选导航（1.1.0）
 
 折叠目标仍按原 `section` 选择，不改变 Markdown 标题、ID 或树中的位置。`inToc: false` 排除目标及其整个章节子树。没有可列章节时省略主目录。显式 `true` 仅保留原有目录资格，在已排除的祖先下会报冲突。未配置的折叠维持现有目录行为。
 
