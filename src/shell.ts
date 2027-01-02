@@ -134,7 +134,7 @@ function layout(node: Element, features: { figures: boolean; code: boolean; tabl
   return { ...node, children: node.children.map(child => child.type === 'element' ? layout(child, features, childQuoteDepth) : child) };
 }
 
-// Complement LDS 0.3.0 without changing the locked runtime or history entries.
+// Complement LDS without changing the locked runtime or history entries.
 function restoreHeading() {
   function sync(reload: boolean) {
     const target = document.querySelector<HTMLElement>('article :is(h2,h3,summary[id]):target');
